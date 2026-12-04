@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_meeg8"]
+
+[resource]
+script = ExtResource("1_meeg8")
+id = &"security_sentry"
+display_name = "Security Sentry"
+description = "Stationary corridor turret. Telegraphs a high-velocity line shot before firing."
+sprite_id = "security_sentry"
+max_hp = 46
+base_strength = 6
+base_speed = 4
+base_action_delay = 120
+base_posture = 60
+mass_class = &"immovable"
+anatomy_id = &"anatomy_security_sentry"
+base_melee_damage = 0
+ranged_damage = 14
+ranged_range = 6
+sight_range = 9
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"push_resistant"])
+behaviour_id = &"stationary_sentry"
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+threat_cost = 2
+combat_role = &"sentry"
+remains_profile_id = &"remains_security_sentry"

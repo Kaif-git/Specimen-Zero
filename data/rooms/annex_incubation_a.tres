@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_rrk5k"]
+
+[resource]
+script = ExtResource("1_rrk5k")
+id = &"annex_incubation_a"
+role = &"incubation"
+geometry_family = &"l_shape"
+tactical_feature = &"void_split"
+display_name = "Incubation Gallery"
+room_size = Vector2i(16, 12)
+grid_origin = Vector2i(36, 6)
+floor_theme = &"moss"
+wall_style = &"moss_green"
+void_rects = Array[Rect2i]([Rect2i(9, 7, 7, 5)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(0, 1),
+"has_door": false,
+"local_pos": Vector2i(4, 11),
+"target_room": &"annex_storage"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(15, 5),
+"target_room": &"annex_greenhouse"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(6, 4), Vector2i(11, 3), Vector2i(5, 8), Vector2i(13, 4)])
+allowed_encounters = Array[StringName]([&"enc_incubation_1"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"spore_vent",
+"local_pos": Vector2i(2, 6)
+}, {
+"def_id": &"organic_growth_mat",
+"local_pos": Vector2i(4, 3)
+}, {
+"def_id": &"fungal_growth",
+"local_pos": Vector2i(3, 2)
+}, {
+"def_id": &"specimen_cabinet",
+"local_pos": Vector2i(12, 2),
+"loot": [{
+"item_id": "fungal_tissue",
+"qty": 1
+}, {
+"item_id": "field_medkit",
+"qty": 1
+}]
+}])

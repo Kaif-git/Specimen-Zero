@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_bwmr4"]
+
+[resource]
+script = ExtResource("1_bwmr4")
+id = &"sword_feint"
+display_name = "Feint"
+description = "Light probing cut that creates an Exposed Opening (2t)."
+starter_unlocked = false
+unlock_order = 1
+mastery_unlock_uses = 3
+stamina_cost = 6
+time_cost = 70
+damage_channel = &"pierce"
+base_damage_bonus = -2
+damage_multiplier = 0.55
+posture_damage = 10
+applies_opening_turns = 2
+tags = Array[StringName]([&"fast", &"opening"])
+role_label = "Opening"
+action_category = &"control"
+vfx_id = &"feint"
+icon_id = "art_sword"
+accuracy_bonus = 14
+ideal_use_case = "Fast setup feint that exposes an enemy guard for follow-up strikes."

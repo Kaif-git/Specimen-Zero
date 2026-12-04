@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="RemainsProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecoveryOptionData.gd" id="1_bbvan"]
+[ext_resource type="Script" path="res://scripts/data/RemainsProfileData.gd" id="2_l2y1a"]
+
+[sub_resource type="Resource" id="Resource_ac8lw"]
+script = ExtResource("1_bbvan")
+id = &"recover_dense"
+display_name = "Extract Dense Tissue"
+output_items = Array[Dictionary]([{
+"item_id": "dense_tissue",
+"qty": 1
+}])
+
+[sub_resource type="Resource" id="Resource_fl1pc"]
+script = ExtResource("1_bbvan")
+id = &"recover_salvage"
+display_name = "Strip Mechanical Salvage"
+output_items = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+allowed_integrity_states = Array[StringName]([&"intact", &"damaged", &"severely_damaged"])
+
+[resource]
+script = ExtResource("2_l2y1a")
+id = &"remains_containment_brute"
+source_enemy_id = &"containment_brute"
+remains_sprite_id = "remains_hybrid"
+size_class = &"large"
+whole_remains_outputs = Array[Dictionary]([{
+"item_id": "dense_tissue",
+"qty": 2
+}, {
+"item_id": "hybrid_sample",
+"qty": 1
+}])
+recovery_options = Array[ExtResource("1_bbvan")]([SubResource("Resource_ac8lw"), SubResource("Resource_fl1pc")])
+observation_text = "Massive reinforced biomass. Heavy to drag, or extract Dense Tissue and salvage."

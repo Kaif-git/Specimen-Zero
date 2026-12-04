@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_hju1l"]
+
+[resource]
+script = ExtResource("1_hju1l")
+id = &"concrete"
+display_name = "Concrete"
+tags = Array[StringName]([&"rigid", &"non_flammable"])
+heat_retention = 0.2
+thermal_resistance = 3
+impact_resistance = 3
+supports_ice = true

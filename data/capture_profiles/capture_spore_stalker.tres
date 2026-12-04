@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CaptureProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CaptureProfileData.gd" id="1_7bab2"]
+
+[resource]
+script = ExtResource("1_7bab2")
+id = &"capture_spore_stalker"
+source_enemy_id = &"spore_stalker"
+live_observation_id = "live_obs_spore_stalker"
+live_specimen_title = "Live Spore Stalker Specimen"
+live_observation_text = "Rapid twitch-fiber response recorded in stasis bay; confirms cold-reactive metabolism."

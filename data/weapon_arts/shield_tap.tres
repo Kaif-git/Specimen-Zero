@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_s1l4e"]
+
+[resource]
+script = ExtResource("1_s1l4e")
+id = &"shield_tap"
+display_name = "Shield Tap"
+description = "Quick rim strike that interrupts light wind-ups."
+weapon_family = &"small_shield"
+stamina_cost = 7
+time_cost = 78
+damage_channel = &"blunt"
+base_damage_bonus = -5
+damage_multiplier = 0.65
+posture_damage = 22
+interrupt_power = 26
+tags = Array[StringName]([&"interrupt", &"fast"])
+role_label = "Interrupt"
+action_category = &"control"
+vfx_id = &"parry"
+icon_id = "art_shield"
+ideal_use_case = "Fast buckler rim jab to interrupt enemy wind-up before impact."

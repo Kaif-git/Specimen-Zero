@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/StatusData.gd" id="1_kxv0x"]
+
+[resource]
+script = ExtResource("1_kxv0x")
+id = &"charged"
+display_name = "Charged"
+description = "Conductive static charge: +1 electrical vulnerability and arcs through Wet/conductive tiles."
+icon_id = "status_charged"
+accent_color = Color(0.28, 0.88, 0.98, 1)
+electrical_damage_bonus = 1

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_t26kf"]
+
+[resource]
+script = ExtResource("1_t26kf")
+id = &"extraction_door"
+display_name = "Extraction Lift"
+description = "Emergency return lift to Headquarters. Unlocks when the Rooted Custodian falls."
+entity_type = &"exit"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"use"])
+sprite_id = "extraction_locked"

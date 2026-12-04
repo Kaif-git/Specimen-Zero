@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_horbd"]
+
+[resource]
+script = ExtResource("1_horbd")
+id = &"trait_expanded_sac"
+display_name = "Expanded Spore Sac"
+clue_text = "Swollen spore sac increases lob range (+1) with slower recovery (-1 Speed)."
+species_ids = Array[StringName]([&"spore_lobber"])
+target_region_id = &"spore_sac"
+speed_delta = -1
+special_range_delta = 1
+research_note = "Swollen spore sac increases lob range (+1) with slower recovery (-1 Speed)."

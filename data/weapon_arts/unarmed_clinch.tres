@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_q8470"]
+
+[resource]
+script = ExtResource("1_q8470")
+id = &"unarmed_clinch"
+display_name = "Clinch"
+description = "Close grip that turns/unbalances an adjacent foe (Opening 1t)."
+weapon_family = &"unarmed"
+time_cost = 92
+damage_channel = &"blunt"
+base_damage_bonus = -2
+damage_multiplier = 0.75
+posture_damage = 20
+movement_pattern = &"clinch_turn"
+applies_opening_turns = 2
+tags = Array[StringName]([&"control", &"opening"])
+role_label = "Control"
+action_category = &"control"
+vfx_id = &"hook"
+icon_id = "art_unarmed"
+ideal_use_case = "Twist enemy facing sideways and expose flank."

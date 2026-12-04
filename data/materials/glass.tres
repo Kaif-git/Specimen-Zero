@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_37u3n"]
+
+[resource]
+script = ExtResource("1_37u3n")
+id = &"glass"
+display_name = "Glass"
+tags = Array[StringName]([&"transparent", &"brittle", &"non_conductive"])
+heat_retention = 0.1
+blocks_liquid = true
+blocks_gas = true

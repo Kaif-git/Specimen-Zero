@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_ifv7c"]
+
+[resource]
+script = ExtResource("1_ifv7c")
+id = &"unarmed_palm_strike"
+display_name = "Palm Strike"
+description = "Open-palm jolt that can push or interrupt light foes."
+weapon_family = &"unarmed"
+stamina_cost = 7
+time_cost = 88
+damage_channel = &"blunt"
+base_damage_bonus = 1
+posture_damage = 18
+interrupt_power = 16
+knockback_distance = 1
+tags = Array[StringName]([&"interrupt", &"push"])
+role_label = "Displacement"
+action_category = &"control"
+vfx_id = &"knockback"
+icon_id = "art_unarmed"
+ideal_use_case = "Quick open-palm shove creating 1-tile separation."

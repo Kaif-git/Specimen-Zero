@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_guvik"]
+
+[resource]
+script = ExtResource("1_guvik")
+id = &"enc_salvage_1"
+room_role = &"salvage_cache"
+allowed_room_roles = Array[StringName]([&"salvage_cache", &"abandoned_infirmary"])
+enemy_ids = Array[StringName]([&"spore_stalker", &"security_drone"])
+danger_tier = 2
+formation_id = &"guarded_objective"
+dominant_role = &"ranged"

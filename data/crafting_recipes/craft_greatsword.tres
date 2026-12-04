@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CraftingRecipeData.gd" id="1_c0we0"]
+
+[resource]
+script = ExtResource("1_c0we0")
+id = &"craft_greatsword"
+display_name = "Longblade Greatsword"
+description = "Two-handed sword with active deflection guard, hard parry counters, and high posture impact."
+output_kind = &"weapon"
+output_id = &"greatsword"
+inputs = {
+"dense_tissue": 1,
+"mechanical_salvage": 3
+}
+credit_cost = 30
+required_blueprint_id = &"blueprint_greatsword"
+required_equipment_id = &"hybrid_integration_bench"
+max_owned = 1
+source_hint = "Requires Two-Handed Alloy Forging blueprint, Dense Tissue, and Mechanical Salvage."

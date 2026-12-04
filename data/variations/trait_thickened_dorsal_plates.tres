@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_g78kn"]
+
+[resource]
+script = ExtResource("1_g78kn")
+id = &"trait_thickened_dorsal_plates"
+display_name = "Thickened Dorsal Plates"
+clue_text = "Thick dorsal plating resists front cuts; flank or use blunt impact."
+species_ids = Array[StringName]([&"spore_crawler"])
+target_region_id = &"carapace"
+cut_armor_delta = 3
+blunt_armor_delta = -1
+region_integrity_delta = 6
+research_note = "Thick dorsal plating resists front cuts; flank or use blunt impact."

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_0h46x"]
+
+[resource]
+script = ExtResource("1_0h46x")
+id = &"spore_lobber"
+display_name = "Spore Lobber"
+description = "Bloated fungal mortar. Telegraphs a target tile before lobbing corrosive spores."
+sprite_id = "spore_lobber"
+max_hp = 28
+base_strength = 3
+base_speed = 4
+base_stamina_attr = 4
+base_action_delay = 125
+base_posture = 25
+anatomy_id = &"anatomy_spore_lobber"
+variation_profile_id = &"profile_spore_lobber"
+base_melee_damage = 7
+ranged_damage = 2
+ranged_range = 5
+special_damage = 9
+material_tags = Array[StringName]([&"organic"])
+property_tags = Array[StringName]([&"organic", &"biological", &"flammable"])
+behaviour_id = &"lobber"
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "spore_sac",
+"qty": 1
+}, {
+"chance": 0.5,
+"item_id": "fungal_tissue",
+"qty": 1
+}])
+threat_cost = 2
+combat_role = &"area_denial"
+remains_profile_id = &"remains_spore_lobber"
+capture_profile_id = &"capture_spore_lobber"
+capture_eligible = true

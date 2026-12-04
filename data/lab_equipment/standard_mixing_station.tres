@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LaboratoryEquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LaboratoryEquipmentData.gd" id="1_dpxd8"]
+
+[resource]
+script = ExtResource("1_dpxd8")
+id = &"standard_mixing_station"
+display_name = "Standard Mixing Station"
+description = "Baseline reagent and pairwise mixing bench."
+starting_unlocked = true
+supported_protocol_ids = Array[StringName]([&"standard_assay"])

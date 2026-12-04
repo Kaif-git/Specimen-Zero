@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_ilsx2"]
+
+[resource]
+script = ExtResource("1_ilsx2")
+id = &"tissue"
+display_name = "Living Tissue"
+tags = Array[StringName]([&"organic", &"flammable", &"absorbent"])
+conductivity = 0.1
+flammability = 0.5
+absorbency = 0.7
+heat_retention = 0.2
+impact_resistance = 1

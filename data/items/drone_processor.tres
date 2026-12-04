@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_icsio"]
+
+[resource]
+script = ExtResource("1_icsio")
+id = &"drone_processor"
+display_name = "Drone Processor"
+description = "Compact security logic module with exposed conductive copper leads."
+icon_id = "drone_processor"
+sample_family = &"mechanical"
+is_persistent_when_collected = true
+known_properties = Array[String](["mechanical", "conductive"])
+source_tags = Array[StringName]([&"security_drone", &"specimen_cabinet"])
+simulation_tags = Array[StringName]([&"mechanical", &"computational", &"conductive", &"power_storage"])
+material_tags = Array[StringName]([&"mechanical", &"conductive"])
+known_after_survey = Array[StringName]([&"mechanical", &"computational"])
+known_after_characterization = Array[StringName]([&"conductive", &"power_storage"])
+analysis_text = "Standardized facility logic board retaining patrol telemetry."
+characterization_text = "Capacitive substrate sustains regulated electrical induction surges."

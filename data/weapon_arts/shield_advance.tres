@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_4wgxs"]
+
+[resource]
+script = ExtResource("1_4wgxs")
+id = &"shield_advance"
+display_name = "Shield Advance"
+description = "Step 1 cell toward target direction while holding active frontal guard."
+weapon_family = &"large_shield"
+stamina_cost = 11
+time_cost = 110
+targeting_shape = &"self_guard"
+damage_channel = &"blunt"
+damage_multiplier = 0.0
+posture_damage = 18
+movement_pattern = &"active_guard"
+sets_guard_turns = 2
+tags = Array[StringName]([&"active_defence", &"lane"])
+role_label = "Advance Guard"
+action_category = &"defence"
+vfx_id = &"parry"
+icon_id = "art_shield"
+audit_status = &"REDESIGN"
+shield_arc_mode = &"front_wide"
+mitigation_ratio = 0.75
+ideal_use_case = "Advance behind a 180° Riot Wall: blocks 75% of heavy hits & corridor charges and prevents knockback."

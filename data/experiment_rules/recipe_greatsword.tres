@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ExperimentRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentRuleData.gd" id="1_8dtvo"]
+
+[resource]
+script = ExtResource("1_8dtvo")
+id = &"recipe_greatsword"
+display_name = "Two-Handed Alloy Forging"
+description = "Combines dense structural fibres and mechanical salvage via Hybrid Integration to blueprint a heavy Longblade Greatsword."
+inputs = {
+"dense_tissue": 1,
+"mechanical_salvage": 2
+}
+required_protocol_id = &"hybrid_integration"
+required_equipment_id = &"hybrid_integration_bench"
+result_unlock_id = &"blueprint_greatsword"
+unlock_notification = "Blueprint unlocked: Longblade Greatsword"
+discovery_message = "Cross-laminated alloy and dense fiber form a rigid two-handed greatsword frame."
+priority = 125

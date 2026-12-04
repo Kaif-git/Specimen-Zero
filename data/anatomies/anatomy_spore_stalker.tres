@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_ljl10"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_yf7bk"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_5ehld"]
+
+[sub_resource type="Resource" id="Resource_7cn58"]
+script = ExtResource("1_ljl10")
+id = &"head"
+display_name = "Stalker Crest"
+functional_role = "Predatory tracking & balance"
+diagram_pos = Vector2(165, 18)
+diagram_size = Vector2(130, 44)
+hit_weight_front = 0.9
+hit_weight_overhead = 1.3
+base_integrity = 18
+tissue_tags = Array[StringName]([&"vulnerable"])
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+is_vulnerable = true
+size_class = &"small"
+precision_difficulty = -15
+structural_group = &"sensory"
+target_anchor_offset = Vector2(0, -5)
+capability_weights = {
+"arm_force": 0.6,
+"vision": 1.0
+}
+durability_label = "Crest & Jaw Durability"
+
+[sub_resource type="Resource" id="Resource_p0ofs"]
+script = ExtResource("1_ljl10")
+id = &"torso"
+display_name = "Sinew Thorax"
+node_type = &"segment"
+functional_role = "Elongated high-flex trunk"
+diagram_pos = Vector2(160, 96)
+diagram_size = Vector2(140, 58)
+hit_weight_front = 1.8
+hit_weight_flank = 1.4
+hit_weight_overhead = 1.2
+base_integrity = 20
+linked_capabilities = Array[StringName]([&"posture"])
+precision_difficulty = 6
+capability_weights = {
+"core": 1.0,
+"posture": 0.7
+}
+durability_label = "Thorax Durability"
+
+[sub_resource type="Resource" id="Resource_fpoh8"]
+script = ExtResource("1_ljl10")
+id = &"hind_limbs"
+display_name = "Rear Hind Limbs"
+parent_region_id = &"torso"
+node_type = &"limb"
+functional_role = "Rapid lunge & flanking speed"
+diagram_pos = Vector2(150, 188)
+diagram_size = Vector2(160, 52)
+hit_weight_front = 0.7
+hit_weight_flank = 1.8
+hit_weight_overhead = 0.5
+base_integrity = 18
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -4
+structural_group = &"locomotion"
+target_anchor_offset = Vector2(0, 5)
+capability_weights = {
+"locomotion": 1.0
+}
+durability_label = "Pounce Limb Durability"
+
+[sub_resource type="Resource" id="Resource_gd2tq"]
+script = ExtResource("2_yf7bk")
+id = &"stalker_neural_node"
+display_name = "Predator Neural Node"
+region_id = &"head"
+functional_role = "Reflexive tempo pacing"
+known_traits = Array[String](["Drives high action cadence"])
+diagram_pos = Vector2(320, 24)
+base_integrity = 16
+impairment_effect_id = &"neural_impairment"
+inspection_description = "Accelerates action cadence and flanking decision loops."
+clue_text = "Head trauma slows Stalker bursts."
+
+[sub_resource type="Resource" id="Resource_c82bq"]
+script = ExtResource("2_yf7bk")
+id = &"stalker_gas_sac"
+display_name = "Reflexive Gas Bladder"
+region_id = &"torso"
+functional_role = "Burst sprint pressurization"
+known_traits = Array[String](["Low armour, high tempo"])
+diagram_pos = Vector2(320, 108)
+base_integrity = 16
+impairment_effect_id = &"respiratory_impairment"
+inspection_description = "Pressurizes lean muscle fibres for rapid dashes."
+clue_text = "Rupturing thorax blunts mobility."
+
+[resource]
+script = ExtResource("3_5ehld")
+id = &"anatomy_spore_stalker"
+display_name = "Stalker Mycelial Frame"
+formation_label = "Elongated High-Tempo Predator"
+formation_summary = "Narrow elongated body: front crest cluster, lean sinew thorax, and spring-loaded hind limbs."
+diagram_size = Vector2(460, 340)
+body_regions = Array[ExtResource("1_ljl10")]([SubResource("Resource_7cn58"), SubResource("Resource_p0ofs"), SubResource("Resource_fpoh8")])
+organ_definitions = Array[ExtResource("2_yf7bk")]([SubResource("Resource_gd2tq"), SubResource("Resource_c82bq")])
+capabilities = Array[StringName]([&"locomotion", &"vision", &"posture"])
+vital_node_ids = Array[StringName]([&"head", &"torso", &"stalker_neural_node"])
+distributed_collapse_threshold = 0.3
+defeat_cause_template = "Neural crest & vital thorax destroyed"
+integrity_unit_label = "Fungal Muscle Durability"

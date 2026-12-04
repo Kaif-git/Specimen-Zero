@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_60obh"]
+
+[resource]
+script = ExtResource("1_60obh")
+id = &"central_archive_console"
+display_name = "Central Archive Console"
+description = "Ancient stone-and-brass plinth requiring Headquarters Library translation."
+entity_type = &"terminal"
+material_tags = Array[StringName]([&"stone", &"metal"])
+property_tags = Array[StringName]([&"mechanical"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"read"])
+sprite_id = "archive_console"
+readable_title = "CENTRAL ARCHIVE CONSOLE"
+readable_text = "Surface glyphs match the Custodian's embedded Archive Tablet. Decipher at Headquarters Library."
+knowledge_note_id = "note_central_console"

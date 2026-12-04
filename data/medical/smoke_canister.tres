@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MedicalItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EffectData.gd" id="1_rgm30"]
+[ext_resource type="Script" path="res://scripts/data/MedicalItemData.gd" id="2_pvfyt"]
+
+[sub_resource type="Resource" id="Resource_53evy"]
+script = ExtResource("1_rgm30")
+effect_type = &"create_temporary_field"
+damage_type = &"none"
+duration_turns = 2
+field_id = &"smoke_cloud"
+
+[resource]
+script = ExtResource("2_pvfyt")
+id = &"smoke_canister"
+display_name = "Smoke Canister"
+description = "Deploys a 3x3 smoke cloud blocking sight for 2 turns (Range 4, 1 turn)."
+icon_id = "pickup_salvage"
+stack_limit = 2
+target_mode = &"visible_tile"
+range = 4
+hq_price = 14
+field_price = 10
+effects = Array[ExtResource("1_rgm30")]([SubResource("Resource_53evy")])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CraftingRecipeData.gd" id="1_8g6ug"]
+
+[resource]
+script = ExtResource("1_8g6ug")
+id = &"craft_core_resonator"
+display_name = "Core Resonator"
+description = "Head module: +1 Arcane Pulse range (max 5)."
+output_id = &"core_resonator"
+inputs = {
+"mechanical_salvage": 3
+}
+credit_cost = 25
+required_blueprint_id = &"blueprint_core_resonator"
+required_equipment_id = &"electrical_induction_rig"
+max_owned = 1
+source_hint = "Requires Core Resonance Study blueprint and 3 Mechanical Salvage."

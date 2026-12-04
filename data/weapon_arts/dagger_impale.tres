@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_fuoxx"]
+
+[resource]
+script = ExtResource("1_fuoxx")
+id = &"dagger_impale"
+display_name = "Impale"
+description = "Surgical deep thrust with the short blade into unarmoured seams, creating an Opening."
+weapon_family = &"short_blade"
+unlock_order = 3
+stamina_cost = 11
+damage_channel = &"pierce"
+base_damage_bonus = 2
+damage_multiplier = 1.15
+armor_penetration = 4
+posture_damage = 12
+applies_opening_turns = 2
+precision_capable = true
+tags = Array[StringName]([&"precision", &"pierce"])
+role_label = "Precision"
+vfx_id = &"thrust"
+icon_id = "art_dagger"
+audit_status = &"MERGE"
+merged_into_art_id = &"dagger_gap_strike"
+active_in_combat_bar = false
+bleed_chance = 0.5
+bleed_severity = 2
+ideal_use_case = "Merged into Gap Strike on active bar to eliminate precision redundancy (full access preserved in Setup/Debug)."

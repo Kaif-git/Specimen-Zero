@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_khtjj"]
+
+[resource]
+script = ExtResource("1_khtjj")
+id = &"hammer_stunning_blow"
+display_name = "Stunning Blow"
+description = "High-impact strike that interrupts telegraphs and staggers."
+weapon_family = &"hammer"
+stamina_cost = 17
+time_cost = 148
+damage_channel = &"blunt"
+base_damage_bonus = 3
+damage_multiplier = 1.2
+posture_damage = 38
+interrupt_power = 38
+stagger_turns = 1
+tags = Array[StringName]([&"interrupt", &"stagger"])
+role_label = "Interrupt"
+action_category = &"control"
+vfx_id = &"hammer_impact"
+icon_id = "art_hammer"
+ideal_use_case = "Cancel dangerous wind-ups and stagger light/medium enemies."

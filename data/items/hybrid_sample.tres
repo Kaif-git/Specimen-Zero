@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_ywyuy"]
+
+[resource]
+script = ExtResource("1_ywyuy")
+id = &"hybrid_sample"
+display_name = "Hybrid Sample"
+description = "Fungal filaments fused directly into micro-actuators and alloy plating."
+icon_id = "hybrid_sample"
+sample_family = &"hybrid"
+is_persistent_when_collected = true
+known_properties = Array[String](["organic", "mechanical", "resonance-capable"])
+source_tags = Array[StringName]([&"grafted_sentinel", &"containment_brute", &"sealed_specimen_cabinet"])
+simulation_tags = Array[StringName]([&"organic", &"mechanical", &"hybrid", &"mechanical_interface", &"conductive"])
+material_tags = Array[StringName]([&"hybrid", &"conductive"])
+known_after_survey = Array[StringName]([&"hybrid", &"mechanical_interface"])
+known_after_characterization = Array[StringName]([&"conductive", &"organic", &"mechanical"])
+analysis_text = "Biological roots bind mechanically to alloy joints without rejection."
+characterization_text = "The fused junction conducts bioelectric signals across both organic and metal layers."

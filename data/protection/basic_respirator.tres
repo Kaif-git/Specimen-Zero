@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_jnbcl"]
+
+[resource]
+script = ExtResource("1_jnbcl")
+id = &"basic_respirator"
+display_name = "Basic Respirator"
+description = "Head mask filtering airborne spores and particulate clouds."
+icon_id = "basic_respirator"
+equip_slot = &"head"
+coverage_regions = Array[StringName]([&"head"])
+protection_tags = Array[StringName]([&"airborne_filter", &"spore_resistance"])
+region_integrity_protection = 0.3
+credit_price = 18

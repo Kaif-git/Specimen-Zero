@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ModuleData.gd" id="1_o2s2e"]
+
+[resource]
+script = ExtResource("1_o2s2e")
+id = &"reinforced_armature"
+display_name = "Reinforced Armature"
+description = "Arm augment: +2 bump-melee damage."
+slot = &"arm"
+melee_damage_bonus = 2
+craft_salvage_cost = 2
+craft_credit_cost = 12
+unlock_condition_id = &"recipe_reinforced_armature"

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="RemainsProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecoveryOptionData.gd" id="1_algvb"]
+[ext_resource type="Script" path="res://scripts/data/RemainsProfileData.gd" id="2_iednb"]
+
+[sub_resource type="Resource" id="Resource_pujqs"]
+script = ExtResource("1_algvb")
+id = &"recover_salvage"
+display_name = "Strip Mechanical Salvage"
+output_items = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+allowed_integrity_states = Array[StringName]([&"intact", &"damaged", &"severely_damaged"])
+
+[sub_resource type="Resource" id="Resource_wp2cp"]
+script = ExtResource("1_algvb")
+id = &"recover_chassis_parts"
+display_name = "Recover Actuator Parts"
+output_items = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+capacity_cost = 1
+grants_secured_sample = true
+
+[resource]
+script = ExtResource("2_iednb")
+id = &"remains_security_sentry"
+source_enemy_id = &"security_sentry"
+remains_sprite_id = "remains_mech"
+size_class = &"large"
+whole_remains_recoverable = false
+whole_remains_outputs = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 2
+}])
+recovery_options = Array[ExtResource("1_algvb")]([SubResource("Resource_pujqs"), SubResource("Resource_wp2cp")])
+observation_text = "Anchored turret chassis. Heavy frame yields mechanical salvage and servo actuators."

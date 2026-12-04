@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_j2fn4"]
+
+[resource]
+script = ExtResource("1_j2fn4")
+id = &"annex_vault"
+role = &"vault"
+geometry_family = &"l_shape"
+tactical_feature = &"pillars"
+display_name = "Specimen Vault"
+room_size = Vector2i(16, 12)
+grid_origin = Vector2i(122, 6)
+floor_theme = &"purple"
+wall_style = &"purple_stone"
+void_rects = Array[Rect2i]([Rect2i(10, 0, 4, 4)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(0, 1),
+"has_door": false,
+"local_pos": Vector2i(7, 9),
+"target_room": &"annex_checkpoint"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(13, 5),
+"target_room": &"annex_containment"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(9, 5), Vector2i(11, 7), Vector2i(13, 5), Vector2i(13, 9)])
+allowed_encounters = Array[StringName]([&"enc_vault_1"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"sealed_specimen_cabinet",
+"local_pos": Vector2i(3, 3),
+"loot": [{
+"item_id": "hybrid_sample",
+"qty": 1
+}]
+}, {
+"def_id": &"glass_tank",
+"local_pos": Vector2i(6, 3)
+}, {
+"def_id": &"credit_drawer",
+"local_pos": Vector2i(3, 7),
+"loot": [{
+"item_id": "credits",
+"qty": 10
+}, {
+"item_id": "smoke_canister",
+"qty": 1
+}]
+}])

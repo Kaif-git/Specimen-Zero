@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_wh037"]
+
+[resource]
+script = ExtResource("1_wh037")
+id = &"annex_salvage_cache"
+role = &"salvage_cache"
+geometry_family = &"l_shape"
+size_class = &"compact"
+tactical_feature = &"choke"
+display_name = "Salvage Cache"
+room_size = Vector2i(10, 8)
+grid_origin = Vector2i(92, 34)
+floor_theme = &"industrial"
+wall_style = &"rust"
+void_rects = Array[Rect2i]([Rect2i(0, 4, 4, 4)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(0, -1),
+"has_door": false,
+"local_pos": Vector2i(5, 0),
+"target_room": &"annex_requisition"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(6, 4), Vector2i(8, 5)])
+allowed_encounters = Array[StringName]([&"enc_salvage_1"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"pressure_canister",
+"local_pos": Vector2i(6, 2)
+}, {
+"def_id": &"salvage_crate",
+"local_pos": Vector2i(7, 2),
+"loot": [{
+"item_id": "mechanical_salvage",
+"qty": 2
+}, {
+"item_id": "credits",
+"qty": 8
+}]
+}, {
+"def_id": &"credit_drawer",
+"local_pos": Vector2i(7, 6),
+"loot": [{
+"item_id": "credits",
+"qty": 6
+}, {
+"item_id": "smoke_canister",
+"qty": 1
+}]
+}])

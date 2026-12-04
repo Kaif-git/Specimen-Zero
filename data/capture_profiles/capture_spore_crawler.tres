@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CaptureProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CaptureProfileData.gd" id="1_fh6lo"]
+
+[resource]
+script = ExtResource("1_fh6lo")
+id = &"capture_spore_crawler"
+source_enemy_id = &"spore_crawler"
+live_observation_id = "live_obs_spore_crawler"
+live_specimen_title = "Live Spore Crawler Specimen"
+live_observation_text = "Active mycelial pulse observed inside containment; reveals heightened spore conductivity when alive."

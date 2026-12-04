@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_16jk5"]
+
+[resource]
+script = ExtResource("1_16jk5")
+id = &"empty_pushable_crate"
+display_name = "Storage Crate"
+description = "Light wooden storage crate. Can be pushed once emptied."
+entity_type = &"container"
+material_tags = Array[StringName]([&"wood"])
+property_tags = Array[StringName]([&"sealed"])
+blocks_movement = true
+blocks_projectiles = true
+makes_pushable_on_empty = true
+interaction_ids = Array[StringName]([&"inspect", &"search"])
+sprite_id = "crate_pushable"

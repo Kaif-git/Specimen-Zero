@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_6cxay"]
+
+[resource]
+script = ExtResource("1_6cxay")
+id = &"enc_greenhouse_2"
+room_role = &"greenhouse"
+allowed_room_roles = Array[StringName]([&"greenhouse", &"incubation"])
+enemy_ids = Array[StringName]([&"spore_lobber", &"spore_stalker"])
+danger_tier = 2
+formation_id = &"mixed_cover"
+dominant_role = &"area_denial"

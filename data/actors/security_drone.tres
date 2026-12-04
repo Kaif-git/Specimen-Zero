@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_w7ayq"]
+
+[resource]
+script = ExtResource("1_w7ayq")
+id = &"security_drone"
+display_name = "Security Drone"
+description = "Automated ranged patrol unit. Maintains firing distance and engages visible intruders."
+sprite_id = "security_drone"
+max_hp = 34
+base_strength = 4
+base_speed = 6
+base_action_delay = 86
+base_posture = 28
+mass_class = &"light"
+anatomy_id = &"anatomy_security_drone"
+variation_profile_id = &"profile_security_drone"
+base_melee_damage = 6
+ranged_damage = 8
+ranged_range = 5
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"heat_sensitive"])
+behaviour_id = &"ranged_kiter"
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "drone_processor",
+"qty": 1
+}, {
+"chance": 1.0,
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+threat_cost = 2
+combat_role = &"ranged"
+remains_profile_id = &"remains_security_drone"

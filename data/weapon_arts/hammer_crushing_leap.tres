@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_ao4xj"]
+
+[resource]
+script = ExtResource("1_ao4xj")
+id = &"hammer_crushing_leap"
+display_name = "Crushing Leap"
+description = "Leap onto a free tile adjacent to target (2-3 tiles) and slam the ground."
+weapon_family = &"hammer"
+starter_unlocked = false
+unlock_order = 2
+mastery_unlock_uses = 6
+stamina_cost = 21
+time_cost = 178
+min_range = 2
+max_range = 3
+damage_channel = &"blunt"
+base_damage_bonus = 7
+damage_multiplier = 1.35
+posture_damage = 38
+knockback_distance = 1
+movement_pattern = &"crushing_leap"
+tags = Array[StringName]([&"gap_closer", &"heavy"])
+role_label = "Gap Closer"
+action_category = &"movement"
+vfx_id = &"hammer_impact"
+icon_id = "art_hammer"
+ideal_use_case = "Leap onto ranged/backline targets across 2..3 tiles."

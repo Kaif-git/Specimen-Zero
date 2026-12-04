@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_7n3p3"]
+
+[resource]
+script = ExtResource("1_7n3p3")
+id = &"hammer_knockback"
+display_name = "Knockback"
+description = "Hurls lighter targets 1-2 tiles backward into space or obstacles."
+weapon_family = &"hammer"
+stamina_cost = 13
+time_cost = 112
+damage_channel = &"blunt"
+base_damage_bonus = 1
+posture_damage = 24
+knockback_distance = 2
+tags = Array[StringName]([&"push", &"displacement"])
+role_label = "Displacement"
+action_category = &"control"
+vfx_id = &"knockback"
+icon_id = "art_hammer"
+ideal_use_case = "Blast foes away into walls or hazards (collision bonus damage)."

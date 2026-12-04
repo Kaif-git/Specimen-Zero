@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FieldOrderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FieldOrderData.gd" id="1_wgm36"]
+
+[resource]
+script = ExtResource("1_wgm36")
+id = &"order_restore_relays"
+display_name = "Restore the Relay Network"
+objective_summary = "Activate two disabled Auxiliary Relay Consoles in different rooms."
+route_requirement_text = "Relay consoles across Annex wings"
+objective_type = &"activate_devices"
+target_count = 2
+required_device_id = &"relay_console"
+reward_credits = 24
+incompatible_incident_ids = Array[StringName]([&"incident_power_fluctuation"])
+display_order = 30

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ExperimentRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentRuleData.gd" id="1_f61oe"]
+
+[resource]
+script = ExtResource("1_f61oe")
+id = &"recipe_spore_filtration"
+display_name = "Spore Filtration Study"
+description = "Separates active spore-neutralizing compounds via Culture Incubation."
+inputs = {
+"fungal_tissue": 1,
+"spore_sac": 1
+}
+required_protocol_id = &"culture_incubation"
+required_equipment_id = &"culture_incubator"
+result_unlock_id = &"blueprint_spore_suppressant"
+unlock_notification = "Blueprint unlocked: Spore Suppressant"
+discovery_message = "The spore sac's active compounds can be separated from the carrier tissue. A temporary filtration compound is possible."
+priority = 130

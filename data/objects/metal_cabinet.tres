@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_fao60"]
+
+[resource]
+script = ExtResource("1_fao60")
+id = &"metal_cabinet"
+display_name = "Metal Storage Cabinet"
+description = "Heavy bolted steel locker. Blocks movement, sight, and gunfire; conducts electricity."
+entity_type = &"container"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"sealed"])
+blocks_movement = true
+blocks_sight = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"search"])
+sprite_id = "cabinet_metal"

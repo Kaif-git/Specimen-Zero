@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_l68n8"]
+
+[resource]
+script = ExtResource("1_l68n8")
+id = &"field_shop_terminal"
+display_name = "Field Requisition Terminal"
+description = "Protected supply kiosk accepting run credits for ammunition, medkits, and canisters."
+entity_type = &"vendor"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"purchase"])
+sprite_id = "field_shop_terminal"

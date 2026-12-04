@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DungeonTopologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/DungeonTopologyData.gd" id="1_lchid"]
+
+[resource]
+script = ExtResource("1_lchid")
+id = &"topology_research_loop"
+display_name = "Research Hub Hub-and-Loop"
+description = "Direct access into Research Hub early, with branching Biological & Mechanical containment loops back through Storage."
+mandatory_roles = Array[StringName]([&"entry", &"decon", &"storage", &"research", &"generator", &"shop", &"checkpoint", &"containment", &"central"])
+branch_a_roles = Array[StringName]([&"incubation", &"greenhouse"])
+branch_b_roles = Array[StringName]([&"maintenance", &"armory"])
+optional_roles = Array[StringName]([&"salvage_cache", &"vault", &"observation_theatre", &"flooded_utility", &"quarantine_annex", &"abandoned_infirmary"])
+display_order = 20

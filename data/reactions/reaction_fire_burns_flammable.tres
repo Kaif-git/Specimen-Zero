@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_h1w5h"]
+
+[resource]
+script = ExtResource("1_h1w5h")
+id = &"reaction_fire_burns_flammable"
+display_name = "Fire Spreads to Flammables"
+priority = 55
+condition_type = &"spread_fire"
+required_fire = true
+outcome_type = &"spread_fire"
+outcome_value = 1
+outcome_id = &"standard_fire"
+log_message = "The flame catches on adjacent flammable material."

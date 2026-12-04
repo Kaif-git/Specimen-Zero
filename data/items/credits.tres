@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_pssqn"]
+
+[resource]
+script = ExtResource("1_pssqn")
+id = &"credits"
+display_name = "Credits"
+description = "Facility scrip used at Headquarters and Field Requisition terminals."
+icon_id = "credits"
+category = &"resource"
+source_tags = Array[StringName]([&"supply_crate"])
+can_be_used_as_experiment_input = false

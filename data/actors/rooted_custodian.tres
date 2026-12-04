@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_gdgr2"]
+
+[resource]
+script = ExtResource("1_gdgr2")
+id = &"rooted_custodian"
+display_name = "The Rooted Custodian"
+description = "Central Annex security core fused with deep mycelium. Stationary, conductive, telegraphed attacks."
+sprite_id = "rooted_custodian"
+max_hp = 150
+base_strength = 9
+base_stamina_attr = 8
+base_action_delay = 110
+base_posture = 90
+mass_class = &"immovable"
+anatomy_id = &"anatomy_rooted_custodian"
+base_melee_damage = 18
+ranged_damage = 4
+ranged_range = 5
+special_damage = 14
+sight_range = 14
+material_tags = Array[StringName]([&"organic", &"metal"])
+property_tags = Array[StringName]([&"hybrid", &"mechanical", &"organic", &"conductive", &"boss", &"push_resistant"])
+behaviour_id = &"rooted_custodian"
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "core_specimen",
+"qty": 1
+}, {
+"chance": 1.0,
+"item_id": "archive_tablet",
+"qty": 1
+}])
+is_boss = true
+threat_cost = 10
+combat_role = &"boss"
+remains_profile_id = &"remains_rooted_custodian"

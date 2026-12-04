@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_drxuo"]
+
+[resource]
+script = ExtResource("1_drxuo")
+id = &"floor_drain"
+display_name = "Floor Drain"
+description = "Mechanical sump drain pulling shallow liquid depth from adjacent floor tiles."
+entity_type = &"device"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"liquid_absorbing"])
+conductive = true
+transparent = true
+absorbs_liquid = true
+interaction_ids = Array[StringName]([&"inspect", &"disable"])
+sprite_id = "control_panel_off"

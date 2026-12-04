@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_6fdlb"]
+
+[resource]
+script = ExtResource("1_6fdlb")
+id = &"trait_advanced_pathfinding_core"
+display_name = "Advanced Pathfinding Core"
+clue_text = "Tactical logic module avoids hazards and seeks clean flanking angles."
+species_ids = Array[StringName]([&"security_drone"])
+target_region_id = &"processor_bay"
+behavior_override = &"cautious"
+speed_delta = 1
+research_note = "Unusually smart patrol unit running predictive hazard avoidance."
+xp_bonus = 14

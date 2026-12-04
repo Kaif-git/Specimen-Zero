@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_rab2r"]
+
+[resource]
+script = ExtResource("1_rab2r")
+id = &"generator_panel"
+display_name = "Generator Control Panel"
+description = "High-voltage breaker wired to the room's floor grid."
+entity_type = &"hazard_controller"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"disable"])
+sprite_id = "control_panel_on"

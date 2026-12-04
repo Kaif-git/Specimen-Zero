@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HazardData.gd" id="1_2bqdx"]
+
+[resource]
+script = ExtResource("1_2bqdx")
+id = &"electrical_floor"
+display_name = "Electrical Floor"
+description = "Exposed high-voltage grid. Deals 3 damage (+1 if conductive, -1 if purely organic)."
+damage = 3
+bonus_damage_if_tagged = {
+"conductive": 1
+}
+organic_only_reduction = 1
+sprite_id = "hazard_electric"

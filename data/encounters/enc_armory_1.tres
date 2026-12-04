@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_1eep7"]
+
+[resource]
+script = ExtResource("1_1eep7")
+id = &"enc_armory_1"
+room_role = &"armory"
+allowed_room_roles = Array[StringName]([&"armory", &"transit", &"checkpoint"])
+enemy_ids = Array[StringName]([&"security_drone", &"security_sentry"])
+danger_tier = 2
+threat_cost = 4
+formation_id = &"cross_lane"
+dominant_role = &"ranged"

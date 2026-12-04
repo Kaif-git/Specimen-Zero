@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RemainsProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecoveryOptionData.gd" id="1_4w503"]
+[ext_resource type="Script" path="res://scripts/data/RemainsProfileData.gd" id="2_auenk"]
+
+[sub_resource type="Resource" id="Resource_k5nyp"]
+script = ExtResource("1_4w503")
+id = &"recover_fungal"
+display_name = "Recover Fungal Tissue"
+output_items = Array[Dictionary]([{
+"item_id": "fungal_tissue",
+"qty": 1
+}])
+
+[resource]
+script = ExtResource("2_auenk")
+id = &"remains_spore_crawler"
+source_enemy_id = &"spore_crawler"
+whole_remains_outputs = Array[Dictionary]([{
+"item_id": "fungal_tissue",
+"qty": 2
+}])
+recovery_options = Array[ExtResource("1_4w503")]([SubResource("Resource_k5nyp")])
+observation_text = "The outer chitin is still mostly intact. A fungal sample can be extracted with a field kit."

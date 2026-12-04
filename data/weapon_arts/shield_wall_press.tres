@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_euwdt"]
+
+[resource]
+script = ExtResource("1_euwdt")
+id = &"shield_wall_press"
+display_name = "Wall Press"
+description = "Crush enemy 1-2 tiles back toward walls/obstacles for collision impact."
+weapon_family = &"large_shield"
+stamina_cost = 17
+time_cost = 145
+damage_channel = &"blunt"
+base_damage_bonus = 1
+posture_damage = 36
+knockback_distance = 2
+tags = Array[StringName]([&"push", &"wall_slam"])
+role_label = "Displacement"
+action_category = &"control"
+vfx_id = &"knockback"
+icon_id = "art_shield"
+ideal_use_case = "2-tile heavy riot shove creating breathing room or wall collisions."

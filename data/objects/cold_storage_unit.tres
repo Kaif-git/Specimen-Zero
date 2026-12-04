@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_aklae"]
+
+[resource]
+script = ExtResource("1_aklae")
+id = &"cold_storage_unit"
+display_name = "Cold Storage Unit"
+description = "Powered cryogenic unit holding adjacent cells at -2 Severe Cold while active."
+entity_type = &"device"
+material_id = &"ceramic"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"cold_source", &"heat_resistant"])
+blocks_movement = true
+blocks_projectiles = true
+emits_thermal_level = -2
+interaction_ids = Array[StringName]([&"inspect", &"disable"])
+sprite_id = "cabinet_metal"

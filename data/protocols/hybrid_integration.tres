@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ExperimentProtocolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentProtocolData.gd" id="1_usm1p"]
+
+[resource]
+script = ExtResource("1_usm1p")
+id = &"hybrid_integration"
+display_name = "Hybrid Integration"
+description = "Structural interface bonding under microscopic tension."
+required_equipment_id = &"hybrid_integration_bench"
+compatible_tags = Array[StringName]([&"hybrid", &"mechanical_interface", &"dense"])
+unlock_hint = "Characterize Hybrid Sample to calibrate interface tooling."
+default_method_text = "Join structural organic fibers with hybrid micro-actuators."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_8n5ho"]
+
+[resource]
+script = ExtResource("1_8n5ho")
+id = &"trait_dense_structural_frame"
+display_name = "Dense Structural Frame"
+clue_text = "High-mass frame resists displacement (+15 Posture) at slower action speed."
+species_ids = Array[StringName]([&"containment_brute"])
+target_region_id = &"plated_shoulder"
+speed_delta = -1
+posture_threshold_delta = 15
+mass_class_override = &"immovable"
+research_note = "High-mass frame resists displacement (+15 Posture) at slower action speed."

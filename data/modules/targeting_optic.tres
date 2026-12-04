@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ModuleData.gd" id="1_tcgc2"]
+
+[resource]
+script = ExtResource("1_tcgc2")
+id = &"targeting_optic"
+display_name = "Targeting Optic"
+description = "Head augment: +1 firearm effective range."
+firearm_range_bonus = 1
+hq_price = 15

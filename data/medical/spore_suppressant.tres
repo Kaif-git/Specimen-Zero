@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MedicalItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EffectData.gd" id="1_f4voi"]
+[ext_resource type="Script" path="res://scripts/data/MedicalItemData.gd" id="2_0rbi1"]
+
+[sub_resource type="Resource" id="Resource_3yhlx"]
+script = ExtResource("1_f4voi")
+effect_type = &"remove_status"
+damage_type = &"none"
+status_id = &"spored"
+
+[sub_resource type="Resource" id="Resource_g2hqx"]
+script = ExtResource("1_f4voi")
+effect_type = &"apply_status"
+damage_type = &"none"
+status_id = &"spore_resistant"
+duration_turns = 3
+
+[resource]
+script = ExtResource("2_0rbi1")
+id = &"spore_suppressant"
+display_name = "Spore Suppressant"
+description = "Clears Spored and grants Spore Resistant for 3 turns (1 turn)."
+icon_id = "pickup_medkit"
+hq_price = 0
+field_price = 10
+effects = Array[ExtResource("1_f4voi")]([SubResource("Resource_3yhlx"), SubResource("Resource_g2hqx")])

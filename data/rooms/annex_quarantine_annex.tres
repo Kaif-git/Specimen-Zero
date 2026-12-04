@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_c7dex"]
+
+[resource]
+script = ExtResource("1_c7dex")
+id = &"annex_quarantine_annex"
+role = &"quarantine_annex"
+geometry_family = &"irregular"
+size_class = &"multi_chamber"
+tactical_feature = &"subrooms"
+display_name = "Quarantine Annex"
+room_size = Vector2i(22, 16)
+grid_origin = Vector2i(140, 4)
+floor_theme = &"moss"
+wall_style = &"moss_green"
+void_rects = Array[Rect2i]([Rect2i(0, 0, 4, 3)])
+interior_wall_cells = Array[Vector2i]([Vector2i(7, 4), Vector2i(7, 5), Vector2i(15, 4), Vector2i(15, 11)])
+spawn_markers = Array[Vector2i]([Vector2i(10, 3), Vector2i(11, 7), Vector2i(4, 7), Vector2i(18, 4), Vector2i(18, 12)])
+allowed_encounters = Array[StringName]([&"enc_greenhouse_1", &"pack_greenhouse_cluster", &"pack_hybrid_hunt"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"spore_vent",
+"local_pos": Vector2i(5, 2)
+}, {
+"def_id": &"organic_growth_mat",
+"local_pos": Vector2i(6, 6)
+}, {
+"def_id": &"specimen_cabinet",
+"local_pos": Vector2i(12, 2),
+"loot": [{
+"item_id": "spore_sac",
+"qty": 1
+}, {
+"item_id": "fungal_tissue",
+"qty": 1
+}]
+}])
+is_optional_room = true

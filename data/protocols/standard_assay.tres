@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ExperimentProtocolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentProtocolData.gd" id="1_86wf5"]
+
+[resource]
+script = ExtResource("1_86wf5")
+id = &"standard_assay"
+display_name = "Standard Assay"
+description = "Baseline physical and chemical pairwise assay."
+required_equipment_id = &"standard_mixing_station"
+compatible_tags = Array[StringName]([&"organic", &"mechanical", &"hybrid"])
+unlock_hint = "Starting protocol."
+default_method_text = "Compare samples at ambient laboratory temperature."

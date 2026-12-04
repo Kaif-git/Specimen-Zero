@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GasData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/GasData.gd" id="1_c12i2"]
+
+[resource]
+script = ExtResource("1_c12i2")
+id = &"volatile_vapour"
+display_name = "Volatile Vapour"
+description = "Pressurized flammable vapour. Harmless until ignited, then triggers one bounded thermal flash across its source group."
+tags = Array[StringName]([&"gas", &"flammable", &"flammable_gas"])
+max_active_cells = 9
+dissipation_turns = 4
+flammable = true
+ignition_damage = 5
+priority = 25
+color_tint = Color(0.86, 0.72, 0.28, 0.48)

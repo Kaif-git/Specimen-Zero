@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ExperimentRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentRuleData.gd" id="1_k0vm2"]
+
+[resource]
+script = ExtResource("1_k0vm2")
+id = &"recipe_core_resonance"
+display_name = "Core Resonance Study"
+description = "Isolates repeatable anomalous resonance from a characterized Core Specimen via Electrical Induction."
+inputs = {
+"core_specimen": 1,
+"drone_processor": 1
+}
+required_protocol_id = &"electrical_induction"
+required_equipment_id = &"electrical_induction_rig"
+prerequisite_tablet = true
+prerequisite_characterized_ids = Array[StringName]([&"core_specimen"])
+result_unlock_id = &"blueprint_core_resonator"
+unlock_notification = "Blueprint unlocked: Core Resonator"
+discovery_message = "The core specimen carries a repeatable resonance. The processor can isolate and focus it into a compact resonator."
+priority = 140

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_nre3b"]
+
+[resource]
+script = ExtResource("1_nre3b")
+id = &"rubber"
+display_name = "Rubber / Insulator"
+tags = Array[StringName]([&"insulating", &"heat_sensitive"])
+flammability = 0.3
+heat_retention = 0.1
+impact_resistance = 1

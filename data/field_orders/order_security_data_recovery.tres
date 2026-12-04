@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FieldOrderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FieldOrderData.gd" id="1_f5pld"]
+
+[resource]
+script = ExtResource("1_f5pld")
+id = &"order_security_data_recovery"
+display_name = "Security Data Recovery"
+objective_summary = "Search two distinct security or research terminals to recover log entries."
+route_requirement_text = "Research Hub / Security Checkpoint terminals"
+risk_label = "Low"
+objective_type = &"search_terminals"
+target_count = 2
+required_device_id = &"security_console"
+reward_credits = 24
+display_order = 60

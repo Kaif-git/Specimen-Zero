@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_r3xah"]
+
+[resource]
+script = ExtResource("1_r3xah")
+id = &"sword_draw_cut"
+display_name = "Draw Cut"
+description = "Strike an adjacent foe while stepping back 1 cell if clear."
+stamina_cost = 10
+time_cost = 95
+damage_multiplier = 0.95
+posture_damage = 12
+movement_pattern = &"retreat_step"
+tags = Array[StringName]([&"retreat", &"reposition"])
+role_label = "Retreat"
+action_category = &"movement"
+vfx_id = &"retreat_cut"
+icon_id = "art_sword"
+accuracy_bonus = 4
+bleed_chance = 0.45
+bleed_severity = 1
+ideal_use_case = "Slash and step back out of an incoming melee bite lane."

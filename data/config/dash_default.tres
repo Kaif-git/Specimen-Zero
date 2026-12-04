@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MovementActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MovementActionData.gd" id="1_h1lcg"]
+
+[resource]
+script = ExtResource("1_h1lcg")
+id = &"dash_default"
+display_name = "Dash"
+description = "Burst cardinal movement up to 2 clear cells. Stops before obstacles and actors."

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_jo0u0"]
+
+[resource]
+script = ExtResource("1_jo0u0")
+id = &"shield_bash"
+display_name = "Shield Bash"
+description = "Heavy frontal smash with strong interrupt and stagger."
+weapon_family = &"large_shield"
+stamina_cost = 14
+time_cost = 122
+damage_channel = &"blunt"
+base_damage_bonus = -2
+damage_multiplier = 0.85
+posture_damage = 34
+interrupt_power = 36
+stagger_turns = 1
+tags = Array[StringName]([&"interrupt", &"stagger"])
+role_label = "Interrupt"
+action_category = &"control"
+vfx_id = &"hammer_impact"
+icon_id = "art_shield"
+ideal_use_case = "Heavy shield impact that halts committed threats and staggers."

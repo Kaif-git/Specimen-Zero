@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/StatusData.gd" id="1_ecsv1"]
+
+[resource]
+script = ExtResource("1_ecsv1")
+id = &"spore_resistant"
+display_name = "Spore Resistant"
+description = "Spore Resistant: Immune to incoming Spored status effects."
+duration_turns = 3
+icon_id = "status_charged"
+accent_color = Color(0.42, 0.88, 0.56, 1)
+blocks_statuses = Array[StringName]([&"spored"])

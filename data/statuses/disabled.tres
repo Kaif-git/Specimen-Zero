@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/StatusData.gd" id="1_st"]
+
+[resource]
+script = ExtResource("1_st")
+id = &"disabled"
+display_name = "Stasis Disabled"
+description = "Immobilized by field stasis; eligible for containment."
+icon_id = "status_disabled"
+accent_color = Color(0.28, 0.86, 0.96, 1)

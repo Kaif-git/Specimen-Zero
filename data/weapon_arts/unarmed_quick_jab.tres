@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_gb20i"]
+
+[resource]
+script = ExtResource("1_gb20i")
+id = &"unarmed_quick_jab"
+display_name = "Quick Jab"
+description = "Low-cost rapid punch always usable even at near-zero stamina."
+weapon_family = &"unarmed"
+is_basic_fallback = true
+stamina_cost = 3
+time_cost = 65
+damage_channel = &"blunt"
+posture_damage = 10
+tags = Array[StringName]([&"fast", &"fallback"])
+role_label = "Basic Strike"
+vfx_id = &"quick_cut"
+icon_id = "art_unarmed"
+accuracy_bonus = 8
+ideal_use_case = "Near-free 65-tick strike always usable even when low on stamina."

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_c4iq7"]
+
+[resource]
+script = ExtResource("1_c4iq7")
+id = &"annex_maintenance_a"
+role = &"maintenance"
+geometry_family = &"multi_chamber"
+size_class = &"multi_chamber"
+tactical_feature = &"subrooms"
+display_name = "Maintenance Bay"
+room_size = Vector2i(22, 16)
+grid_origin = Vector2i(36, 34)
+floor_theme = &"industrial"
+wall_style = &"ochre"
+interior_wall_cells = Array[Vector2i]([Vector2i(8, 1), Vector2i(8, 3), Vector2i(8, 4), Vector2i(8, 6), Vector2i(8, 7), Vector2i(8, 8), Vector2i(8, 9), Vector2i(8, 10), Vector2i(14, 3), Vector2i(14, 4), Vector2i(14, 11), Vector2i(14, 12)])
+interior_doors = Array[Vector2i]([Vector2i(8, 2), Vector2i(8, 5)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(0, -1),
+"has_door": false,
+"local_pos": Vector2i(4, 0),
+"target_room": &"annex_storage"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(15, 6),
+"target_room": &"annex_armory"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(4, 4), Vector2i(11, 4), Vector2i(12, 8), Vector2i(18, 4), Vector2i(18, 12)])
+allowed_encounters = Array[StringName]([&"enc_maintenance_1", &"enc_maintenance_2"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"coolant_pipe",
+"local_pos": Vector2i(2, 7)
+}, {
+"def_id": &"pushable_cart",
+"local_pos": Vector2i(5, 7)
+}, {
+"def_id": &"damaged_casing",
+"local_pos": Vector2i(10, 5)
+}, {
+"def_id": &"maintenance_crate",
+"local_pos": Vector2i(12, 2),
+"loot": [{
+"item_id": "mechanical_salvage",
+"qty": 1
+}, {
+"item_id": "field_medkit",
+"qty": 1
+}]
+}])

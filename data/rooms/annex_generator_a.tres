@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_gr6s5"]
+
+[resource]
+script = ExtResource("1_gr6s5")
+id = &"annex_generator_a"
+role = &"generator"
+geometry_family = &"atrium"
+tactical_feature = &"conductive_floor"
+display_name = "Generator Hall"
+room_size = Vector2i(17, 13)
+grid_origin = Vector2i(73, 20)
+floor_theme = &"industrial"
+wall_style = &"vent_ochre"
+interior_wall_cells = Array[Vector2i]([Vector2i(5, 3), Vector2i(5, 8), Vector2i(11, 3), Vector2i(11, 8)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(-1, 0),
+"has_door": false,
+"local_pos": Vector2i(0, 6),
+"target_room": &"annex_research"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(15, 6),
+"target_room": &"annex_requisition"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(10, 3), Vector2i(12, 6), Vector2i(7, 9), Vector2i(14, 6)])
+allowed_encounters = Array[StringName]([&"enc_generator_1", &"enc_generator_2"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"generator_panel",
+"links_room_hazards": true,
+"local_pos": Vector2i(3, 6)
+}, {
+"def_id": &"relay_console",
+"local_pos": Vector2i(4, 2)
+}, {
+"def_id": &"damaged_casing",
+"local_pos": Vector2i(6, 4)
+}, {
+"def_id": &"maintenance_crate",
+"local_pos": Vector2i(12, 9),
+"loot": [{
+"item_id": "credits",
+"qty": 5
+}, {
+"item_id": "mechanical_salvage",
+"qty": 1
+}]
+}])
+hazard_cells = Array[Vector2i]([Vector2i(7, 4), Vector2i(8, 4), Vector2i(9, 4), Vector2i(9, 5), Vector2i(9, 6), Vector2i(9, 7)])

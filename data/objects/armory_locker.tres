@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_1112b"]
+
+[resource]
+script = ExtResource("1_1112b")
+id = &"armory_locker"
+display_name = "Security Armory Locker"
+description = "Reinforced firearm locker holding breach hardware."
+entity_type = &"container"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"sealed"])
+blocks_movement = true
+blocks_sight = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"search"])
+sprite_id = "armory_locker"

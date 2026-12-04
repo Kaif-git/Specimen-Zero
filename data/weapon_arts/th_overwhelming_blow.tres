@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_1jypp"]
+
+[resource]
+script = ExtResource("1_1jypp")
+id = &"th_overwhelming_blow"
+display_name = "Overwhelming Blow"
+description = "Massive two-handed strike that shatters posture."
+weapon_family = &"two_handed"
+starter_unlocked = false
+unlock_order = 1
+mastery_unlock_uses = 4
+stamina_cost = 24
+time_cost = 190
+damage_channel = &"blunt"
+base_damage_bonus = 12
+damage_multiplier = 1.55
+posture_damage = 48
+knockback_distance = 1
+tags = Array[StringName]([&"heavy", &"posture"])
+role_label = "Posture Break"
+vfx_id = &"hammer_impact"
+icon_id = "art_two_handed"
+ideal_use_case = "Slow high-commitment finisher during enemy Recovery/Stagger windows."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecipeData.gd" id="1_qhngy"]
+
+[resource]
+script = ExtResource("1_qhngy")
+id = &"recipe_bioelectric_interface"
+display_name = "Bioelectric Interface Study"
+description = "Pairs fungal tissue with a conductive drone processor."
+inputs = {
+"drone_processor": 1,
+"fungal_tissue": 1
+}
+result_unlock_id = &"conductive_graft"
+discovery_message = "The fungal tissue's response pattern remains stable when paired with the drone processor's electrical substrate. Conductive Graft unlocked."

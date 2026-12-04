@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_l41fw"]
+
+[resource]
+script = ExtResource("1_l41fw")
+id = &"dagger_slip_inside"
+display_name = "Slip Inside"
+description = "Quickly step to an open side/flank tile next to an opponent."
+weapon_family = &"short_blade"
+stamina_cost = 6
+time_cost = 75
+max_range = 2
+damage_channel = &"pierce"
+base_damage_bonus = -2
+damage_multiplier = 0.75
+posture_damage = 8
+movement_pattern = &"side_step"
+applies_opening_turns = 1
+tags = Array[StringName]([&"flank", &"fast"])
+role_label = "Flank Step"
+action_category = &"movement"
+vfx_id = &"lunge"
+icon_id = "art_dagger"
+ideal_use_case = "Sidestep into an enemy flank and leave them Off-Guard."

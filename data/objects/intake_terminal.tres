@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_h5yvs"]
+
+[resource]
+script = ExtResource("1_h5yvs")
+id = &"intake_terminal"
+display_name = "Intake Terminal"
+description = "Entry security log station."
+entity_type = &"terminal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"read"])
+sprite_id = "terminal"
+readable_title = "LOG 01 — ENTRY VESTIBULE"
+readable_text = "ANNEX WING SEALED. Expect mixed biological and automated threats ahead. Check ammunition before advancing; a Field Requisition terminal sits past the Research Hub."
+knowledge_note_id = "note_intake_log"

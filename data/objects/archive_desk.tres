@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_awhbg"]
+
+[resource]
+script = ExtResource("1_awhbg")
+id = &"archive_desk"
+display_name = "Archive Desk"
+description = "Field desk with locked drawers."
+entity_type = &"container"
+material_tags = Array[StringName]([&"wood", &"metal"])
+property_tags = Array[StringName]([&"sealed"])
+blocks_movement = true
+blocks_projectiles = true
+interaction_ids = Array[StringName]([&"inspect", &"search"])
+sprite_id = "archive_desk"

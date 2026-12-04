@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_wwmgq"]
+
+[resource]
+script = ExtResource("1_wwmgq")
+id = &"annex_transit"
+role = &"transit"
+geometry_family = &"corridor"
+size_class = &"long_hall"
+tactical_feature = &"long_sightline"
+display_name = "Transit Gallery"
+room_size = Vector2i(26, 9)
+grid_origin = Vector2i(105, 22)
+wall_style = &"lab_cyan"
+interior_wall_cells = Array[Vector2i]([Vector2i(4, 2), Vector2i(4, 5), Vector2i(9, 2), Vector2i(9, 5), Vector2i(16, 3), Vector2i(20, 5)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(-1, 0),
+"has_door": false,
+"local_pos": Vector2i(0, 4),
+"target_room": &"annex_requisition"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(13, 4),
+"target_room": &"annex_checkpoint"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(11, 4), Vector2i(7, 3), Vector2i(7, 5), Vector2i(18, 2), Vector2i(23, 6)])
+allowed_encounters = Array[StringName]([&"enc_transit_1", &"pack_sentry_nest"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"supply_crate",
+"local_pos": Vector2i(2, 2),
+"loot": [{
+"item_id": "field_medkit",
+"qty": 1
+}]
+}, {
+"def_id": &"relay_console",
+"local_pos": Vector2i(7, 1)
+}])

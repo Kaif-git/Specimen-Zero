@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/torch_1.png" id="1_t1"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/torch_2.png" id="2_t2"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/torch_3.png" id="3_t3"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/torch_4.png" id="4_t4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_t1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_t2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_t3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_t4")
+}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]

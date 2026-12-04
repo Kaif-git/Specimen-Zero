@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_0kc6x"]
+
+[resource]
+script = ExtResource("1_0kc6x")
+id = &"axe_wide_swing"
+display_name = "Wide Swing"
+description = "Sweep across target and orthogonal side cells around you."
+weapon_family = &"axe"
+stamina_cost = 15
+time_cost = 130
+targeting_shape = &"arc"
+target_limit = 3
+base_damage_bonus = 2
+posture_damage = 20
+tags = Array[StringName]([&"multi_target", &"sweep"])
+role_label = "Sweep"
+vfx_id = &"wide_swing"
+icon_id = "art_axe"
+bleed_chance = 0.35
+bleed_severity = 1
+ideal_use_case = "Stationary 3-tile sweep against multiple adjacent targets."

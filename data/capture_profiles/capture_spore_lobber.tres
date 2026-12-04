@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CaptureProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CaptureProfileData.gd" id="1_l0o61"]
+
+[resource]
+script = ExtResource("1_l0o61")
+id = &"capture_spore_lobber"
+source_enemy_id = &"spore_lobber"
+live_observation_id = "live_obs_spore_lobber"
+live_specimen_title = "Live Spore Lobber Specimen"
+live_observation_text = "Pressurized spore bladder maintains internal pressure while alive in containment."

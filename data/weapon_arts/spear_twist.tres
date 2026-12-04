@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_5yycw"]
+
+[resource]
+script = ExtResource("1_5yycw")
+id = &"spear_twist"
+display_name = "Twist"
+description = "Wrench the spearhead inside an adjacent foe, punishing Openings and disrupting balance."
+weapon_family = &"spear"
+unlock_order = 4
+stamina_cost = 11
+time_cost = 95
+damage_channel = &"pierce"
+base_damage_bonus = 1
+damage_multiplier = 1.05
+exposed_bonus_damage = 9
+posture_damage = 20
+interrupt_power = 20
+stagger_turns = 1
+tags = Array[StringName]([&"punish", &"control"])
+role_label = "Punish"
+action_category = &"control"
+vfx_id = &"thrust"
+icon_id = "art_spear"
+audit_status = &"REDESIGN"
+ideal_use_case = "Punish an already Off-Guard or Bleeding target up close for bonus impact and stagger."

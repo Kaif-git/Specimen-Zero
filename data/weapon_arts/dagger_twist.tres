@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_mrwie"]
+
+[resource]
+script = ExtResource("1_mrwie")
+id = &"dagger_twist"
+display_name = "Twist"
+description = "Twist the short blade inside an Exposed Opening for burst damage and stagger."
+weapon_family = &"short_blade"
+unlock_order = 4
+stamina_cost = 10
+time_cost = 82
+exposed_bonus_damage = 10
+posture_damage = 18
+stagger_turns = 1
+tags = Array[StringName]([&"punish", &"stagger"])
+role_label = "Punish"
+action_category = &"control"
+vfx_id = &"quick_cut"
+icon_id = "art_dagger"
+audit_status = &"REDESIGN"
+ideal_use_case = "Capitalize on Opening/Bleeding wounds for high burst and Stagger."

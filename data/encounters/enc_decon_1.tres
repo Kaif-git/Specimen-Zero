@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_isn7h"]
+
+[resource]
+script = ExtResource("1_isn7h")
+id = &"enc_decon_1"
+room_role = &"decon"
+allowed_room_roles = Array[StringName]([&"decon", &"storage"])
+enemy_ids = Array[StringName]([&"spore_crawler", &"spore_stalker"])
+threat_cost = 2

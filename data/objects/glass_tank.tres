@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_boglu"]
+
+[resource]
+script = ExtResource("1_boglu")
+id = &"glass_tank"
+display_name = "Glass Specimen Tank"
+description = "Reinforced 1x2 glass vat. Blocks movement, transparent to sight and gunfire. Shatters if attacked, spilling water."
+material_id = &"glass"
+material_tags = Array[StringName]([&"glass"])
+property_tags = Array[StringName]([&"transparent", &"brittle", &"destructible"])
+footprint = Vector2i(1, 2)
+blocks_movement = true
+blocks_liquid = true
+transparent = true
+destructible = true
+max_hp = 4
+on_destroy_liquid_id = &"water"
+interaction_ids = Array[StringName]([&"inspect"])
+sprite_id = "glass_tank_2x1"

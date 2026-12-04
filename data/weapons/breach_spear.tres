@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_v1gs6"]
+
+[resource]
+script = ExtResource("1_v1gs6")
+id = &"breach_spear"
+display_name = "Breach Spear"
+description = "Long corridor lance offering 2-3 tile lane reach and anti-approach bracing."
+icon_id = "breach_spear"
+weapon_family = &"spear"
+base_reach = 3
+min_reach = 2
+damage = 13
+damage_channel = &"pierce"
+range = 3
+available_art_ids = Array[StringName]([&"spear_thrust", &"spear_long_thrust", &"spear_advancing_thrust", &"spear_retreating_thrust", &"spear_brace", &"spear_impale", &"spear_twist"])
+starter_art_ids = Array[StringName]([&"spear_thrust", &"spear_long_thrust", &"spear_retreating_thrust", &"spear_impale"])
+posture_damage = 16
+credit_price = 28

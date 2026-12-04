@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_em7y6"]
+
+[resource]
+script = ExtResource("1_em7y6")
+id = &"fungal_tissue"
+display_name = "Fungal Tissue"
+description = "Fibrous bioluminescent mycelium sample recovered from fungal hosts and incubation units."
+icon_id = "fungal_tissue"
+sample_family = &"biological"
+is_persistent_when_collected = true
+known_properties = Array[String](["organic", "conductive-reactive"])
+source_tags = Array[StringName]([&"spore_crawler", &"spore_stalker", &"incubation_cabinet"])
+simulation_tags = Array[StringName]([&"organic", &"regenerative", &"conductive"])
+material_tags = Array[StringName]([&"organic"])
+known_after_survey = Array[StringName]([&"organic", &"regenerative"])
+known_after_characterization = Array[StringName]([&"conductive"])
+analysis_text = "Cellular filaments exhibit rapid regenerative growth."
+characterization_text = "Bioelectric assay confirms the mycelium conducts weak current cleanly."

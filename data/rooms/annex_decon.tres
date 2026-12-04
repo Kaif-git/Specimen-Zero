@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_x3xhi"]
+
+[resource]
+script = ExtResource("1_x3xhi")
+id = &"annex_decon"
+role = &"decon"
+geometry_family = &"corridor"
+size_class = &"long_hall"
+tactical_feature = &"long_sightline"
+display_name = "Decon Passage"
+room_size = Vector2i(24, 8)
+grid_origin = Vector2i(16, 23)
+wall_style = &"lab_cyan"
+interior_wall_cells = Array[Vector2i]([Vector2i(4, 1), Vector2i(9, 4), Vector2i(14, 2), Vector2i(18, 5)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(-1, 0),
+"has_door": false,
+"local_pos": Vector2i(0, 3),
+"target_room": &"annex_entry"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(13, 3),
+"target_room": &"annex_storage"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(7, 2), Vector2i(10, 3), Vector2i(16, 2), Vector2i(21, 5)])
+allowed_encounters = Array[StringName]([&"enc_decon_1", &"enc_decon_2"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"water_pipe",
+"local_pos": Vector2i(3, 2)
+}, {
+"def_id": &"floor_drain",
+"local_pos": Vector2i(7, 4)
+}, {
+"def_id": &"supply_crate",
+"local_pos": Vector2i(5, 4),
+"loot": [{
+"item_id": "field_medkit",
+"qty": 1
+}]
+}])

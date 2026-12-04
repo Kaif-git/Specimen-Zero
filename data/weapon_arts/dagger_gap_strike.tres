@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_72ssx"]
+
+[resource]
+script = ExtResource("1_72ssx")
+id = &"dagger_gap_strike"
+display_name = "Gap Strike"
+description = "Targeted thrust exploiting weak points, openings, and unarmoured regions."
+weapon_family = &"short_blade"
+starter_unlocked = false
+unlock_order = 1
+mastery_unlock_uses = 3
+stamina_cost = 10
+time_cost = 92
+damage_channel = &"pierce"
+base_damage_bonus = 2
+damage_multiplier = 1.15
+armor_penetration = 6
+exposed_bonus_damage = 8
+posture_damage = 12
+applies_opening_turns = 1
+precision_capable = true
+tags = Array[StringName]([&"precision", &"ap"])
+role_label = "Precision"
+vfx_id = &"thrust"
+icon_id = "art_dagger"
+audit_status = &"REDESIGN"
+accuracy_bonus = 15
+bleed_chance = 0.55
+bleed_severity = 2
+ideal_use_case = "Focused armour-gap puncture (+15% accuracy, AP 6, Bleed + Off-Guard exploit)."

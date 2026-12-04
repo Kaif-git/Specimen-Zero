@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_k26v8"]
+
+[resource]
+script = ExtResource("1_k26v8")
+id = &"trait_overdeveloped_hind_limbs"
+display_name = "Overdeveloped Hind Limbs"
+clue_text = "Powerful hind limbs grant swift flanking steps, though weaker to stagger."
+species_ids = Array[StringName]([&"spore_stalker"])
+target_region_id = &"hind_limbs"
+behavior_override = &"flanker"
+speed_delta = 2
+posture_threshold_delta = -8
+research_note = "Powerful hind limbs grant swift flanking steps, though weaker to stagger."

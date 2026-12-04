@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FieldOrderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FieldOrderData.gd" id="1_nllvb"]
+
+[resource]
+script = ExtResource("1_nllvb")
+id = &"order_specimen_vault_retrieval"
+display_name = "Specimen Vault Retrieval"
+objective_summary = "Enter the optional Specimen Vault and search the Sealed Specimen Cabinet."
+route_requirement_text = "Optional Specimen Vault chamber"
+risk_label = "High"
+objective_type = &"search_room_container"
+target_room_role = &"vault"
+required_device_id = &"sealed_specimen_cabinet"
+reward_credits = 28
+display_order = 50

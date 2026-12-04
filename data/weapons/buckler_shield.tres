@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_hy8mb"]
+
+[resource]
+script = ExtResource("1_hy8mb")
+id = &"buckler_shield"
+display_name = "Compact Buckler"
+description = "Light offhand buckler for fast directional deflections, interruptions, and short checks."
+icon_id = "buckler_shield"
+weapon_kind = &"shield"
+weapon_family = &"small_shield"
+item_slot = &"offhand_shield"
+mass_class = &"light"
+damage = 6
+damage_channel = &"blunt"
+available_art_ids = Array[StringName]([&"shield_deflect", &"shield_tap", &"shield_check"])
+starter_art_ids = Array[StringName]([&"shield_deflect", &"shield_tap", &"shield_check"])
+posture_damage = 20
+credit_price = 22

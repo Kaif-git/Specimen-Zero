@@ -1,0 +1,171 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_q70pu"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_2cbgn"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_iah74"]
+
+[sub_resource type="Resource" id="Resource_y22xq"]
+script = ExtResource("1_q70pu")
+id = &"optic_array"
+display_name = "Optic Array"
+node_type = &"interface"
+functional_role = "Target acquisition & rangefinder"
+diagram_pos = Vector2(168, 18)
+diagram_size = Vector2(124, 42)
+hit_weight_front = 1.1
+hit_weight_overhead = 1.1
+base_integrity = 18
+cut_armor = 1
+tissue_tags = Array[StringName]([&"exposed_lens"])
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+is_vulnerable = true
+size_class = &"small"
+precision_difficulty = -16
+structural_group = &"sensory"
+bleed_susceptible = false
+target_anchor_offset = Vector2(0, -4)
+capability_weights = {
+"vision": 1.0
+}
+durability_label = "Optic Sensor Integrity"
+
+[sub_resource type="Resource" id="Resource_fp8hn"]
+script = ExtResource("1_q70pu")
+id = &"chassis_shell"
+display_name = "Chassis Shell"
+node_type = &"segment"
+functional_role = "Armoured pulse mount & housing"
+diagram_pos = Vector2(158, 92)
+diagram_size = Vector2(144, 58)
+hit_weight_front = 2.0
+hit_weight_flank = 1.2
+hit_weight_overhead = 1.6
+base_integrity = 28
+cut_armor = 3
+pierce_armor = 2
+tissue_tags = Array[StringName]([&"metal"])
+linked_capabilities = Array[StringName]([&"posture"])
+size_class = &"large"
+precision_difficulty = 12
+structural_group = &"protection"
+bleed_susceptible = false
+capability_weights = {
+"core": 0.7,
+"posture": 0.8
+}
+durability_label = "Alloy Hull Integrity"
+
+[sub_resource type="Resource" id="Resource_750yc"]
+script = ExtResource("1_q70pu")
+id = &"processor_bay"
+display_name = "Processor Bay"
+parent_region_id = &"chassis_shell"
+node_type = &"interface"
+functional_role = "Pathfinding & tactical logic"
+diagram_pos = Vector2(18, 98)
+diagram_size = Vector2(118, 46)
+hit_weight_front = 0.7
+hit_weight_flank = 1.4
+hit_weight_overhead = 0.7
+base_integrity = 20
+cut_armor = 1
+pierce_armor = 1
+linked_capabilities = Array[StringName]([&"neural"])
+impairment_condition_id = &"neural_impairment"
+non_targetable_reason = "Shielded inside Chassis Shell — break Chassis Shell or use high-AP pierce."
+size_class = &"small"
+precision_difficulty = -12
+exposure_state = &"covered_by_parent"
+protected_by_region_id = &"chassis_shell"
+structural_group = &"neural"
+bleed_susceptible = false
+target_anchor_offset = Vector2(2, -1)
+capability_weights = {
+"core": 0.8,
+"neural": 1.0
+}
+durability_label = "Logic Bus Integrity"
+
+[sub_resource type="Resource" id="Resource_fxi5s"]
+script = ExtResource("1_q70pu")
+id = &"stabilizers"
+display_name = "Drive Stabilizers"
+parent_region_id = &"chassis_shell"
+node_type = &"appendage"
+functional_role = "Hover propulsion & kiting"
+diagram_pos = Vector2(324, 98)
+diagram_size = Vector2(118, 46)
+hit_weight_front = 0.7
+hit_weight_flank = 1.6
+hit_weight_overhead = 0.5
+base_integrity = 20
+cut_armor = 1
+pierce_armor = 1
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -4
+structural_group = &"locomotion"
+bleed_susceptible = false
+target_anchor_offset = Vector2(0, 4)
+capability_weights = {
+"locomotion": 1.0
+}
+durability_label = "Thruster Mount Integrity"
+
+[sub_resource type="Resource" id="Resource_epgmr"]
+script = ExtResource("2_2cbgn")
+id = &"drone_optics"
+display_name = "Optical Sensor Ring"
+region_id = &"optic_array"
+functional_role = "Tracks targets down corridors"
+known_traits = Array[String](["Cut/Blunt vulnerable lens"])
+diagram_pos = Vector2(316, 20)
+base_integrity = 16
+impairment_effect_id = &"sensory_impairment"
+inspection_description = "Tracks targets across patrol corridors."
+clue_text = "Damaging the optic ring shrinks patrol range."
+
+[sub_resource type="Resource" id="Resource_x18rb"]
+script = ExtResource("2_2cbgn")
+id = &"drone_processor"
+display_name = "Pathfinding Processor"
+region_id = &"processor_bay"
+functional_role = "Tactical logic & hazard avoidance"
+known_traits = Array[String](["Valuable salvage if intact"])
+diagram_pos = Vector2(18, 174)
+base_integrity = 18
+impairment_effect_id = &"neural_impairment"
+inspection_description = "Tactical logic module; flank or blunt impact shakes mounting."
+clue_text = "Targeting array relies on side-mounted processor bay."
+
+[sub_resource type="Resource" id="Resource_sa8os"]
+script = ExtResource("2_2cbgn")
+id = &"drone_power_cell"
+display_name = "Power Cell Core"
+region_id = &"chassis_shell"
+functional_role = "Pulse weapon & drive power"
+known_traits = Array[String](["Conductive capacitor core"])
+diagram_pos = Vector2(168, 186)
+base_integrity = 20
+impairment_effect_id = &"circulatory_impairment"
+inspection_description = "Supplies energy to ranged pulse emitter and thrusters."
+clue_text = "Heavy blunt hits destabilize output."
+
+[resource]
+script = ExtResource("3_iah74")
+id = &"anatomy_security_drone"
+display_name = "Autonomous Patrol Chassis"
+formation_label = "Compact Hover Patrol Chassis"
+formation_summary = "Armoured central chassis housing optical ring, side processor bay, weapon mount, and thruster stabilizers."
+diagram_size = Vector2(460, 340)
+body_regions = Array[ExtResource("1_q70pu")]([SubResource("Resource_y22xq"), SubResource("Resource_fp8hn"), SubResource("Resource_750yc"), SubResource("Resource_fxi5s")])
+organ_definitions = Array[ExtResource("2_2cbgn")]([SubResource("Resource_epgmr"), SubResource("Resource_x18rb"), SubResource("Resource_sa8os")])
+capabilities = Array[StringName]([&"optic_array", &"propulsion", &"ranged_mount"])
+tissue_type = &"mechanical"
+bleed_capable = false
+survival_mode = &"chassis_power_core"
+vital_node_ids = Array[StringName]([&"chassis_shell", &"processor_bay", &"drone_power_cell"])
+distributed_collapse_threshold = 0.25
+defeat_cause_template = "Power core disabled / chassis shutdown"
+integrity_unit_label = "Alloy Structural Integrity"

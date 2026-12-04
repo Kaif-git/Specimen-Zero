@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FieldOrderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FieldOrderData.gd" id="1_j2cm8"]
+
+[resource]
+script = ExtResource("1_j2cm8")
+id = &"order_mechanical_recovery"
+display_name = "Mechanical Recovery"
+objective_summary = "Secure 2 Drone Processors and 3 Mechanical Salvage during this expedition."
+route_requirement_text = "Mechanical wing or Salvage caches"
+objective_type = &"collect_pair"
+target_items = {
+"drone_processor": 2,
+"mechanical_salvage": 3
+}
+target_count = 5
+reward_credits = 22
+display_order = 20

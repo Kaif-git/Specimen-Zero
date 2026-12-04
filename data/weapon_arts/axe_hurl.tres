@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_onwbt"]
+
+[resource]
+script = ExtResource("1_onwbt")
+id = &"axe_hurl"
+display_name = "Hurl"
+description = "Throw the axe down a straight lane (max range 4). Must retrieve axe afterward."
+weapon_family = &"axe"
+starter_unlocked = false
+unlock_order = 3
+mastery_unlock_uses = 9
+stamina_cost = 19
+time_cost = 140
+max_range = 4
+targeting_shape = &"line"
+base_damage_bonus = 5
+damage_multiplier = 1.25
+posture_damage = 24
+interrupt_power = 20
+disarms_weapon = true
+tags = Array[StringName]([&"ranged_throw", &"disarm"])
+role_label = "Ranged Throw"
+vfx_id = &"projectile"
+icon_id = "art_axe"
+bleed_chance = 0.45
+bleed_severity = 1
+ideal_use_case = "Ranged corridor throw; drops the axe on impact tile for retrieval."

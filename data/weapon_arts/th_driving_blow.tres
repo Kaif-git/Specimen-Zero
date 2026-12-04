@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_oscig"]
+
+[resource]
+script = ExtResource("1_oscig")
+id = &"th_driving_blow"
+display_name = "Driving Blow"
+description = "Drive forward into the target, pushing them back 1 cell and claiming their tile."
+weapon_family = &"two_handed"
+starter_unlocked = false
+unlock_order = 2
+mastery_unlock_uses = 7
+stamina_cost = 17
+time_cost = 150
+damage_channel = &"blunt"
+base_damage_bonus = 4
+damage_multiplier = 1.2
+posture_damage = 30
+knockback_distance = 1
+movement_pattern = &"advance_to_target"
+tags = Array[StringName]([&"advance", &"push"])
+role_label = "Displacement"
+action_category = &"movement"
+vfx_id = &"knockback"
+icon_id = "art_two_handed"
+ideal_use_case = "Advance into the enemy and shove them backward 1 tile."

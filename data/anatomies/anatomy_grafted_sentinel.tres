@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_rv1ub"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_xx2pt"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_twv3o"]
+
+[sub_resource type="Resource" id="Resource_l6ejs"]
+script = ExtResource("1_rv1ub")
+id = &"sensor_eye"
+display_name = "Grafted Optic Node"
+node_type = &"interface"
+functional_role = "Hybrid target tracking"
+diagram_pos = Vector2(165, 18)
+diagram_size = Vector2(130, 44)
+hit_weight_front = 0.8
+hit_weight_flank = 1.1
+hit_weight_overhead = 1.2
+base_integrity = 22
+cut_armor = 1
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+is_vulnerable = true
+size_class = &"small"
+precision_difficulty = -18
+structural_group = &"sensory"
+target_anchor_offset = Vector2(0, -5)
+capability_weights = {
+"neural": 0.5,
+"vision": 1.0
+}
+durability_label = "Grafted Optic Integrity"
+
+[sub_resource type="Resource" id="Resource_4otuv"]
+script = ExtResource("1_rv1ub")
+id = &"outer_graft"
+display_name = "Reinforced Outer Graft"
+node_type = &"segment"
+functional_role = "Fused carapace & alloy plates"
+diagram_pos = Vector2(148, 92)
+diagram_size = Vector2(164, 58)
+hit_weight_front = 2.0
+hit_weight_overhead = 1.6
+base_integrity = 34
+cut_armor = 3
+pierce_armor = 2
+tissue_tags = Array[StringName]([&"hybrid"])
+linked_capabilities = Array[StringName]([&"posture"])
+size_class = &"large"
+precision_difficulty = 8
+structural_group = &"protection"
+bleed_susceptible = false
+capability_weights = {
+"core": 0.9,
+"posture": 0.9
+}
+durability_label = "Graft Sheath Durability"
+
+[sub_resource type="Resource" id="Resource_4fpgm"]
+script = ExtResource("1_rv1ub")
+id = &"limb_rig"
+display_name = "Grafted Limbs"
+parent_region_id = &"outer_graft"
+node_type = &"limb"
+functional_role = "Heavy stride & spore burst brace"
+diagram_pos = Vector2(156, 188)
+diagram_size = Vector2(148, 50)
+hit_weight_front = 0.9
+hit_weight_flank = 1.7
+hit_weight_overhead = 0.6
+base_integrity = 28
+cut_armor = 1
+pierce_armor = 1
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -2
+structural_group = &"locomotion"
+target_anchor_offset = Vector2(0, 5)
+capability_weights = {
+"arm_force": 0.5,
+"locomotion": 1.0
+}
+durability_label = "Servo-Limb Integrity"
+
+[sub_resource type="Resource" id="Resource_8jnfx"]
+script = ExtResource("2_xx2pt")
+id = &"sentinel_neural_core"
+display_name = "Command Neural Core"
+region_id = &"sensor_eye"
+functional_role = "Coordinates hybrid reflexes"
+known_traits = Array[String](["Hybrid neural link"])
+diagram_pos = Vector2(326, 22)
+base_integrity = 20
+impairment_effect_id = &"neural_impairment"
+inspection_description = "Fused neural relay bridging fungal nerves and circuitry."
+clue_text = "Targeting optic node disrupts coordination."
+
+[sub_resource type="Resource" id="Resource_eo8vy"]
+script = ExtResource("2_xx2pt")
+id = &"sentinel_circulatory"
+display_name = "Bio-Circulatory Graft"
+region_id = &"outer_graft"
+functional_role = "Sustains spore burst & vigour"
+known_traits = Array[String](["Contains Hybrid Graft sample"])
+diagram_pos = Vector2(326, 102)
+base_integrity = 26
+impairment_effect_id = &"circulatory_impairment"
+inspection_description = "Pumps nutrient-mycelium fluid through grafted seals."
+clue_text = "Flank strikes bypass frontal graft."
+
+[resource]
+script = ExtResource("3_twv3o")
+id = &"anatomy_grafted_sentinel"
+display_name = "Grafted Sentinel Anatomy"
+formation_label = "Hybrid Bio-Mechanical Frame"
+formation_summary = "Organic circulatory/spore core encased in grafted alloy plating with optical node and rig limbs."
+diagram_size = Vector2(460, 340)
+body_regions = Array[ExtResource("1_rv1ub")]([SubResource("Resource_l6ejs"), SubResource("Resource_4otuv"), SubResource("Resource_4fpgm")])
+organ_definitions = Array[ExtResource("2_xx2pt")]([SubResource("Resource_8jnfx"), SubResource("Resource_eo8vy")])
+capabilities = Array[StringName]([&"vision", &"posture", &"locomotion"])
+tissue_type = &"hybrid"
+vital_node_ids = Array[StringName]([&"outer_graft", &"sentinel_neural_core", &"sentinel_circulatory"])
+distributed_collapse_threshold = 0.3
+defeat_cause_template = "Graft neural core & circulatory link collapsed"
+integrity_unit_label = "Hybrid Graft Integrity"

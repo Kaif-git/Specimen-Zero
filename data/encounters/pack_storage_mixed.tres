@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_enc"]
+
+[resource]
+script = ExtResource("1_enc")
+id = &"pack_storage_mixed"
+room_role = &"storage"
+allowed_room_roles = Array[StringName]([&"storage", &"research", &"generator"])
+enemy_ids = Array[StringName]([&"spore_crawler", &"security_drone", &"spore_stalker"])
+danger_tier = 2
+threat_cost = 4
+formation_id = &"mixed_flank"
+dominant_role = &"mixed"
+encounter_role = &"mixed_skirmish"

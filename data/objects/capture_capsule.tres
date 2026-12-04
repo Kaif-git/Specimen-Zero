@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_we"]
+
+[resource]
+script = ExtResource("1_we")
+id = &"capture_capsule"
+display_name = "Containment Capsule"
+description = "Sealed containment unit holding an immobilized live specimen."
+sprite_id = "capture_capsule_occupied"
+entity_type = &"capture_capsule"
+blocks_movement = false
+blocks_sight = false
+blocks_projectiles = false
+transparent = true
+interaction_ids = Array[StringName]([&"inspect", &"carry"])

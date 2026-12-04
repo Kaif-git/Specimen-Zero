@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_g5xdb"]
+
+[resource]
+script = ExtResource("1_g5xdb")
+id = &"research_terminal"
+display_name = "Research Terminal"
+description = "Workstation displaying bioelectric diagnostics."
+entity_type = &"terminal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"read", &"search"])
+sprite_id = "terminal"
+readable_title = "LOG 04 — BIOELECTRIC NOTES"
+readable_text = "Fungal tissue pairs cleanly with drone processors. Glass tanks block movement without blocking sight or gunfire."
+knowledge_note_id = "note_research_log"

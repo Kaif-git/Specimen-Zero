@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ModuleData.gd" id="1_05bnm"]
+
+[resource]
+script = ExtResource("1_05bnm")
+id = &"biofilter_torso"
+display_name = "Biofilter Torso"
+description = "Torso augment: reduces incoming Spored status duration by 1 turn (min 0)."
+slot = &"torso"
+status_duration_reduction = {
+"spored": 1
+}
+unlock_condition_id = &"recipe_biofilter_torso"

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_e4kax"]
+
+[resource]
+script = ExtResource("1_e4kax")
+id = &"th_hard_parry"
+display_name = "Hard Parry"
+description = "Timed counter against a telegraphed frontal enemy attack; interrupts & staggers."
+weapon_family = &"two_handed"
+stamina_cost = 14
+time_cost = 92
+damage_channel = &"blunt"
+base_damage_bonus = 4
+damage_multiplier = 1.25
+posture_damage = 36
+interrupt_power = 42
+stagger_turns = 1
+movement_pattern = &"hard_parry"
+requires_enemy_telegraph = true
+tags = Array[StringName]([&"counter", &"interrupt"])
+role_label = "Counter"
+action_category = &"defence"
+vfx_id = &"parry"
+icon_id = "art_two_handed"
+audit_status = &"REDESIGN"
+parry_window_ticks = 110
+shield_arc_mode = &"weapon_parry"
+mitigation_ratio = 0.85
+ideal_use_case = "Timed blade parry against a winding/committed strike: nullifies impact, PARRIES enemy (+75t delay), and opens counter."

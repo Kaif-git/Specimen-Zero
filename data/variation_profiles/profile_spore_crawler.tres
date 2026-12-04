@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_dvbd7"]
+
+[resource]
+script = ExtResource("1_dvbd7")
+id = &"profile_spore_crawler"
+species_id = &"spore_crawler"
+trait_pool = Array[StringName]([&"trait_thickened_dorsal_plates", &"trait_enlarged_sensory_cluster"])

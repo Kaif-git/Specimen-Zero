@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_pq46q"]
+
+[resource]
+script = ExtResource("1_pq46q")
+id = &"trait_reduced_sensory_range"
+display_name = "Reduced Sensory Range"
+clue_text = "Clouded crest optics reduce detection range (-2)."
+species_ids = Array[StringName]([&"spore_stalker"])
+target_region_id = &"head"
+sight_range_delta = -2
+research_note = "Clouded crest optics reduce detection range (-2)."

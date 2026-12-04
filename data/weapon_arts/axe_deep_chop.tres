@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_wu1eo"]
+
+[resource]
+script = ExtResource("1_wu1eo")
+id = &"axe_deep_chop"
+display_name = "Deep Chop"
+description = "Committed splitting chop that bites past surface plating and jars posture."
+weapon_family = &"axe"
+stamina_cost = 14
+time_cost = 130
+base_damage_bonus = 3
+damage_multiplier = 1.2
+armor_penetration = 4
+posture_damage = 22
+precision_capable = true
+tags = Array[StringName]([&"edge", &"heavy"])
+role_label = "Armor Break"
+vfx_id = &"heavy_strike"
+icon_id = "art_axe"
+audit_status = &"REDESIGN"
+bleed_chance = 0.65
+bleed_severity = 2
+ideal_use_case = "Precision carapace-cleaving chop: bypasses heavy plating and inflicts Bleeding."

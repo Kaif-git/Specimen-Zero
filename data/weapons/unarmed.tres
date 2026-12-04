@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_5up6f"]
+
+[resource]
+script = ExtResource("1_5up6f")
+id = &"unarmed"
+display_name = "Unarmed"
+description = "Direct hand-to-hand strikes, clinches, and quick disengages available whenever disarmed."
+icon_id = "unarmed"
+weapon_family = &"unarmed"
+mass_class = &"light"
+handling_requirement = 1
+damage = 7
+damage_channel = &"blunt"
+available_art_ids = Array[StringName]([&"unarmed_quick_jab", &"unarmed_palm_strike", &"unarmed_clinch", &"unarmed_trip", &"unarmed_disengage_step"])
+starter_art_ids = Array[StringName]([&"unarmed_quick_jab", &"unarmed_palm_strike", &"unarmed_clinch", &"unarmed_trip", &"unarmed_disengage_step"])
+posture_damage = 12

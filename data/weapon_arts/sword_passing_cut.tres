@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_dw4ix"]
+
+[resource]
+script = ExtResource("1_dw4ix")
+id = &"sword_passing_cut"
+display_name = "Passing Cut"
+description = "Cut an adjacent foe and slip to the opposite cell if unobstructed."
+starter_unlocked = false
+unlock_order = 3
+mastery_unlock_uses = 9
+stamina_cost = 12
+time_cost = 115
+base_damage_bonus = 2
+damage_multiplier = 1.05
+posture_damage = 14
+movement_pattern = &"pass_through"
+tags = Array[StringName]([&"reposition", &"flank"])
+role_label = "Displacement"
+action_category = &"movement"
+vfx_id = &"lunge"
+icon_id = "art_sword"
+bleed_chance = 0.35
+bleed_severity = 1
+ideal_use_case = "Slip past a slow opponent to escape cornering and expose its flank."

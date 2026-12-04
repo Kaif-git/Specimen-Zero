@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="AttributeCurveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/AttributeCurveData.gd" id="1_0gjw5"]
+
+[resource]
+script = ExtResource("1_0gjw5")

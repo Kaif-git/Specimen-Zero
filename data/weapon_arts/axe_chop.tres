@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_ugmjv"]
+
+[resource]
+script = ExtResource("1_ugmjv")
+id = &"axe_chop"
+display_name = "Chop"
+description = "Heavy edge strike against an adjacent target."
+weapon_family = &"axe"
+is_basic_fallback = true
+time_cost = 105
+posture_damage = 18
+tags = Array[StringName]([&"edge", &"heavy"])
+role_label = "Basic Strike"
+vfx_id = &"heavy_strike"
+icon_id = "art_axe"
+bleed_chance = 0.25
+bleed_severity = 1
+ideal_use_case = "Bread-and-butter chopping cut with modest posture damage."

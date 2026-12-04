@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_lgeeo"]
+
+[resource]
+script = ExtResource("1_lgeeo")
+id = &"pack_sentry_nest"
+room_role = &"armory"
+allowed_room_roles = Array[StringName]([&"armory", &"checkpoint", &"transit"])
+enemy_ids = Array[StringName]([&"security_sentry", &"security_sentry", &"spore_stalker"])
+danger_tier = 3
+threat_cost = 5
+formation_id = &"cross_lane"
+dominant_role = &"sentry"

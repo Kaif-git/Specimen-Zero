@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_rw8ql"]
+
+[resource]
+script = ExtResource("1_rw8ql")
+id = &"spear_impale"
+display_name = "Impale"
+description = "Driven spear point at 1-2 range; pierces armour and creates an Exposed Opening."
+weapon_family = &"spear"
+unlock_order = 3
+stamina_cost = 14
+time_cost = 122
+max_range = 2
+targeting_shape = &"line"
+damage_channel = &"pierce"
+base_damage_bonus = 3
+damage_multiplier = 1.2
+armor_penetration = 4
+posture_damage = 18
+applies_opening_turns = 2
+precision_capable = true
+tags = Array[StringName]([&"reach", &"pierce"])
+role_label = "Precision"
+vfx_id = &"thrust"
+icon_id = "art_spear"
+audit_status = &"REDESIGN"
+accuracy_bonus = 10
+bleed_chance = 0.6
+bleed_severity = 2
+ideal_use_case = "Precision puncture targeting specific organs/joints through plating (causes Bleeding)."

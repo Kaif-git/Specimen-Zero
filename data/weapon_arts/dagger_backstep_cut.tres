@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_0p7q8"]
+
+[resource]
+script = ExtResource("1_0p7q8")
+id = &"dagger_backstep_cut"
+display_name = "Backstep Cut"
+description = "Slice an adjacent enemy and immediately retreat 1 cell."
+weapon_family = &"short_blade"
+time_cost = 78
+damage_multiplier = 0.95
+posture_damage = 10
+movement_pattern = &"retreat_step"
+tags = Array[StringName]([&"retreat", &"fast"])
+role_label = "Retreat"
+action_category = &"movement"
+vfx_id = &"retreat_cut"
+icon_id = "art_dagger"
+bleed_chance = 0.35
+bleed_severity = 1
+ideal_use_case = "Fast slash that retreats out of counterattack range."

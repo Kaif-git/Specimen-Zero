@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_en8ym"]
+
+[resource]
+script = ExtResource("1_en8ym")
+id = &"organic_growth_mat"
+display_name = "Organic Growth Mat"
+description = "Dense flammable mycelial carpet. Absorbs moisture, hosts spores, and burns cleanly."
+material_id = &"fungal"
+material_tags = Array[StringName]([&"fungal"])
+property_tags = Array[StringName]([&"organic", &"flammable", &"absorbent", &"spore_compatible", &"destructible"])
+transparent = true
+destructible = true
+max_hp = 4
+interaction_ids = Array[StringName]([&"inspect"])
+sprite_id = "fungal_growth"

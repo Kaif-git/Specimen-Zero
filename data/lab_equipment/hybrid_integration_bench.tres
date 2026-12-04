@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LaboratoryEquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LaboratoryEquipmentData.gd" id="1_3mpi3"]
+
+[resource]
+script = ExtResource("1_3mpi3")
+id = &"hybrid_integration_bench"
+display_name = "Hybrid Integration Bench"
+description = "Precision interface rig for bonding organic structures onto mechanical substrates."
+unlocked_by_specimen_id = &"hybrid_sample"
+unlocked_by_stage = &"characterized"
+supported_protocol_ids = Array[StringName]([&"hybrid_integration"])

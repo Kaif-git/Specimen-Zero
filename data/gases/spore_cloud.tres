@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GasData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/GasData.gd" id="1_ld7c2"]
+
+[resource]
+script = ExtResource("1_ld7c2")
+id = &"spore_cloud"
+display_name = "Spore Cloud"
+description = "Airborne fungal aerosol. Applies Spored to susceptible actors at density 2+."
+tags = Array[StringName]([&"gas", &"organic", &"status_bearing"])
+affected_actor_tags = Array[StringName]([&"spore_susceptible"])
+spread_radius = 3
+max_active_cells = 16
+applies_status_id = &"spored"
+priority = 20
+color_tint = Color(0.68, 0.42, 0.24, 0.5)

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_q4jsy"]
+
+[resource]
+script = ExtResource("1_q4jsy")
+id = &"profile_security_drone"
+species_id = &"security_drone"
+trait_pool = Array[StringName]([&"trait_advanced_pathfinding_core", &"trait_damaged_optic_array"])

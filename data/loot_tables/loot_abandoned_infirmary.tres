@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LootTableData.gd" id="1_6loe0"]
+
+[resource]
+script = ExtResource("1_6loe0")
+id = &"loot_abandoned_infirmary"
+room_role = &"abandoned_infirmary"
+guaranteed_entries = Array[Dictionary]([{
+"item_id": "field_medkit",
+"qty": 1
+}])
+weighted_entries = Array[Dictionary]([{
+"item_id": "spore_suppressant",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 2
+}, {
+"item_id": "credits",
+"qty_max": 8,
+"qty_min": 4,
+"weight": 2
+}])

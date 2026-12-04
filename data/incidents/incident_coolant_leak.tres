@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FacilityIncidentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FacilityIncidentData.gd" id="1_306rm"]
+
+[resource]
+script = ExtResource("1_306rm")
+id = &"incident_coolant_leak"
+display_name = "Coolant Leak"
+briefing_description = "A damaged coolant line has flooded part of the service wing."
+room_event_notice = "INCIDENT ALERT: Cryogenic coolant spill chilling nearby cells!"
+countermeasure_hint = "Close the Coolant Pipe valve or watch for frozen slippery ice surfaces."
+allowed_room_roles = Array[StringName]([&"maintenance", &"decon", &"flooded_utility"])
+required_marker_tag = &"coolant"
+effect_kind = &"coolant_leak"
+highlight_key = "Shut off a ruptured coolant leak"

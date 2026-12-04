@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_hdff4"]
+
+[resource]
+script = ExtResource("1_hdff4")
+id = &"ceramic"
+display_name = "Ceramic"
+tags = Array[StringName]([&"rigid", &"insulating", &"heat_resistant"])
+heat_retention = 0.1
+thermal_resistance = 3
+impact_resistance = 2
+supports_ice = true

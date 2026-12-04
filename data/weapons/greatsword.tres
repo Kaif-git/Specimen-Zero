@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_prfa6"]
+
+[resource]
+script = ExtResource("1_prfa6")
+id = &"greatsword"
+display_name = "Longblade Greatsword"
+description = "Two-handed heavy sword capable of timed active deflections, parries, and overwhelming force. Occupies both hands."
+icon_id = "greatsword"
+weapon_family = &"two_handed"
+hand_requirement = 2
+offhand_compatible = false
+mass_class = &"heavy"
+handling_requirement = 6
+damage = 20
+available_art_ids = Array[StringName]([&"th_heavy_cleave", &"th_weapon_guard", &"th_hard_parry", &"th_overwhelming_blow", &"th_driving_blow"])
+starter_art_ids = Array[StringName]([&"th_heavy_cleave", &"th_weapon_guard", &"th_hard_parry"])
+posture_damage = 28
+credit_price = 45
+unlock_condition_id = &"blueprint_greatsword"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_82ora"]
+
+[resource]
+script = ExtResource("1_82ora")
+id = &"damaged_casing"
+display_name = "Damaged Fuse Casing"
+description = "Buckled conductive alloy housing. Blocks sight and movement until shattered; conducts electrical floor surges."
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"destructible"])
+blocks_movement = true
+blocks_sight = true
+blocks_projectiles = true
+conductive = true
+destructible = true
+max_hp = 6
+interaction_ids = Array[StringName]([&"inspect"])
+sprite_id = "crate_salvage"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_cv8n5"]
+
+[resource]
+script = ExtResource("1_cv8n5")
+id = &"sword_quick_cut"
+display_name = "Quick Cut"
+description = "Fast, dependable cut against an adjacent enemy."
+is_basic_fallback = true
+stamina_cost = 6
+time_cost = 80
+posture_damage = 12
+tags = Array[StringName]([&"fast", &"edge"])
+role_label = "Basic Strike"
+vfx_id = &"quick_cut"
+icon_id = "art_sword"
+accuracy_bonus = 5
+bleed_chance = 0.25
+bleed_severity = 1
+ideal_use_case = "Fast low-cost reliable slash that keeps your tempo tight."

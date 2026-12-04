@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="PrototypeFeatureConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/PrototypeFeatureConfig.gd" id="1_ur0j2"]
+
+[resource]
+script = ExtResource("1_ur0j2")

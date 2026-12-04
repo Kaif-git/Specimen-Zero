@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CraftingRecipeData.gd" id="1_qtj5x"]
+
+[resource]
+script = ExtResource("1_qtj5x")
+id = &"craft_spore_suppressant"
+display_name = "Spore Suppressant"
+description = "Field consumable: removes Spored and grants Spore Resistant (3 turns)."
+output_kind = &"consumable"
+output_id = &"spore_suppressant"
+inputs = {
+"mechanical_salvage": 1
+}
+credit_cost = 6
+required_blueprint_id = &"blueprint_spore_suppressant"
+required_equipment_id = &"culture_incubator"
+max_owned = 3
+source_hint = "Requires Spore Filtration Study blueprint & 1 Mechanical Salvage."

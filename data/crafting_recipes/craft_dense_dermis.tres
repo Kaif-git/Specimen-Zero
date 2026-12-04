@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CraftingRecipeData.gd" id="1_b6a8h"]
+
+[resource]
+script = ExtResource("1_b6a8h")
+id = &"craft_dense_dermis"
+display_name = "Dense Dermis"
+description = "Torso module: -1 physical melee damage taken (min 1). Drawback: +1 electrical damage taken."
+output_id = &"dense_dermis"
+inputs = {
+"fungal_tissue": 1,
+"mechanical_salvage": 2
+}
+credit_cost = 20
+required_blueprint_id = &"blueprint_dense_dermis"
+required_equipment_id = &"hybrid_integration_bench"
+max_owned = 1
+source_hint = "Requires Dense Matrix Integration blueprint, Fungal Tissue, and Mechanical Salvage."

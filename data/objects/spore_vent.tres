@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_4gew5"]
+
+[resource]
+script = ExtResource("1_4gew5")
+id = &"spore_vent"
+display_name = "Spore Vent"
+description = "Mycelial exhaust louver emitting bounded Spore Clouds while open."
+entity_type = &"device"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal", &"organic"])
+property_tags = Array[StringName]([&"mechanical", &"emits_gas"])
+blocks_movement = true
+destructible = true
+max_hp = 6
+emits_gas_id = &"spore_cloud"
+max_radius = 3
+interaction_ids = Array[StringName]([&"inspect", &"disable"])
+sprite_id = "fungal_growth"

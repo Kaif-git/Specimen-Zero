@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResearchObservationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ResearchObservationData.gd" id="1_0hvay"]
+
+[resource]
+script = ExtResource("1_0hvay")
+id = &"obs_both_conductive"
+excluded_protocol_id = &"electrical_induction"
+require_both_have_tag = &"conductive"
+observation_text = "A faint response is detected across both samples. An electrical method may reveal more."
+priority = 20

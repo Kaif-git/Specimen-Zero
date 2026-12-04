@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_ept4w"]
+
+[resource]
+script = ExtResource("1_ept4w")
+id = &"reaction_water_extinguishes_fire"
+display_name = "Water Extinguishes Fire"
+priority = 100
+condition_type = &"water_fire"
+required_liquid = &"water"
+min_liquid_depth = 1
+required_fire = true
+outcome_type = &"extinguish_fire"
+log_message = "The water extinguishes the fire."

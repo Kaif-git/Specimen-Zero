@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FireData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FireData.gd" id="1_uy5y2"]
+
+[resource]
+script = ExtResource("1_uy5y2")
+id = &"standard_fire"
+display_name = "Fire"

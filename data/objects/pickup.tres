@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_w3asg"]
+
+[resource]
+script = ExtResource("1_w3asg")
+id = &"pickup"
+display_name = "Dropped Item"
+description = "Item or sample on the floor."
+entity_type = &"pickup"
+transparent = true
+interaction_ids = Array[StringName]([&"inspect", &"collect"])
+sprite_id = "pickup_sample"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ModuleData.gd" id="1_1xger"]
+
+[resource]
+script = ExtResource("1_1xger")
+id = &"dense_dermis"
+display_name = "Dense Dermis"
+description = "Torso augment: -1 incoming physical melee damage (min 1). Drawback: +1 electrical damage received."
+slot = &"torso"
+physical_melee_damage_taken_mod = -1
+electrical_damage_taken_mod = 1
+craft_salvage_cost = 2
+craft_credit_cost = 20
+unlock_condition_id = &"blueprint_dense_dermis"

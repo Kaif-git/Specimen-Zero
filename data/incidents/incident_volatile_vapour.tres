@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FacilityIncidentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FacilityIncidentData.gd" id="1_1m73w"]
+
+[resource]
+script = ExtResource("1_1m73w")
+id = &"incident_volatile_vapour"
+display_name = "Volatile Vapour"
+briefing_description = "A failed containment process has left volatile vapour in one sealed area."
+room_event_notice = "INCIDENT ALERT: Flammable Volatile Vapour pocket detected!"
+countermeasure_hint = "Avoid open flame or ignite safely from cover."
+allowed_room_roles = Array[StringName]([&"containment", &"vault", &"research", &"observation_theatre"])
+required_marker_tag = &"volatile"
+effect_kind = &"volatile_vapour"
+highlight_key = "Navigated volatile vapour pocket safely"

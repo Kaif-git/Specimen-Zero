@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ExperimentProtocolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentProtocolData.gd" id="1_oh8ir"]
+
+[resource]
+script = ExtResource("1_oh8ir")
+id = &"culture_incubation"
+display_name = "Culture Incubation"
+description = "Sustained nutrient and spore culture method."
+required_equipment_id = &"culture_incubator"
+compatible_tags = Array[StringName]([&"organic", &"spore_bearing", &"regenerative"])
+unlock_hint = "Survey Spore Sac and Fungal Tissue to unlock Culture Conditions."
+default_method_text = "Isolate viable biological compounds over regulated culture cycles."

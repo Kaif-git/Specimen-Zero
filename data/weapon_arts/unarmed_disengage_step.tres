@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_1rrl6"]
+
+[resource]
+script = ExtResource("1_1rrl6")
+id = &"unarmed_disengage_step"
+display_name = "Disengage Step"
+description = "Light shove and immediate retreat 1 cell."
+weapon_family = &"unarmed"
+stamina_cost = 6
+time_cost = 75
+damage_channel = &"blunt"
+base_damage_bonus = -3
+damage_multiplier = 0.65
+posture_damage = 12
+movement_pattern = &"retreat_step"
+tags = Array[StringName]([&"retreat", &"fallback"])
+role_label = "Retreat"
+action_category = &"movement"
+vfx_id = &"retreat_cut"
+icon_id = "art_unarmed"
+ideal_use_case = "Quick check + step back out of danger."

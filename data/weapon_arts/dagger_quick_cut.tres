@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_0q7bk"]
+
+[resource]
+script = ExtResource("1_0q7bk")
+id = &"dagger_quick_cut"
+display_name = "Quick Cut"
+description = "Very fast knife slash with tiny stamina and time cost."
+weapon_family = &"short_blade"
+is_basic_fallback = true
+stamina_cost = 4
+time_cost = 65
+posture_damage = 8
+tags = Array[StringName]([&"fast", &"low_cost"])
+role_label = "Fast Strike"
+vfx_id = &"quick_cut"
+icon_id = "art_dagger"
+accuracy_bonus = 8
+bleed_chance = 0.25
+bleed_severity = 1
+ideal_use_case = "Fastest low-stamina strike in the arsenal (beats almost any wind-up)."

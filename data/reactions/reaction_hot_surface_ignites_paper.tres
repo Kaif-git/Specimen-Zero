@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_jfc4f"]
+
+[resource]
+script = ExtResource("1_jfc4f")
+id = &"reaction_hot_surface_ignites_paper"
+display_name = "Hot Surface Ignites Flammables"
+priority = 60
+condition_type = &"hot_ignite"
+min_temp = 2
+outcome_type = &"ignite"
+outcome_value = 1
+outcome_id = &"standard_fire"
+log_message = "Intense heat ignites flammable material!"

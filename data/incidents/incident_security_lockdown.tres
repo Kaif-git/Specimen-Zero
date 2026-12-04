@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FacilityIncidentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FacilityIncidentData.gd" id="1_4xexl"]
+
+[resource]
+script = ExtResource("1_4xexl")
+id = &"incident_security_lockdown"
+display_name = "Security Lockdown"
+briefing_description = "Automated security has reactivated parts of the Annex lockdown network."
+room_event_notice = "INCIDENT ALERT: Elevated sentry patrols and sealed partition doors active."
+countermeasure_hint = "Inspect consoles or bypass patrol lanes via side chambers."
+allowed_room_roles = Array[StringName]([&"armory", &"checkpoint", &"transit"])
+required_marker_tag = &"security"
+effect_kind = &"security_lockdown"
+highlight_key = "Breached an active security lockdown sector"

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_t3yin"]
+
+[resource]
+script = ExtResource("1_t3yin")
+id = &"hammer_area_smash"
+display_name = "Area Smash"
+description = "Sweeping ground-shaking hammer slam across up to 3 adjacent tiles."
+weapon_family = &"hammer"
+unlock_order = 3
+stamina_cost = 18
+time_cost = 158
+targeting_shape = &"arc"
+target_limit = 3
+damage_channel = &"blunt"
+base_damage_bonus = 3
+damage_multiplier = 1.1
+secondary_target_mult = 0.8
+posture_damage = 32
+tags = Array[StringName]([&"multi_target", &"sweep", &"blunt"])
+role_label = "Area Control"
+vfx_id = &"hammer_impact"
+icon_id = "art_hammer"
+ideal_use_case = "Sweep adjacent foes with blunt shockwaves."

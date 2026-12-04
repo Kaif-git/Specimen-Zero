@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LootTableData.gd" id="1_ysus7"]
+
+[resource]
+script = ExtResource("1_ysus7")
+id = &"loot_salvage_cache"
+room_role = &"salvage_cache"
+guaranteed_entries = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 2
+}, {
+"item_id": "credits",
+"qty": 8
+}])
+weighted_entries = Array[Dictionary]([{
+"item_id": "field_medkit",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 3
+}, {
+"item_id": "smoke_canister",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 2
+}, {
+"item_id": "credits",
+"qty_max": 10,
+"qty_min": 5,
+"weight": 2
+}])

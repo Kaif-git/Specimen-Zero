@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_oiahf"]
+
+[resource]
+script = ExtResource("1_oiahf")
+id = &"profile_spore_stalker"
+species_id = &"spore_stalker"
+trait_pool = Array[StringName]([&"trait_overdeveloped_hind_limbs", &"trait_reduced_sensory_range"])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FacilityIncidentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FacilityIncidentData.gd" id="1_iry3u"]
+
+[resource]
+script = ExtResource("1_iry3u")
+id = &"incident_power_fluctuation"
+display_name = "Power Fluctuation"
+briefing_description = "The facility power network is unstable. Active conduits may energize connected materials."
+room_event_notice = "INCIDENT ALERT: Live electrical floor surge active in wing!"
+countermeasure_hint = "Disable the Generator Panel or avoid conductive wet/metal tiles."
+allowed_room_roles = Array[StringName]([&"generator", &"maintenance", &"flooded_utility", &"armory"])
+required_marker_tag = &"electric"
+effect_kind = &"power_fluctuation"
+incompatible_order_ids = Array[StringName]([&"order_restore_relays"])
+highlight_key = "Stabilized unstable power conduits"

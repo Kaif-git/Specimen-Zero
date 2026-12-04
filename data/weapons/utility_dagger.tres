@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_uxsbe"]
+
+[resource]
+script = ExtResource("1_uxsbe")
+id = &"utility_dagger"
+display_name = "Specimen Knife"
+description = "Fast, surgical short blade ideal for slipping inside guards and exploiting weak openings."
+icon_id = "utility_dagger"
+weapon_family = &"short_blade"
+mass_class = &"light"
+handling_requirement = 3
+damage = 9
+available_art_ids = Array[StringName]([&"dagger_quick_cut", &"dagger_slip_inside", &"dagger_gap_strike", &"dagger_impale", &"dagger_twist", &"dagger_backstep_cut", &"dagger_rush_of_cuts"])
+starter_art_ids = Array[StringName]([&"dagger_quick_cut", &"dagger_slip_inside", &"dagger_backstep_cut", &"dagger_impale"])
+posture_damage = 9
+credit_price = 20

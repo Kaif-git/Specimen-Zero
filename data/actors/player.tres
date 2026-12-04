@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_f5p8o"]
+
+[resource]
+script = ExtResource("1_f5p8o")
+id = &"player"
+display_name = "Field Scientist"
+description = "Field investigator equipped for close-quarters melee combat, stamina pacing, and anatomical recovery."
+sprite_id = "player"
+max_hp = 100
+base_posture = 50
+base_melee_damage = 12
+material_tags = Array[StringName]([&"organic"])
+property_tags = Array[StringName]([&"biological", &"spore_susceptible", &"cold_sensitive", &"flammable", &"absorbent"])
+behaviour_id = &"player"
+threat_cost = 0
+combat_role = &"player"

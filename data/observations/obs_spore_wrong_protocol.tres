@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResearchObservationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ResearchObservationData.gd" id="1_fem6b"]
+
+[resource]
+script = ExtResource("1_fem6b")
+id = &"obs_spore_wrong_protocol"
+excluded_protocol_id = &"culture_incubation"
+require_any_has_tag = &"spore_bearing"
+observation_text = "The specimen releases dormant particles, but the current conditions do not sustain growth."
+priority = 30

@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_kfwgk"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_mktrk"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_a6xab"]
+
+[sub_resource type="Resource" id="Resource_l2if4"]
+script = ExtResource("1_kfwgk")
+id = &"spore_sac"
+display_name = "Dorsal Spore Sac"
+node_type = &"appendage"
+functional_role = "Pressurized ranged spore artillery"
+diagram_pos = Vector2(280, 62)
+diagram_size = Vector2(150, 74)
+hit_weight_front = 1.8
+hit_weight_flank = 1.6
+hit_weight_overhead = 1.3
+base_integrity = 20
+tissue_tags = Array[StringName]([&"vulnerable"])
+linked_capabilities = Array[StringName]([&"spore_sac"])
+impairment_condition_id = &"respiratory_impaired"
+is_vulnerable = true
+precision_difficulty = 4
+target_anchor_offset = Vector2(2, -4)
+capability_weights = {
+"core": 0.7,
+"spore_sac": 1.0
+}
+durability_label = "Volatile Sac Durability"
+
+[sub_resource type="Resource" id="Resource_cqr6o"]
+script = ExtResource("1_kfwgk")
+id = &"carapace"
+display_name = "Bloat Thorax"
+functional_role = "Central mass & sensory front"
+diagram_pos = Vector2(96, 86)
+diagram_size = Vector2(152, 62)
+hit_weight_front = 1.3
+hit_weight_overhead = 1.2
+base_integrity = 22
+cut_armor = 1
+linked_capabilities = Array[StringName]([&"posture"])
+size_class = &"large"
+precision_difficulty = 10
+structural_group = &"protection"
+bleed_susceptible = false
+capability_weights = {
+"posture": 0.9
+}
+durability_label = "Plating Durability"
+
+[sub_resource type="Resource" id="Resource_y40pe"]
+script = ExtResource("1_kfwgk")
+id = &"legs"
+display_name = "Stubby Stalks"
+parent_region_id = &"carapace"
+node_type = &"limb"
+functional_role = "Slow weight-bearing locomotion"
+diagram_pos = Vector2(106, 186)
+diagram_size = Vector2(132, 46)
+hit_weight_front = 0.6
+hit_weight_flank = 1.2
+hit_weight_overhead = 0.4
+base_integrity = 16
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -2
+structural_group = &"locomotion"
+target_anchor_offset = Vector2(0, 5)
+capability_weights = {
+"locomotion": 1.0
+}
+durability_label = "Stalk Leg Durability"
+
+[sub_resource type="Resource" id="Resource_xi50n"]
+script = ExtResource("2_mktrk")
+id = &"lobber_sac_organ"
+display_name = "Pressurized Spore Gland"
+region_id = &"spore_sac"
+functional_role = "Generates toxic spore volleys"
+known_traits = Array[String](["Exposed dorsal target"])
+diagram_pos = Vector2(284, 158)
+base_integrity = 18
+impairment_effect_id = &"respiratory_impairment"
+inspection_description = "Produces and launches aerosolized spore clusters."
+clue_text = "Interrupting during wind-up disrupts volleys."
+
+[sub_resource type="Resource" id="Resource_a4oo6"]
+script = ExtResource("2_mktrk")
+id = &"lobber_sensory"
+display_name = "Basal Sensory Cluster"
+region_id = &"carapace"
+functional_role = "Slow perimeter targeting"
+known_traits = Array[String](["Short sight baseline"])
+diagram_pos = Vector2(22, 92)
+base_integrity = 14
+impairment_effect_id = &"sensory_impairment"
+inspection_description = "Guides lob arcs across medium range."
+clue_text = "Limited close-quarters awareness."
+
+[resource]
+script = ExtResource("3_a6xab")
+id = &"anatomy_spore_lobber"
+display_name = "Lobber Sac Anatomy"
+formation_label = "Bulky Sac-Bearing Artillery"
+formation_summary = "Bloated central thorax carrying an oversized dorsal/side spore sac on stubby stalks."
+diagram_size = Vector2(460, 340)
+body_regions = Array[ExtResource("1_kfwgk")]([SubResource("Resource_l2if4"), SubResource("Resource_cqr6o"), SubResource("Resource_y40pe")])
+organ_definitions = Array[ExtResource("2_mktrk")]([SubResource("Resource_xi50n"), SubResource("Resource_a4oo6")])
+capabilities = Array[StringName]([&"spore_sac", &"locomotion", &"posture"])
+survival_mode = &"distributed_network"
+vital_node_ids = Array[StringName]([&"spore_sac", &"carapace", &"lobber_sac_organ"])
+defeat_cause_template = "Spore reservoir & mycelium husk ruptured"
+integrity_unit_label = "Fungal Sac / Carapace Durability"

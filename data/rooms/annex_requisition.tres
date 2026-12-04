@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_afbwc"]
+
+[resource]
+script = ExtResource("1_afbwc")
+id = &"annex_requisition"
+role = &"shop"
+size_class = &"compact"
+tactical_feature = &"safe_shop"
+display_name = "Field Requisition"
+room_size = Vector2i(12, 10)
+grid_origin = Vector2i(91, 21)
+is_safe_room = true
+connectors = Array[Dictionary]([{
+"dir": Vector2i(-1, 0),
+"has_door": false,
+"local_pos": Vector2i(0, 5),
+"target_room": &"annex_generator"
+}, {
+"dir": Vector2i(1, 0),
+"has_door": true,
+"local_pos": Vector2i(11, 5),
+"target_room": &"annex_transit"
+}, {
+"dir": Vector2i(0, 1),
+"has_door": true,
+"local_pos": Vector2i(6, 9),
+"target_room": &"annex_salvage_cache"
+}])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"field_shop_terminal",
+"local_pos": Vector2i(6, 3)
+}, {
+"def_id": &"supply_crate",
+"local_pos": Vector2i(3, 7),
+"loot": [{
+"item_id": "credits",
+"qty": 4
+}, {
+"item_id": "field_medkit",
+"qty": 1
+}]
+}])

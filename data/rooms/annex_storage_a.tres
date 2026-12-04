@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="RoomData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RoomData.gd" id="1_85f82"]
+
+[resource]
+script = ExtResource("1_85f82")
+id = &"annex_storage_a"
+role = &"storage"
+geometry_family = &"atrium"
+tactical_feature = &"pillars"
+display_name = "Storage Atrium"
+room_size = Vector2i(16, 12)
+grid_origin = Vector2i(32, 20)
+floor_theme = &"industrial"
+wall_style = &"rust"
+interior_wall_cells = Array[Vector2i]([Vector2i(5, 4), Vector2i(10, 4), Vector2i(5, 7), Vector2i(10, 7)])
+connectors = Array[Dictionary]([{
+"dir": Vector2i(-1, 0),
+"has_door": false,
+"local_pos": Vector2i(0, 6),
+"target_room": &"annex_decon"
+}, {
+"dir": Vector2i(0, -1),
+"has_door": true,
+"local_pos": Vector2i(8, 0),
+"target_room": &"annex_incubation"
+}, {
+"dir": Vector2i(0, 1),
+"has_door": true,
+"local_pos": Vector2i(8, 11),
+"target_room": &"annex_maintenance"
+}])
+spawn_markers = Array[Vector2i]([Vector2i(11, 3), Vector2i(12, 8), Vector2i(7, 3), Vector2i(13, 5)])
+allowed_encounters = Array[StringName]([&"enc_storage_1", &"enc_storage_2"])
+interactable_spawns = Array[Dictionary]([{
+"def_id": &"salvage_crate",
+"local_pos": Vector2i(3, 2),
+"loot": [{
+"item_id": "credits",
+"qty": 6
+}, {
+"item_id": "mechanical_salvage",
+"qty": 1
+}]
+}, {
+"def_id": &"empty_pushable_crate",
+"local_pos": Vector2i(7, 6),
+"loot": []
+}])

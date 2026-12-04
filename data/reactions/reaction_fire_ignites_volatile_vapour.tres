@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_12o3s"]
+
+[resource]
+script = ExtResource("1_12o3s")
+id = &"reaction_fire_ignites_volatile_vapour"
+display_name = "Ignition Ignites Vapour"
+priority = 70
+condition_type = &"flash_vapour"
+required_gas = &"volatile_vapour"
+min_gas_density = 1
+outcome_type = &"flash_vapour"
+outcome_value = 5
+log_message = "The volatile vapour ignites in a brief thermal flash!"

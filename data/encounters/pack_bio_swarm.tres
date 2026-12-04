@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_enc"]
+
+[resource]
+script = ExtResource("1_enc")
+id = &"pack_bio_swarm"
+room_role = &"greenhouse"
+allowed_room_roles = Array[StringName]([&"greenhouse", &"incubation", &"quarantine_annex"])
+enemy_ids = Array[StringName]([&"spore_lobber", &"spore_stalker", &"spore_crawler", &"spore_crawler"])
+danger_tier = 3
+threat_cost = 5
+formation_id = &"swarm_ambush"
+dominant_role = &"area_denial"
+encounter_role = &"bio_pressure"

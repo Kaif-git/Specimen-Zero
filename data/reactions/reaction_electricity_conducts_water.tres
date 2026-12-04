@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_kejiq"]
+
+[resource]
+script = ExtResource("1_kejiq")
+id = &"reaction_electricity_conducts_water"
+display_name = "Conductive Network Pulse"
+priority = 50
+condition_type = &"conduct_electric"
+outcome_type = &"conduct_electric"
+outcome_value = 3
+log_message = "Electrical current surges across conductive surfaces."

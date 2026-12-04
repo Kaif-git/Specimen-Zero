@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_ps7nc"]
+
+[resource]
+script = ExtResource("1_ps7nc")
+id = &"fungal_growth"
+display_name = "Fungal Growth"
+description = "Pulsing cluster of subterranean mycelium."
+material_tags = Array[StringName]([&"organic"])
+property_tags = Array[StringName]([&"biological"])
+transparent = true
+interaction_ids = Array[StringName]([&"inspect"])
+sprite_id = "fungal_growth"

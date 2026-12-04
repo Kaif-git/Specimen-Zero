@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DungeonTopologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/DungeonTopologyData.gd" id="1_mdrt7"]
+
+[resource]
+script = ExtResource("1_mdrt7")
+id = &"topology_split_branch"
+display_name = "Split Wing Reconnection"
+description = "Dual wing branching out from Storage Atrium into Bio (Incubation/Greenhouse) and Mech (Maintenance/Armory) routes."
+mandatory_roles = Array[StringName]([&"entry", &"decon", &"storage", &"research", &"generator", &"shop", &"checkpoint", &"containment", &"central"])
+branch_a_roles = Array[StringName]([&"incubation", &"greenhouse"])
+branch_b_roles = Array[StringName]([&"maintenance", &"armory"])
+optional_roles = Array[StringName]([&"salvage_cache", &"vault", &"observation_theatre", &"flooded_utility", &"quarantine_annex", &"abandoned_infirmary", &"transit"])

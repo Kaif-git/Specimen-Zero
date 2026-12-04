@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="RemainsProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecoveryOptionData.gd" id="1_qi6se"]
+[ext_resource type="Script" path="res://scripts/data/RemainsProfileData.gd" id="2_ftn25"]
+
+[sub_resource type="Resource" id="Resource_iwhae"]
+script = ExtResource("1_qi6se")
+id = &"recover_processor"
+display_name = "Extract Drone Processor"
+output_items = Array[Dictionary]([{
+"item_id": "drone_processor",
+"qty": 1
+}])
+
+[sub_resource type="Resource" id="Resource_vlqc2"]
+script = ExtResource("1_qi6se")
+id = &"recover_salvage"
+display_name = "Strip Mechanical Salvage"
+output_items = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+allowed_integrity_states = Array[StringName]([&"intact", &"damaged", &"severely_damaged"])
+
+[resource]
+script = ExtResource("2_ftn25")
+id = &"remains_security_drone"
+source_enemy_id = &"security_drone"
+remains_sprite_id = "remains_mech"
+whole_remains_outputs = Array[Dictionary]([{
+"item_id": "drone_processor",
+"qty": 1
+}, {
+"item_id": "mechanical_salvage",
+"qty": 2
+}])
+recovery_options = Array[ExtResource("1_qi6se")]([SubResource("Resource_iwhae"), SubResource("Resource_vlqc2")])
+observation_text = "Powered-down patrol frame. Processor core and metal casing remain accessible."

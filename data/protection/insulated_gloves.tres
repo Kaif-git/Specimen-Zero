@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_oedyr"]
+
+[resource]
+script = ExtResource("1_oedyr")
+id = &"insulated_gloves"
+display_name = "Insulated Gloves"
+description = "Dielectric gloves insulating arms and grip against surge conduits."
+icon_id = "insulated_gloves"
+equip_slot = &"hands"
+coverage_regions = Array[StringName]([&"left_arm", &"right_arm"])
+protection_tags = Array[StringName]([&"electrical_insulation", &"contact_barrier"])
+credit_price = 20
+craft_salvage_cost = 1

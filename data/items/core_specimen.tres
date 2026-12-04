@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_y68t4"]
+
+[resource]
+script = ExtResource("1_y68t4")
+id = &"core_specimen"
+display_name = "Core Specimen"
+description = "Dense central neural-mycelial cluster harvested from the Rooted Custodian."
+icon_id = "core_specimen"
+sample_family = &"hybrid"
+is_persistent_when_collected = true
+known_properties = Array[String](["boss-specimen", "hybrid", "conductive"])
+source_tags = Array[StringName]([&"rooted_custodian"])
+simulation_tags = Array[StringName]([&"hybrid", &"anomalous", &"resonant", &"conductive"])
+material_tags = Array[StringName]([&"hybrid", &"conductive"])
+known_after_survey = Array[StringName]([&"anomalous", &"hybrid"])
+known_after_characterization = Array[StringName]([&"resonant", &"conductive"])
+analysis_text = "Central core shows anomalous structural geometry fused with Annex machinery."
+characterization_text = "Emits a steady arcane-adjacent harmonic pulse responsive to focused electrical induction."

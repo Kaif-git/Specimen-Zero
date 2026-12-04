@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_mr7cr"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_wdar6"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_t6xws"]
+
+[sub_resource type="Resource" id="Resource_6ewtw"]
+script = ExtResource("1_mr7cr")
+id = &"turret_head"
+display_name = "Sensor & Barrel Turret"
+node_type = &"interface"
+functional_role = "Lane lock & beam actuator"
+diagram_pos = Vector2(150, 32)
+diagram_size = Vector2(160, 56)
+hit_weight_front = 1.4
+hit_weight_flank = 1.4
+hit_weight_overhead = 1.5
+base_integrity = 24
+cut_armor = 2
+pierce_armor = 1
+tissue_tags = Array[StringName]([&"exposed_lens"])
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+is_vulnerable = true
+size_class = &"small"
+precision_difficulty = -12
+structural_group = &"sensory"
+bleed_susceptible = false
+target_anchor_offset = Vector2(0, -4)
+capability_weights = {
+"arm_force": 0.8,
+"vision": 1.0
+}
+durability_label = "Barrel & Optic Integrity"
+
+[sub_resource type="Resource" id="Resource_8jr04"]
+script = ExtResource("1_mr7cr")
+id = &"pedestal"
+display_name = "Anchored Pedestal"
+node_type = &"segment"
+functional_role = "Heavy floor mount & power cell"
+diagram_pos = Vector2(140, 128)
+diagram_size = Vector2(180, 68)
+hit_weight_front = 1.8
+hit_weight_flank = 1.5
+base_integrity = 42
+cut_armor = 3
+pierce_armor = 2
+blunt_armor = 1
+tissue_tags = Array[StringName]([&"metal"])
+linked_capabilities = Array[StringName]([&"posture"])
+size_class = &"large"
+precision_difficulty = 12
+structural_group = &"protection"
+bleed_susceptible = false
+target_anchor_offset = Vector2(0, 3)
+capability_weights = {
+"core": 0.9,
+"posture": 1.0
+}
+durability_label = "Armoured Pedestal Integrity"
+
+[sub_resource type="Resource" id="Resource_aq2l2"]
+script = ExtResource("2_wdar6")
+id = &"sentry_processor"
+display_name = "Targeting Processor"
+region_id = &"turret_head"
+functional_role = "Corridor lane lock"
+known_traits = Array[String](["Precision weak spot"])
+diagram_pos = Vector2(332, 36)
+base_integrity = 18
+impairment_effect_id = &"neural_impairment"
+inspection_description = "Controls laser lock-on and firing cadence."
+clue_text = "Interrupts break lane lock."
+
+[sub_resource type="Resource" id="Resource_fmc5f"]
+script = ExtResource("2_wdar6")
+id = &"sentry_power_core"
+display_name = "Turret Power Cell"
+region_id = &"pedestal"
+functional_role = "Beam discharge capacitor"
+known_traits = Array[String](["Immovable mount"])
+diagram_pos = Vector2(332, 140)
+base_integrity = 26
+impairment_effect_id = &"circulatory_impairment"
+inspection_description = "Stores high-voltage charge for corridor sweeps."
+clue_text = "Armoured pedestal shields core."
+
+[resource]
+script = ExtResource("3_t6xws")
+id = &"anatomy_security_sentry"
+display_name = "Fixed Turret Assembly"
+formation_label = "Anchored Corridor Turret"
+formation_summary = "Immovable pedestal supporting a rotating sensor turret, firing barrel, and internal capacitor."
+diagram_size = Vector2(460, 340)
+body_regions = Array[ExtResource("1_mr7cr")]([SubResource("Resource_6ewtw"), SubResource("Resource_8jr04")])
+organ_definitions = Array[ExtResource("2_wdar6")]([SubResource("Resource_aq2l2"), SubResource("Resource_fmc5f")])
+capabilities = Array[StringName]([&"vision", &"posture", &"ranged_mount"])
+tissue_type = &"mechanical"
+bleed_capable = false
+survival_mode = &"chassis_power_core"
+vital_node_ids = Array[StringName]([&"turret_head", &"sentry_power_core"])
+distributed_collapse_threshold = 0.25
+defeat_cause_template = "Power core & targeting assembly disabled"
+integrity_unit_label = "Turret Hardware Integrity"

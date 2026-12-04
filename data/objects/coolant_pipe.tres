@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_e0fr8"]
+
+[resource]
+script = ExtResource("1_e0fr8")
+id = &"coolant_pipe"
+display_name = "Coolant Pipe"
+description = "Cryogenic line dripping non-conductive coolant onto the floor while active."
+entity_type = &"device"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"leak_source", &"emits_liquid"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+destructible = true
+max_hp = 6
+emits_liquid_id = &"coolant"
+interaction_ids = Array[StringName]([&"inspect", &"disable"])
+sprite_id = "control_panel_on"

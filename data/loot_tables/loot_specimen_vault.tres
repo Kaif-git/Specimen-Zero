@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LootTableData.gd" id="1_3o2lc"]
+
+[resource]
+script = ExtResource("1_3o2lc")
+id = &"loot_specimen_vault"
+room_role = &"vault"
+guaranteed_entries = Array[Dictionary]([{
+"item_id": "hybrid_sample",
+"qty": 1
+}])
+weighted_entries = Array[Dictionary]([{
+"item_id": "dense_tissue",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 2
+}, {
+"item_id": "spore_sac",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 2
+}, {
+"item_id": "drone_processor",
+"qty_max": 2,
+"qty_min": 1,
+"weight": 2
+}])

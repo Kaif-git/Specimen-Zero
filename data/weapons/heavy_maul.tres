@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_8gmpp"]
+
+[resource]
+script = ExtResource("1_8gmpp")
+id = &"heavy_maul"
+display_name = "Heavy Breaching Maul"
+description = "Blunt demolition hammer specializing in stagger, interruption, and targeted structural damage."
+icon_id = "heavy_maul"
+weapon_family = &"hammer"
+mass_class = &"heavy"
+handling_requirement = 6
+damage = 17
+damage_channel = &"blunt"
+available_art_ids = Array[StringName]([&"hammer_smash", &"hammer_stunning_blow", &"hammer_knockback", &"hammer_bonebreaker", &"hammer_crushing_leap", &"hammer_area_smash"])
+starter_art_ids = Array[StringName]([&"hammer_smash", &"hammer_stunning_blow", &"hammer_knockback", &"hammer_area_smash"])
+posture_damage = 30
+credit_price = 32

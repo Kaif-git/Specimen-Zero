@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LootTableData.gd" id="1_ap4p5"]
+
+[resource]
+script = ExtResource("1_ap4p5")
+id = &"loot_quarantine_annex"
+room_role = &"quarantine_annex"
+guaranteed_entries = Array[Dictionary]([{
+"item_id": "spore_sac",
+"qty": 1
+}])
+weighted_entries = Array[Dictionary]([{
+"item_id": "spore_suppressant",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 3
+}, {
+"item_id": "fungal_tissue",
+"qty_max": 2,
+"qty_min": 1,
+"weight": 2
+}])

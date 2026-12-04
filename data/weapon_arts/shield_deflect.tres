@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_udhp4"]
+
+[resource]
+script = ExtResource("1_udhp4")
+id = &"shield_deflect"
+display_name = "Deflect"
+description = "Directional active parry (1t) with buckler; grants Opening against frontal hits."
+weapon_family = &"small_shield"
+stamina_cost = 7
+time_cost = 72
+targeting_shape = &"self_guard"
+damage_channel = &"blunt"
+damage_multiplier = 0.0
+posture_damage = 12
+movement_pattern = &"deflect"
+applies_opening_turns = 2
+sets_guard_turns = 1
+tags = Array[StringName]([&"active_defence", &"fast"])
+role_label = "Counter"
+action_category = &"defence"
+vfx_id = &"parry"
+icon_id = "art_shield"
+audit_status = &"REDESIGN"
+parry_window_ticks = 100
+shield_arc_mode = &"front_narrow"
+mitigation_ratio = 0.8
+ideal_use_case = "Quick frontal deflection stance: PARRIES light/medium strikes inside 90° arc (+55t enemy recovery & Opening). Overwhelmed by massive Brute charges."

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_tsxxs"]
+
+[resource]
+script = ExtResource("1_tsxxs")
+id = &"containment_brute"
+display_name = "Containment Brute"
+description = "Heavy armored hulk. Telegraphs a 3-cell straight corridor charge before lunging."
+sprite_id = "containment_brute"
+max_hp = 86
+base_strength = 8
+base_speed = 3
+base_stamina_attr = 7
+base_action_delay = 140
+base_posture = 64
+mass_class = &"heavy"
+anatomy_id = &"anatomy_containment_brute"
+variation_profile_id = &"profile_containment_brute"
+base_melee_damage = 18
+sight_range = 7
+material_tags = Array[StringName]([&"organic", &"metal"])
+property_tags = Array[StringName]([&"hybrid", &"organic", &"mechanical", &"cold_sensitive", &"push_resistant"])
+behaviour_id = &"heavy_charger"
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "dense_tissue",
+"qty": 1
+}, {
+"chance": 0.75,
+"item_id": "hybrid_sample",
+"qty": 1
+}, {
+"chance": 1.0,
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+threat_cost = 4
+combat_role = &"brute"
+remains_profile_id = &"remains_containment_brute"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_2ul3h"]
+
+[resource]
+script = ExtResource("1_2ul3h")
+id = &"axe_falling_axe"
+display_name = "Falling Axe"
+description = "High-commitment overhead cut; crushes posture and upper regions."
+weapon_family = &"axe"
+starter_unlocked = false
+unlock_order = 2
+mastery_unlock_uses = 6
+stamina_cost = 20
+time_cost = 160
+base_damage_bonus = 7
+damage_multiplier = 1.45
+posture_damage = 36
+interrupt_power = 32
+stagger_turns = 1
+tags = Array[StringName]([&"overhead", &"heavy"])
+role_label = "Heavy Overhead"
+vfx_id = &"heavy_strike"
+icon_id = "art_axe"
+audit_status = &"REDESIGN"
+ideal_use_case = "Heavy committed overhead: breaks enemy wind-up with maximum posture shock."

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_6dqqh"]
+
+[resource]
+script = ExtResource("1_6dqqh")
+id = &"door"
+display_name = "Blast Door"
+description = "Reinforced facility partition door. Blocks movement and sight while closed."
+entity_type = &"door"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical"])
+blocks_movement = true
+blocks_sight = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"open", &"close"])
+sprite_id = "door_closed"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DungeonTopologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/DungeonTopologyData.gd" id="1_it8f5"]
+
+[resource]
+script = ExtResource("1_it8f5")
+id = &"topology_service_spine"
+display_name = "Service Corridor Spine"
+description = "Direct central service spine through Maintenance Bay and Research Hub, with optional biological and armory spurs."
+mandatory_roles = Array[StringName]([&"entry", &"decon", &"storage", &"maintenance", &"research", &"generator", &"shop", &"checkpoint", &"containment", &"central"])
+branch_a_roles = Array[StringName]([&"incubation", &"greenhouse"])
+branch_b_roles = Array[StringName]([&"armory"])
+optional_roles = Array[StringName]([&"vault", &"salvage_cache", &"flooded_utility", &"observation_theatre", &"quarantine_annex", &"abandoned_infirmary"])
+display_order = 30

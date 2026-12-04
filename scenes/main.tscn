@@ -1,0 +1,109 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/roguelike_game.gd" id="1_game"]
+[ext_resource type="TileSet" path="res://resources/catacombs_tileset.tres" id="2_ts"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.04, 0.06, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.28, 0.24, 0.9)
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+bg_color = Color(0.18, 0.03, 0.04, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.25, 0.25, 1.0)
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="FloorLayer" type="TileMapLayer" parent="."]
+tile_set = ExtResource("2_ts")
+
+[node name="DecalLayer" type="TileMapLayer" parent="."]
+z_index = 1
+tile_set = ExtResource("2_ts")
+
+[node name="WallLayer" type="TileMapLayer" parent="."]
+z_index = 2
+tile_set = ExtResource("2_ts")
+
+[node name="DecorLayer" type="TileMapLayer" parent="."]
+z_index = 3
+tile_set = ExtResource("2_ts")
+
+[node name="Props" type="Node2D" parent="."]
+z_index = 4
+
+[node name="Entities" type="Node2D" parent="."]
+z_index = 5
+
+[node name="FogSprite" type="Sprite2D" parent="."]
+z_index = 8
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 240)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 460.0
+offset_bottom = 24.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="StatusLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
+theme_override_font_sizes/font_size = 10
+text = "Depth 1 | HP 24/24 | ATK 5 | Gold 0 | Kills 0 | Turn 0 | [Procedural]"
+
+[node name="BottomBar" type="PanelContainer" parent="HUD"]
+offset_left = 4.0
+offset_top = 418.0
+offset_right = 440.0
+offset_bottom = 476.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="LogLabel" type="Label" parent="HUD/BottomBar/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.90, 1)
+theme_override_font_sizes/font_size = 9
+text = "Welcome to Specimen Zero."
+
+[node name="ControlsLabel" type="Label" parent="HUD/BottomBar/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.60, 0.64, 0.72, 1)
+theme_override_font_sizes/font_size = 8
+text = "WASD/Arrows: Move  Space/.: Wait  E: Descend  Tab: Test Map  F: FOV  R: Restart"
+
+[node name="GameOverBanner" type="Label" parent="HUD"]
+visible = false
+offset_left = 180.0
+offset_top = 210.0
+offset_right = 460.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(1, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_banner")
+text = "YOU DIED — Press [R] to Restart"
+horizontal_alignment = 1
+vertical_alignment = 1

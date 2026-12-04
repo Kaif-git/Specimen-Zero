@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecipeData.gd" id="1_8pk6q"]
+
+[resource]
+script = ExtResource("1_8pk6q")
+id = &"recipe_reinforced_armature"
+display_name = "Reinforced Armature Blueprint"
+description = "Combines dual drone servo-processors into an arm strength augment."
+inputs = {
+"drone_processor": 2
+}
+result_unlock_id = &"reinforced_armature"
+result_type = &"blueprint"
+discovery_message = "Synchronized drone actuators yield a high-torque Arm module blueprint: Reinforced Armature (+2 Melee DMG)."

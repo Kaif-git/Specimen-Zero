@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_u5wmo"]
+
+[resource]
+script = ExtResource("1_u5wmo")
+id = &"hammer_bonebreaker"
+display_name = "Bonebreaker"
+description = "Focused structural blow targeting a selected region for heavy local damage."
+weapon_family = &"hammer"
+starter_unlocked = false
+unlock_order = 1
+mastery_unlock_uses = 3
+stamina_cost = 17
+time_cost = 152
+damage_channel = &"blunt"
+base_damage_bonus = 6
+damage_multiplier = 1.35
+posture_damage = 36
+precision_capable = true
+tags = Array[StringName]([&"precision", &"region_damage"])
+role_label = "Precision"
+vfx_id = &"hammer_impact"
+icon_id = "art_hammer"
+audit_status = &"REDESIGN"
+accuracy_bonus = 6
+ideal_use_case = "Targeted structural shatter: crushes limbs/carapace with amplified local integrity damage."

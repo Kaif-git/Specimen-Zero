@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ExperimentRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentRuleData.gd" id="1_hfnv1"]
+
+[resource]
+script = ExtResource("1_hfnv1")
+id = &"recipe_bioelectric_interface"
+display_name = "Bioelectric Interface Study"
+description = "Pairs fungal tissue with a conductive drone processor under Standard Assay."
+inputs = {
+"drone_processor": 1,
+"fungal_tissue": 1
+}
+result_type = &"mutation"
+result_unlock_id = &"conductive_graft"
+unlock_notification = "Mutation unlocked: Conductive Graft"
+discovery_message = "The fungal tissue's response pattern remains stable when paired with the drone processor's electrical substrate. Conductive Graft unlocked."
+priority = 120

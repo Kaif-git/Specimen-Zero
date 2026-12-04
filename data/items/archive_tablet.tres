@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_anm1v"]
+
+[resource]
+script = ExtResource("1_anm1v")
+id = &"archive_tablet"
+display_name = "Archive Tablet"
+description = "Etched slate-alloy tablet inscribed with anomalous geometric notation."
+icon_id = "archive_tablet"
+category = &"document"
+sample_family = &"knowledge"
+is_persistent_when_collected = true
+known_properties = Array[String](["ancient-notation", "decipherable"])
+source_tags = Array[StringName]([&"rooted_custodian"])
+simulation_tags = Array[StringName]([&"arcane_text", &"anomalous"])
+material_tags = Array[StringName]([&"stone", &"metal"])
+known_after_survey = Array[StringName]([&"arcane_text"])
+known_after_characterization = Array[StringName]([&"anomalous"])
+analysis_text = "Inscribed with pre-Annex geometric notation. Study in Headquarters Library."
+characterization_text = "Library linguistic correlation unlocks Arcane Pulse; incompatible with lab mixing slots."
+can_be_used_as_experiment_input = false

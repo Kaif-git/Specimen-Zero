@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_3v1vn"]
+
+[resource]
+script = ExtResource("1_3v1vn")
+id = &"profile_spore_lobber"
+species_id = &"spore_lobber"
+max_traits = 1
+trait_pool = Array[StringName]([&"trait_expanded_sac"])

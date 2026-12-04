@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_3rsjk"]
+
+[resource]
+script = ExtResource("1_3rsjk")
+id = &"trait_enlarged_sensory_cluster"
+display_name = "Enlarged Sensory Cluster"
+clue_text = "Oversized sensory cluster expands alert sight range (+2)."
+species_ids = Array[StringName]([&"spore_crawler"])
+target_region_id = &"sensory_cluster"
+sight_range_delta = 2
+research_note = "Hypertrophied mycelial sensory organ yielded heightened spatial tracking."

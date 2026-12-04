@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_mafqn"]
+
+[resource]
+script = ExtResource("1_mafqn")
+id = &"hammer_smash"
+display_name = "Heavy Smash"
+description = "Slow blunt blow that dents armour and shakes posture."
+weapon_family = &"hammer"
+is_basic_fallback = true
+stamina_cost = 9
+time_cost = 115
+damage_channel = &"blunt"
+posture_damage = 26
+tags = Array[StringName]([&"blunt", &"posture"])
+role_label = "Basic Strike"
+vfx_id = &"hammer_impact"
+icon_id = "art_hammer"
+ideal_use_case = "Solid crushing blow with high posture damage and zero bleed."

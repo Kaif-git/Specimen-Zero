@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_k2xhw"]
+
+[resource]
+script = ExtResource("1_k2xhw")
+id = &"wood"
+display_name = "Wood / Paper"
+tags = Array[StringName]([&"plant_derived", &"flammable", &"absorbent"])
+flammability = 0.8
+absorbency = 0.4
+heat_retention = 0.2
+impact_resistance = 1

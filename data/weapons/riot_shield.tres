@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_el3pl"]
+
+[resource]
+script = ExtResource("1_el3pl")
+id = &"riot_shield"
+display_name = "Containment Riot Shield"
+description = "Large directional barrier offering frontal lane protection, heavy bashes, and wall-press shoves."
+icon_id = "riot_shield"
+weapon_kind = &"shield"
+weapon_family = &"large_shield"
+item_slot = &"offhand_shield"
+mass_class = &"heavy"
+handling_requirement = 6
+damage = 8
+damage_channel = &"blunt"
+available_art_ids = Array[StringName]([&"shield_bash", &"shield_advance", &"shield_wall_press"])
+starter_art_ids = Array[StringName]([&"shield_bash", &"shield_advance", &"shield_wall_press"])
+posture_damage = 30
+credit_price = 34

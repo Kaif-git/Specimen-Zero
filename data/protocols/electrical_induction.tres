@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ExperimentProtocolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentProtocolData.gd" id="1_vrxtc"]
+
+[resource]
+script = ExtResource("1_vrxtc")
+id = &"electrical_induction"
+display_name = "Electrical Induction"
+description = "Controlled current and harmonic frequency sweep."
+required_equipment_id = &"electrical_induction_rig"
+compatible_tags = Array[StringName]([&"conductive", &"power_storage", &"resonant"])
+unlock_hint = "Characterize Drone Processor to isolate induction pathways."
+default_method_text = "Induce regulated harmonic currents across conductive substrates."

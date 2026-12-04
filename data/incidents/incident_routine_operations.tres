@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FacilityIncidentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FacilityIncidentData.gd" id="1_cebgb"]
+
+[resource]
+script = ExtResource("1_cebgb")
+id = &"incident_routine_operations"
+display_name = "Routine Containment State"
+briefing_description = "Baseline facility status with no active wing-wide environmental anomalies."
+room_event_notice = "Standard environmental readings."
+countermeasure_hint = "Follow standard exploration procedures."
+affected_room_min = 0
+affected_room_max = 0

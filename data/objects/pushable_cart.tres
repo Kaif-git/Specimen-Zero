@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_g3g07"]
+
+[resource]
+script = ExtResource("1_g3g07")
+id = &"pushable_cart"
+display_name = "Utility Cart"
+description = "Wheeled metal equipment cart. Conductive and always pushable."
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"pushable"])
+blocks_movement = true
+blocks_projectiles = true
+pushable = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"push"])
+sprite_id = "crate_pushable"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_0yxow"]
+
+[resource]
+script = ExtResource("1_0yxow")
+id = &"metal"
+display_name = "Metal"
+tags = Array[StringName]([&"mechanical", &"conductive", &"heat_conductive"])
+conductivity = 1.0
+heat_retention = 0.8
+thermal_resistance = 2
+impact_resistance = 2
+supports_ice = true

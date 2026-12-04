@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ExperimentRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ExperimentRuleData.gd" id="1_dm4cw"]
+
+[resource]
+script = ExtResource("1_dm4cw")
+id = &"recipe_dense_matrix_integration"
+display_name = "Dense Matrix Integration"
+description = "Bonds dense fibrous tissue to a hybrid interface via Hybrid Integration."
+inputs = {
+"dense_tissue": 1,
+"hybrid_sample": 1
+}
+required_protocol_id = &"hybrid_integration"
+required_equipment_id = &"hybrid_integration_bench"
+result_unlock_id = &"blueprint_dense_dermis"
+unlock_notification = "Blueprint unlocked: Dense Dermis"
+discovery_message = "The dense tissue maintains structural integrity when joined to the hybrid interface. A reinforced dermal module can be manufactured."
+priority = 130

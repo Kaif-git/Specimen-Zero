@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_6wwb3"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_at7jo"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_c5ql7"]
+
+[sub_resource type="Resource" id="Resource_12asi"]
+script = ExtResource("1_6wwb3")
+id = &"canopy_crown"
+display_name = "Rooted Canopy Crown"
+node_type = &"appendage"
+functional_role = "Spore discharge & sensor array"
+diagram_pos = Vector2(140, 18)
+diagram_size = Vector2(180, 52)
+hit_weight_front = 1.2
+hit_weight_flank = 1.1
+hit_weight_overhead = 1.8
+base_integrity = 55
+cut_armor = 2
+pierce_armor = 1
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+size_class = &"small"
+precision_difficulty = -14
+structural_group = &"sensory"
+bleed_susceptible = false
+target_anchor_offset = Vector2(0, -5)
+capability_weights = {
+"neural": 0.6,
+"vision": 1.0
+}
+durability_label = "Canopy Sensor Integrity"
+
+[sub_resource type="Resource" id="Resource_7c7rb"]
+script = ExtResource("1_6wwb3")
+id = &"bark_shell"
+display_name = "Sclerotic Bark Shell"
+node_type = &"segment"
+functional_role = "Armoured core & sweep actuators"
+diagram_pos = Vector2(130, 102)
+diagram_size = Vector2(200, 62)
+hit_weight_front = 2.2
+hit_weight_flank = 1.2
+hit_weight_overhead = 1.3
+base_integrity = 75
+cut_armor = 3
+pierce_armor = 2
+blunt_armor = 1
+linked_capabilities = Array[StringName]([&"posture"])
+size_class = &"large"
+precision_difficulty = 12
+structural_group = &"protection"
+bleed_susceptible = false
+capability_weights = {
+"core": 0.9,
+"posture": 1.0
+}
+durability_label = "Bark Shell Durability"
+
+[sub_resource type="Resource" id="Resource_ll5f5"]
+script = ExtResource("1_6wwb3")
+id = &"root_tendrils"
+display_name = "Rooted Tendrils"
+parent_region_id = &"bark_shell"
+node_type = &"limb"
+functional_role = "Floor anchors & electrical conduits"
+diagram_pos = Vector2(120, 198)
+diagram_size = Vector2(220, 56)
+hit_weight_front = 0.9
+hit_weight_flank = 1.7
+hit_weight_overhead = 0.6
+base_integrity = 58
+cut_armor = 1
+pierce_armor = 1
+tissue_tags = Array[StringName]([&"vulnerable"])
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+is_vulnerable = true
+precision_difficulty = 2
+structural_group = &"locomotion"
+bleed_susceptible = false
+target_anchor_offset = Vector2(0, 5)
+capability_weights = {
+"arm_force": 0.7,
+"locomotion": 0.8
+}
+durability_label = "Root Tendril Integrity"
+
+[sub_resource type="Resource" id="Resource_hoh0o"]
+script = ExtResource("2_at7jo")
+id = &"custodian_core"
+display_name = "Archive Central Core"
+region_id = &"bark_shell"
+functional_role = "Houses Archive Tablet & conduits"
+known_traits = Array[String](["Houses Archive Tablet"])
+diagram_pos = Vector2(348, 106)
+base_integrity = 65
+impairment_effect_id = &"neural_impairment"
+inspection_description = "Fused root-reactor controlling electrical sweeps and spore discharges."
+clue_text = "Heavy blunt and flank strikes crack the bark shell."
+
+[sub_resource type="Resource" id="Resource_bj5ym"]
+script = ExtResource("2_at7jo")
+id = &"custodian_conduits"
+display_name = "Organic Conduit Bundle"
+region_id = &"root_tendrils"
+functional_role = "Draws annex grid power"
+known_traits = Array[String](["Conductive hybrid roots"])
+diagram_pos = Vector2(348, 202)
+base_integrity = 45
+impairment_effect_id = &"circulatory_impairment"
+inspection_description = "Channels floor current into electrical sweep lanes."
+clue_text = "Rooted immovable structure."
+
+[resource]
+script = ExtResource("3_c5ql7")
+id = &"anatomy_rooted_custodian"
+display_name = "Custodian Arboreal Chassis"
+formation_label = "Anchored Branching Boss Core"
+formation_summary = "Massive rooted chassis anchored into the floor with branching canopy sensors, bark shell, and conductive conduits."
+diagram_size = Vector2(460, 360)
+body_regions = Array[ExtResource("1_6wwb3")]([SubResource("Resource_12asi"), SubResource("Resource_7c7rb"), SubResource("Resource_ll5f5")])
+organ_definitions = Array[ExtResource("2_at7jo")]([SubResource("Resource_hoh0o"), SubResource("Resource_bj5ym")])
+capabilities = Array[StringName]([&"vision", &"posture", &"locomotion"])
+tissue_type = &"hybrid"
+bleed_capable = false
+survival_mode = &"distributed_network"
+vital_node_ids = Array[StringName]([&"bark_shell", &"custodian_core", &"custodian_conduits"])
+distributed_collapse_threshold = 0.25
+defeat_cause_template = "Rooted core & conductive network collapsed"
+integrity_unit_label = "Vascular Bark / Conduit Integrity"

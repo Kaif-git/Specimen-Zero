@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_ebk0b"]
+
+[resource]
+script = ExtResource("1_ebk0b")
+id = &"reaction_heat_evaporates_water"
+display_name = "Heat Evaporates Water"
+priority = 75
+condition_type = &"heat_water"
+required_liquid = &"water"
+min_liquid_depth = 1
+min_temp = 2
+outcome_type = &"evaporate_water"
+outcome_value = 1
+outcome_id = &"smoke"
+log_message = "The heat evaporates shallow standing water."

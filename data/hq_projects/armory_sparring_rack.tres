@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HeadquartersProjectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HeadquartersProjectData.gd" id="1_23a7i"]
+
+[resource]
+script = ExtResource("1_23a7i")
+id = &"armory_sparring_rack"
+display_name = "Armory Technique Rack"
+description = "Installs tactical weapon drills allowing early mastery unlock of advanced weapon arts."
+credit_cost = 35
+material_costs = {
+"mechanical_salvage": 2
+}
+result_summary = "Halves weapon art mastery requirement at the Armory."

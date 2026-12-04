@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_ycmsq"]
+
+[resource]
+script = ExtResource("1_ycmsq")
+id = &"spore_sac"
+display_name = "Spore Sac"
+description = "Intact pressurized spore gland from a fungal mortar organism."
+icon_id = "spore_sac"
+sample_family = &"biological"
+is_persistent_when_collected = true
+known_properties = Array[String](["organic", "volatile-spores", "bio-reactive"])
+source_tags = Array[StringName]([&"spore_lobber", &"specimen_cabinet"])
+simulation_tags = Array[StringName]([&"organic", &"spore_bearing", &"volatile"])
+material_tags = Array[StringName]([&"organic"])
+known_after_survey = Array[StringName]([&"organic", &"spore_bearing"])
+known_after_characterization = Array[StringName]([&"volatile"])
+analysis_text = "Contains viable dormant spores suspended in aerosol fluid."
+characterization_text = "Compounds volatilize rapidly unless buffered inside a biological culture vessel."

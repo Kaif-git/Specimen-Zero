@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_2dnta"]
+
+[resource]
+script = ExtResource("1_2dnta")
+id = &"trait_damaged_optic_array"
+display_name = "Damaged Optic Array"
+clue_text = "Cracked lens housing reduces detection range (-2)."
+species_ids = Array[StringName]([&"security_drone"])
+target_region_id = &"optic_array"
+sight_range_delta = -2
+research_note = "Cracked lens housing reduces detection range (-2)."

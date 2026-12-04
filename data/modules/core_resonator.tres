@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ModuleData.gd" id="1_jpn5x"]
+
+[resource]
+script = ExtResource("1_jpn5x")
+id = &"core_resonator"
+display_name = "Neural Accelerator Graft"
+description = "Neural Core modification: accelerates reaction timing (-10% action delay), +1 sight range. Trade-off: -5 Max Stamina."
+ability_range_bonus = {}
+craft_salvage_cost = 3
+craft_credit_cost = 25
+unlock_condition_id = &"blueprint_core_resonator"

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_saufj"]
+
+[resource]
+script = ExtResource("1_saufj")
+id = &"spore_crawler"
+display_name = "Spore Crawler"
+description = "Aggressive chitinous scavenger overgrown with Annex mycelium."
+sprite_id = "spore_crawler"
+max_hp = 26
+base_strength = 4
+base_stamina_attr = 4
+base_posture = 26
+mass_class = &"light"
+anatomy_id = &"anatomy_spore_crawler"
+variation_profile_id = &"profile_spore_crawler"
+sight_range = 7
+material_tags = Array[StringName]([&"organic"])
+property_tags = Array[StringName]([&"organic", &"biological", &"flammable"])
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "fungal_tissue",
+"qty": 1
+}])
+remains_profile_id = &"remains_spore_crawler"
+capture_profile_id = &"capture_spore_crawler"
+capture_eligible = true

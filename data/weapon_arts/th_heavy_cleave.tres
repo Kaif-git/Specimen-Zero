@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_s8nr3"]
+
+[resource]
+script = ExtResource("1_s8nr3")
+id = &"th_heavy_cleave"
+display_name = "Great Cleave"
+description = "Sweeping two-handed cleave with high weight and reach."
+weapon_family = &"two_handed"
+is_basic_fallback = true
+stamina_cost = 11
+time_cost = 128
+posture_damage = 26
+tags = Array[StringName]([&"two_handed", &"heavy"])
+role_label = "Basic Cleave"
+vfx_id = &"heavy_strike"
+icon_id = "art_two_handed"
+bleed_chance = 0.35
+bleed_severity = 1
+ideal_use_case = "Wide heavy reach-1 cleave with strong raw damage."

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_xl5pf"]
+
+[resource]
+script = ExtResource("1_xl5pf")
+id = &"reinforced_boots"
+display_name = "Reinforced Boots"
+description = "Thick-soled boots protecting lower legs against slick, thorny, and reactive floors."
+icon_id = "reinforced_boots"
+equip_slot = &"feet"
+coverage_regions = Array[StringName]([&"left_leg", &"right_leg"])
+protection_tags = Array[StringName]([&"terrain_protection", &"contact_barrier"])
+region_integrity_protection = 0.3
+credit_price = 22
+craft_salvage_cost = 1

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_eeyjr"]
+
+[resource]
+script = ExtResource("1_eeyjr")
+id = &"relay_console"
+display_name = "Auxiliary Relay Console"
+description = "Disabled wing power relay awaiting reactivation."
+entity_type = &"device"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"enable"])
+sprite_id = "control_panel_off"

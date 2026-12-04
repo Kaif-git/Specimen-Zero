@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_lxbm2"]
+
+[resource]
+script = ExtResource("1_lxbm2")
+id = &"shield_check"
+display_name = "Shield Check"
+description = "Step into target and shove light foes 1 cell away."
+weapon_family = &"small_shield"
+stamina_cost = 11
+time_cost = 98
+damage_channel = &"blunt"
+base_damage_bonus = -3
+damage_multiplier = 0.75
+posture_damage = 24
+knockback_distance = 1
+applies_opening_turns = 1
+tags = Array[StringName]([&"push", &"spacing"])
+role_label = "Displacement"
+action_category = &"control"
+vfx_id = &"knockback"
+icon_id = "art_shield"
+ideal_use_case = "Shoulder/shield slam pushing foes back 1 tile and leaving them Off-Guard."

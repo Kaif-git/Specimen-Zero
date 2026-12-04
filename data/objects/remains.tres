@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_we"]
+
+[resource]
+script = ExtResource("1_we")
+id = &"remains"
+display_name = "Remains"
+description = "Defeated enemy remains. Inspect to check condition and recover samples."
+sprite_id = "remains_bio"
+entity_type = &"remains"
+blocks_movement = false
+blocks_sight = false
+blocks_projectiles = false
+transparent = true
+interaction_ids = Array[StringName]([&"inspect"])

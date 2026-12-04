@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_c4u1u"]
+
+[resource]
+script = ExtResource("1_c4u1u")
+id = &"spear_retreating_thrust"
+display_name = "Retreating Thrust"
+description = "Pierce adjacent foe and step back 1 clear tile."
+weapon_family = &"spear"
+stamina_cost = 11
+time_cost = 95
+max_range = 2
+damage_channel = &"pierce"
+damage_multiplier = 0.95
+posture_damage = 14
+movement_pattern = &"retreat_step"
+tags = Array[StringName]([&"retreat", &"spacing"])
+role_label = "Retreat"
+action_category = &"movement"
+vfx_id = &"retreat_cut"
+icon_id = "art_spear"
+audit_status = &"REDESIGN"
+ideal_use_case = "Strike at 1..2 range and disengage 1 step backward cleanly."

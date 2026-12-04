@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_pcxbk"]
+
+[resource]
+script = ExtResource("1_pcxbk")
+id = &"field_axe"
+display_name = "Field Hatchet-Axe"
+description = "Heavy cutting tool built for wide arcs, pulling hooks, and brutal overhead chops."
+icon_id = "field_axe"
+weapon_family = &"axe"
+mass_class = &"heavy"
+handling_requirement = 5
+damage = 15
+available_art_ids = Array[StringName]([&"axe_chop", &"axe_deep_chop", &"axe_wide_swing", &"axe_hook", &"axe_cleaving_step", &"axe_falling_axe", &"axe_hurl"])
+starter_art_ids = Array[StringName]([&"axe_chop", &"axe_deep_chop", &"axe_wide_swing", &"axe_hook"])
+posture_damage = 20
+credit_price = 24

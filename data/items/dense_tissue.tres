@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_dtvoa"]
+
+[resource]
+script = ExtResource("1_dtvoa")
+id = &"dense_tissue"
+display_name = "Dense Tissue"
+description = "Compressed fibrous structural tissue harvested from heavy Annex specimens."
+icon_id = "dense_tissue"
+sample_family = &"biological"
+is_persistent_when_collected = true
+known_properties = Array[String](["organic", "dense-fiber", "resilient"])
+source_tags = Array[StringName]([&"containment_brute"])
+simulation_tags = Array[StringName]([&"organic", &"dense", &"impact_resistant", &"regenerative"])
+material_tags = Array[StringName]([&"organic"])
+known_after_survey = Array[StringName]([&"organic", &"dense"])
+known_after_characterization = Array[StringName]([&"impact_resistant", &"regenerative"])
+analysis_text = "Tightly braided muscle-mycelial fibers resist deformation."
+characterization_text = "High-impact stress testing shows remarkable kinetic dampening alongside cellular regrowth."

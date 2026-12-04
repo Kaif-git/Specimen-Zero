@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VariationTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/VariationTraitData.gd" id="1_5m5c8"]
+
+[resource]
+script = ExtResource("1_5m5c8")
+id = &"trait_reinforced_outer_tissue"
+display_name = "Reinforced Outer Tissue"
+clue_text = "Dense grafted sheath resists cuts (+2 Cut armor) at lower speed (-1)."
+species_ids = Array[StringName]([&"grafted_sentinel"])
+target_region_id = &"outer_graft"
+speed_delta = -1
+cut_armor_delta = 2
+research_note = "Dense grafted sheath resists cuts (+2 Cut armor) at lower speed (-1)."

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_uroni"]
+
+[resource]
+script = ExtResource("1_uroni")
+id = &"sealed_field_suit"
+display_name = "Sealed Field Suit"
+description = "Layered torso and sleeve barrier reducing contact irritation and cutting blows."
+icon_id = "sealed_field_suit"
+coverage_regions = Array[StringName]([&"torso", &"skin_barrier", &"left_arm", &"right_arm"])
+protection_tags = Array[StringName]([&"contact_barrier", &"fluid_barrier"])
+flat_mitigation = 2
+region_integrity_protection = 0.35
+credit_price = 32
+craft_salvage_cost = 2

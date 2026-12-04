@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_5nmpf"]
+
+[resource]
+script = ExtResource("1_5nmpf")
+id = &"pack_stalker_flank"
+room_role = &"incubation"
+allowed_room_roles = Array[StringName]([&"incubation", &"salvage_cache", &"abandoned_infirmary"])
+enemy_ids = Array[StringName]([&"spore_stalker", &"spore_stalker", &"spore_crawler"])
+danger_tier = 2
+formation_id = &"side_flank"
+dominant_role = &"flanker"

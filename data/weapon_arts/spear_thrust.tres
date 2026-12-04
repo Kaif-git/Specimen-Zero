@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_stq80"]
+
+[resource]
+script = ExtResource("1_stq80")
+id = &"spear_thrust"
+display_name = "Thrust"
+description = "Standard spear jab (stronger at 2-cell reach than crowded)."
+weapon_family = &"spear"
+is_basic_fallback = true
+stamina_cost = 7
+time_cost = 90
+max_range = 2
+targeting_shape = &"line"
+damage_channel = &"pierce"
+posture_damage = 14
+crowded_penalty_mult = 0.65
+tags = Array[StringName]([&"reach", &"point"])
+role_label = "Basic Reach"
+vfx_id = &"thrust"
+icon_id = "art_spear"
+accuracy_bonus = 6
+ideal_use_case = "Fast 1..2 reach poke without closing into bite range."

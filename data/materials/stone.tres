@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MaterialData.gd" id="1_pgd5g"]
+
+[resource]
+script = ExtResource("1_pgd5g")
+id = &"stone"
+display_name = "Stone"
+tags = Array[StringName]([&"rigid", &"non_flammable"])
+heat_retention = 0.2
+thermal_resistance = 3
+impact_resistance = 3
+supports_ice = true

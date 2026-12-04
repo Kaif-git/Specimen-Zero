@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LootTableData.gd" id="1_bqbef"]
+
+[resource]
+script = ExtResource("1_bqbef")
+id = &"loot_flooded_utility"
+room_role = &"flooded_utility"
+guaranteed_entries = Array[Dictionary]([{
+"item_id": "mechanical_salvage",
+"qty": 1
+}])
+weighted_entries = Array[Dictionary]([{
+"item_id": "drone_processor",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 2
+}, {
+"item_id": "field_medkit",
+"qty_max": 1,
+"qty_min": 1,
+"weight": 3
+}, {
+"item_id": "credits",
+"qty_max": 9,
+"qty_min": 6,
+"weight": 2
+}])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MovementActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/MovementActionData.gd" id="1_kdtip"]
+
+[resource]
+script = ExtResource("1_kdtip")
+id = &"run_default"
+display_name = "Run"
+description = "Traverse up to 3 consecutive clear cardinal cells. Stops before hostiles, doors, and walls."
+max_cells = 3
+stamina_cost = 0
+min_stamina = 0
+time_cost = 85

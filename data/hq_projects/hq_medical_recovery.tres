@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HeadquartersProjectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HeadquartersProjectData.gd" id="1_nt582"]
+
+[resource]
+script = ExtResource("1_nt582")
+id = &"hq_medical_recovery"
+display_name = "Medical Stabilizer Bay"
+description = "Equips the Headquarters Recovery Bay to clear persistent limb and organ impairments between expeditions."
+facility_id = &"laboratory"
+credit_cost = 25
+material_costs = {
+"fungal_tissue": 2
+}
+result_summary = "Free post-run repair of persistent anatomical impairments at HQ."

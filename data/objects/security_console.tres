@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_3iy5u"]
+
+[resource]
+script = ExtResource("1_3iy5u")
+id = &"security_console"
+display_name = "Security Console"
+description = "Checkpoint console monitoring Vault and Containment corridors."
+entity_type = &"terminal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+interaction_ids = Array[StringName]([&"inspect", &"read", &"search"])
+sprite_id = "terminal"
+readable_title = "LOG 06 — CHECKPOINT DISPATCH"
+readable_text = "North branch leads to the Specimen Vault (loops back into Containment Ward). East continues to Containment Ward and the Central Chamber."
+knowledge_note_id = "note_checkpoint_log"

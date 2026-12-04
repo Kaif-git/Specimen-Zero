@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FieldOrderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FieldOrderData.gd" id="1_i4f40"]
+
+[resource]
+script = ExtResource("1_i4f40")
+id = &"order_containment_stabilization"
+display_name = "Containment Stabilization"
+objective_summary = "Deactivate two active Spore Vent sources across biological wings."
+route_requirement_text = "Biological rooms with Spore Vents"
+objective_type = &"disable_sources"
+target_count = 2
+required_device_id = &"spore_vent"
+reward_credits = 22
+display_order = 40

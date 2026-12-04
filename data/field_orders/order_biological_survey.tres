@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FieldOrderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FieldOrderData.gd" id="1_y2a0v"]
+
+[resource]
+script = ExtResource("1_y2a0v")
+id = &"order_biological_survey"
+display_name = "Biological Survey"
+objective_summary = "Secure 4 biological specimen units (Fungal Tissue, Spore Sac, or Dense Tissue) during this run."
+route_requirement_text = "Biological Route / Specimen sources"
+risk_label = "Low"
+target_items = {
+"__bio_any__": 4
+}
+target_count = 4

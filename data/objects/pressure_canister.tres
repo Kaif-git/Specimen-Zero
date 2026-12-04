@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_b7ikf"]
+
+[resource]
+script = ExtResource("1_b7ikf")
+id = &"pressure_canister"
+display_name = "Pressure Canister"
+description = "Volatile gas cylinder. Opening safely or breaking it releases a bounded Volatile Vapour cloud."
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"destructible", &"volatile"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+destructible = true
+max_hp = 4
+on_destroy_gas_id = &"volatile_vapour"
+interaction_ids = Array[StringName]([&"inspect", &"open"])
+sprite_id = "crate_salvage"

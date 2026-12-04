@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ItemData.gd" id="1_c48q4"]
+
+[resource]
+script = ExtResource("1_c48q4")
+id = &"mechanical_salvage"
+display_name = "Mechanical Salvage"
+description = "Usable alloy struts, coils, and fasteners for workshop fabrication."
+icon_id = "mechanical_salvage"
+category = &"salvage"
+is_persistent_when_collected = true
+known_properties = Array[String](["conductive", "structural"])
+source_tags = Array[StringName]([&"security_drone", &"security_sentry", &"salvage_crate"])
+simulation_tags = Array[StringName]([&"mechanical", &"conductive"])
+material_tags = Array[StringName]([&"mechanical", &"conductive"])
+known_after_survey = Array[StringName]([&"mechanical"])
+known_after_characterization = Array[StringName]([&"conductive"])
+analysis_text = "Standard facility scrap metal, copper coils, and structural housings."
+characterization_text = "Raw alloy coils conduct current cleanly during workshop fabrication."

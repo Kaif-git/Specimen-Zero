@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_1k0rm"]
+
+[resource]
+script = ExtResource("1_1k0rm")
+id = &"maintenance_crate"
+display_name = "Maintenance Crate"
+description = "Insulated tool chest."
+entity_type = &"container"
+material_id = &"wood"
+material_tags = Array[StringName]([&"wood"])
+property_tags = Array[StringName]([&"sealed"])
+blocks_movement = true
+blocks_projectiles = true
+interaction_ids = Array[StringName]([&"inspect", &"search"])
+sprite_id = "crate_salvage"

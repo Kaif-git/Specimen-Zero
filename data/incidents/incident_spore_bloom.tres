@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FacilityIncidentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/FacilityIncidentData.gd" id="1_1nlpv"]
+
+[resource]
+script = ExtResource("1_1nlpv")
+id = &"incident_spore_bloom"
+display_name = "Spore Bloom"
+briefing_description = "Biological overgrowth has reactivated one or more spore vents in the Annex."
+room_event_notice = "INCIDENT ALERT: Active Spore Vent seeding dense fungal spores!"
+countermeasure_hint = "Disable the Spore Vent or wear Biofilter / Spore Suppressant."
+allowed_room_roles = Array[StringName]([&"incubation", &"greenhouse", &"quarantine_annex"])
+required_marker_tag = &"spore_vent"
+effect_kind = &"spore_bloom"
+highlight_key = "Contained a Spore Bloom vent"

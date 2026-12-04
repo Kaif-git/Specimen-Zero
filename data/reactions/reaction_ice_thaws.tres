@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_owt0s"]
+
+[resource]
+script = ExtResource("1_owt0s")
+id = &"reaction_ice_thaws"
+display_name = "Heat Thaws Ice"
+priority = 80
+condition_type = &"thaw_ice"
+required_surface = &"ice"
+min_temp = 2
+outcome_type = &"thaw_ice"
+outcome_value = 1
+outcome_id = &"water"
+log_message = "The heat thaws the ice into water."

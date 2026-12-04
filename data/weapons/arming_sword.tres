@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponData.gd" id="1_rqk2x"]
+
+[resource]
+script = ExtResource("1_rqk2x")
+id = &"arming_sword"
+display_name = "Arming Sword"
+description = "Adaptable one-handed Annex issue blade. Strong timing, repositioning, and riposte counters."
+icon_id = "arming_sword"
+damage = 12
+available_art_ids = Array[StringName]([&"sword_quick_cut", &"sword_lunge", &"sword_draw_cut", &"sword_feint", &"sword_riposte", &"sword_passing_cut"])
+starter_art_ids = Array[StringName]([&"sword_quick_cut", &"sword_lunge", &"sword_draw_cut"])
+posture_damage = 14

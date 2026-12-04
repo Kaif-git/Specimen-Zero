@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_62b7u"]
+
+[resource]
+script = ExtResource("1_62b7u")
+id = &"reaction_coolant_freezes_water"
+display_name = "Coolant Freezes Water"
+priority = 85
+condition_type = &"freeze_water"
+required_liquid = &"water"
+min_liquid_depth = 1
+max_temp = -1
+outcome_type = &"freeze_water"
+outcome_value = 3
+outcome_id = &"ice"
+log_message = "The coolant freezes the water."

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_b5tot"]
+
+[resource]
+script = ExtResource("1_b5tot")
+id = &"enc_maintenance_1"
+room_role = &"maintenance"
+allowed_room_roles = Array[StringName]([&"maintenance", &"generator", &"flooded_utility"])
+enemy_ids = Array[StringName]([&"security_drone", &"spore_crawler"])
+danger_tier = 2
+formation_id = &"cross_lane"
+dominant_role = &"ranged"

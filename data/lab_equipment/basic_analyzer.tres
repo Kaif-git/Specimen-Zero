@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LaboratoryEquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LaboratoryEquipmentData.gd" id="1_hmmkm"]
+
+[resource]
+script = ExtResource("1_hmmkm")
+id = &"basic_analyzer"
+display_name = "Basic Analyzer"
+description = "Baseline optical and mass analyzer for initial sample surveys."
+starting_unlocked = true

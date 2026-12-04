@@ -1,0 +1,869 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_ktffv"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_ha48p"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_0pcq0"]
+
+[sub_resource type="Resource" id="Resource_71gwq"]
+script = ExtResource("1_ktffv")
+id = &"head"
+display_name = "Head"
+functional_role = "Cognition, sight & breathing entry"
+diagram_pos = Vector2(190, 8)
+diagram_size = Vector2(120, 48)
+hit_weight_front = 0.7
+hit_weight_flank = 0.7
+hit_weight_overhead = 1.8
+base_integrity = 36
+linked_capabilities = Array[StringName]([&"vision", &"breathing"])
+impairment_condition_id = &"sensory_impaired"
+size_class = &"small"
+precision_difficulty = -12
+structural_group = &"sensory"
+capability_weights = {
+"neural": 0.5,
+"vision": 0.6
+}
+
+[sub_resource type="Resource" id="Resource_wg8jn"]
+script = ExtResource("1_ktffv")
+id = &"skull"
+display_name = "Skull / Outer Head"
+parent_region_id = &"head"
+node_type = &"segment"
+functional_role = "Cranial impact barrier"
+diagram_pos = Vector2(142, 62)
+diagram_size = Vector2(102, 26)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 36
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+size_class = &"small"
+precision_difficulty = -10
+structural_group = &"protection"
+bleed_susceptible = false
+capability_weights = {
+"posture": 0.25
+}
+durability_label = "Cranial Bone Durability"
+
+[sub_resource type="Resource" id="Resource_u1cpe"]
+script = ExtResource("1_ktffv")
+id = &"face"
+display_name = "Face / Sensory"
+parent_region_id = &"head"
+node_type = &"interface"
+functional_role = "Optic & respiratory entry"
+diagram_pos = Vector2(256, 62)
+diagram_size = Vector2(102, 26)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 36
+linked_capabilities = Array[StringName]([&"vision", &"breathing"])
+impairment_condition_id = &"sensory_impaired"
+size_class = &"tiny"
+precision_difficulty = -18
+structural_group = &"sensory"
+capability_weights = {
+"breathing": 0.25,
+"vision": 0.85
+}
+durability_label = "Sensory Tissue Durability"
+
+[sub_resource type="Resource" id="Resource_h4lst"]
+script = ExtResource("1_ktffv")
+id = &"torso"
+display_name = "Torso"
+functional_role = "Core vitality, posture & breathing"
+diagram_pos = Vector2(182, 102)
+diagram_size = Vector2(136, 48)
+hit_weight_front = 2.2
+hit_weight_flank = 1.5
+hit_weight_overhead = 1.4
+base_integrity = 55
+linked_capabilities = Array[StringName]([&"breathing", &"posture"])
+impairment_condition_id = &"respiratory_impaired"
+size_class = &"large"
+precision_difficulty = 8
+capability_weights = {
+"breathing": 0.5,
+"core": 1.0,
+"posture": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_aicai"]
+script = ExtResource("1_ktffv")
+id = &"chest"
+display_name = "Chest"
+parent_region_id = &"torso"
+node_type = &"segment"
+functional_role = "Protects heart & lungs"
+diagram_pos = Vector2(142, 156)
+diagram_size = Vector2(68, 26)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 55
+linked_capabilities = Array[StringName]([&"breathing"])
+impairment_condition_id = &"respiratory_impaired"
+precision_difficulty = 5
+structural_group = &"respiratory"
+capability_weights = {
+"breathing": 0.75
+}
+
+[sub_resource type="Resource" id="Resource_lkwdw"]
+script = ExtResource("1_ktffv")
+id = &"abdomen"
+display_name = "Abdomen"
+parent_region_id = &"torso"
+node_type = &"segment"
+functional_role = "Core stability & viscera"
+diagram_pos = Vector2(216, 156)
+diagram_size = Vector2(68, 26)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 55
+linked_capabilities = Array[StringName]([&"posture"])
+impairment_condition_id = &"respiratory_impaired"
+precision_difficulty = 4
+capability_weights = {
+"core": 0.65,
+"posture": 0.35
+}
+
+[sub_resource type="Resource" id="Resource_g8r8p"]
+script = ExtResource("1_ktffv")
+id = &"back"
+display_name = "Back / Spine"
+parent_region_id = &"torso"
+node_type = &"segment"
+functional_role = "Central structural support"
+diagram_pos = Vector2(290, 156)
+diagram_size = Vector2(74, 26)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 55
+linked_capabilities = Array[StringName]([&"posture"])
+impairment_condition_id = &"respiratory_impaired"
+size_class = &"large"
+precision_difficulty = 6
+structural_group = &"stabilizer"
+capability_weights = {
+"posture": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_l3814"]
+script = ExtResource("1_ktffv")
+id = &"pelvis"
+display_name = "Pelvis / Core"
+parent_region_id = &"torso"
+node_type = &"segment"
+functional_role = "Lower trunk structural link"
+diagram_pos = Vector2(192, 194)
+diagram_size = Vector2(116, 30)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 55
+linked_capabilities = Array[StringName]([&"posture", &"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"stabilizer"
+capability_weights = {
+"locomotion": 0.35,
+"posture": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_xopbi"]
+script = ExtResource("1_ktffv")
+id = &"skin_barrier"
+display_name = "Skin / Outer Tissue"
+node_type = &"interface"
+functional_role = "Surface contact & spore barrier"
+diagram_pos = Vector2(382, 102)
+diagram_size = Vector2(108, 34)
+hit_weight_front = 0.6
+hit_weight_flank = 0.6
+hit_weight_overhead = 0.5
+base_integrity = 35
+linked_capabilities = Array[StringName]([&"contact_barrier"])
+targetable = false
+non_targetable_reason = "Continuous outer epidermis rolled into primary hit zones."
+size_class = &"large"
+precision_difficulty = 10
+structural_group = &"protection"
+
+[sub_resource type="Resource" id="Resource_qbfaf"]
+script = ExtResource("1_ktffv")
+id = &"left_arm"
+display_name = "Left Arm"
+node_type = &"limb"
+functional_role = "Offhand guard & balance"
+diagram_pos = Vector2(16, 102)
+diagram_size = Vector2(104, 30)
+hit_weight_flank = 1.4
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+precision_difficulty = -4
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.45,
+"grip": 0.35
+}
+
+[sub_resource type="Resource" id="Resource_3ck6v"]
+script = ExtResource("1_ktffv")
+id = &"left_shoulder"
+display_name = "L. Shoulder"
+parent_region_id = &"left_arm"
+node_type = &"segment"
+functional_role = "Torso-arm joint"
+diagram_pos = Vector2(16, 136)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"arm_force"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.65
+}
+
+[sub_resource type="Resource" id="Resource_5ulsp"]
+script = ExtResource("1_ktffv")
+id = &"left_upper_arm"
+display_name = "L. Upper Arm"
+parent_region_id = &"left_arm"
+node_type = &"segment"
+functional_role = "Arm leverage"
+diagram_pos = Vector2(16, 161)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"arm_force"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_bw1k7"]
+script = ExtResource("1_ktffv")
+id = &"left_elbow"
+display_name = "L. Elbow"
+parent_region_id = &"left_arm"
+node_type = &"segment"
+functional_role = "Articulation hinge"
+diagram_pos = Vector2(16, 186)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"weapon_stability"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.4,
+"weapon_stability": 0.4
+}
+
+[sub_resource type="Resource" id="Resource_rxbbc"]
+script = ExtResource("1_ktffv")
+id = &"left_forearm"
+display_name = "L. Forearm"
+parent_region_id = &"left_arm"
+node_type = &"segment"
+functional_role = "Shield / parry bracing"
+diagram_pos = Vector2(16, 211)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"weapon_stability", &"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.3,
+"weapon_stability": 0.65
+}
+
+[sub_resource type="Resource" id="Resource_kl14l"]
+script = ExtResource("1_ktffv")
+id = &"left_wrist"
+display_name = "L. Wrist"
+parent_region_id = &"left_arm"
+node_type = &"segment"
+functional_role = "Offhand rotation"
+diagram_pos = Vector2(16, 236)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.5,
+"weapon_stability": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_64rt2"]
+script = ExtResource("1_ktffv")
+id = &"left_hand"
+display_name = "L. Hand"
+parent_region_id = &"left_arm"
+node_type = &"appendage"
+functional_role = "Shield & item grip"
+diagram_pos = Vector2(16, 261)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.75
+}
+
+[sub_resource type="Resource" id="Resource_g54iq"]
+script = ExtResource("1_ktffv")
+id = &"left_fingers"
+display_name = "L. Fingers"
+parent_region_id = &"left_arm"
+node_type = &"appendage"
+functional_role = "Fine grip control"
+diagram_pos = Vector2(16, 286)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_q2j4f"]
+script = ExtResource("1_ktffv")
+id = &"right_arm"
+display_name = "Right Arm"
+node_type = &"limb"
+functional_role = "Primary weapon handling"
+diagram_pos = Vector2(380, 144)
+diagram_size = Vector2(104, 30)
+hit_weight_front = 1.2
+hit_weight_flank = 1.4
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+precision_difficulty = -4
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.45,
+"grip": 0.35
+}
+
+[sub_resource type="Resource" id="Resource_lydag"]
+script = ExtResource("1_ktffv")
+id = &"right_shoulder"
+display_name = "R. Shoulder"
+parent_region_id = &"right_arm"
+node_type = &"segment"
+functional_role = "Strike power transfer"
+diagram_pos = Vector2(380, 178)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"arm_force"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.65
+}
+
+[sub_resource type="Resource" id="Resource_r45w1"]
+script = ExtResource("1_ktffv")
+id = &"right_upper_arm"
+display_name = "R. Upper Arm"
+parent_region_id = &"right_arm"
+node_type = &"segment"
+functional_role = "Swing force"
+diagram_pos = Vector2(380, 203)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"arm_force"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_45pw5"]
+script = ExtResource("1_ktffv")
+id = &"right_elbow"
+display_name = "R. Elbow"
+parent_region_id = &"right_arm"
+node_type = &"segment"
+functional_role = "Articulation hinge"
+diagram_pos = Vector2(380, 228)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"weapon_stability"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"arm_force": 0.4,
+"weapon_stability": 0.4
+}
+
+[sub_resource type="Resource" id="Resource_qarev"]
+script = ExtResource("1_ktffv")
+id = &"right_forearm"
+display_name = "R. Forearm"
+parent_region_id = &"right_arm"
+node_type = &"segment"
+functional_role = "Weapon handling"
+diagram_pos = Vector2(380, 253)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"weapon_stability", &"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.3,
+"weapon_stability": 0.65
+}
+
+[sub_resource type="Resource" id="Resource_jxwxx"]
+script = ExtResource("1_ktffv")
+id = &"right_wrist"
+display_name = "R. Wrist"
+parent_region_id = &"right_arm"
+node_type = &"segment"
+functional_role = "Blade alignment"
+diagram_pos = Vector2(380, 278)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.5,
+"weapon_stability": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_tnavx"]
+script = ExtResource("1_ktffv")
+id = &"right_hand"
+display_name = "R. Hand"
+parent_region_id = &"right_arm"
+node_type = &"appendage"
+functional_role = "Weapon grip"
+diagram_pos = Vector2(380, 303)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.75
+}
+
+[sub_resource type="Resource" id="Resource_owfey"]
+script = ExtResource("1_ktffv")
+id = &"right_fingers"
+display_name = "R. Fingers"
+parent_region_id = &"right_arm"
+node_type = &"appendage"
+functional_role = "Fine grip control"
+diagram_pos = Vector2(380, 328)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+base_integrity = 38
+linked_capabilities = Array[StringName]([&"grip"])
+impairment_condition_id = &"arm_impaired"
+structural_group = &"attack"
+capability_weights = {
+"grip": 0.55
+}
+
+[sub_resource type="Resource" id="Resource_fauau"]
+script = ExtResource("1_ktffv")
+id = &"left_leg"
+display_name = "Left Leg"
+node_type = &"limb"
+functional_role = "Stride & dash thrust"
+diagram_pos = Vector2(138, 240)
+diagram_size = Vector2(104, 28)
+hit_weight_front = 0.8
+hit_weight_flank = 1.2
+hit_weight_overhead = 0.4
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -2
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_qmcvw"]
+script = ExtResource("1_ktffv")
+id = &"left_hip"
+display_name = "L. Hip"
+parent_region_id = &"left_leg"
+node_type = &"segment"
+functional_role = "Pelvis-leg socket"
+diagram_pos = Vector2(138, 272)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45,
+"posture": 0.3
+}
+
+[sub_resource type="Resource" id="Resource_fkcpt"]
+script = ExtResource("1_ktffv")
+id = &"left_thigh"
+display_name = "L. Thigh"
+parent_region_id = &"left_leg"
+node_type = &"segment"
+functional_role = "Drive musculature"
+diagram_pos = Vector2(138, 297)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_o7yri"]
+script = ExtResource("1_ktffv")
+id = &"left_knee"
+display_name = "L. Knee"
+parent_region_id = &"left_leg"
+node_type = &"segment"
+functional_role = "Stride articulation"
+diagram_pos = Vector2(138, 322)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_f6f5v"]
+script = ExtResource("1_ktffv")
+id = &"left_lower_leg"
+display_name = "L. Lower Leg"
+parent_region_id = &"left_leg"
+node_type = &"segment"
+functional_role = "Load bearing"
+diagram_pos = Vector2(138, 347)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.4
+}
+
+[sub_resource type="Resource" id="Resource_uh8fj"]
+script = ExtResource("1_ktffv")
+id = &"left_ankle"
+display_name = "L. Ankle"
+parent_region_id = &"left_leg"
+node_type = &"segment"
+functional_role = "Pivot stability"
+diagram_pos = Vector2(138, 372)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_dgjrb"]
+script = ExtResource("1_ktffv")
+id = &"left_foot"
+display_name = "L. Foot"
+parent_region_id = &"left_leg"
+node_type = &"appendage"
+functional_role = "Ground traction"
+diagram_pos = Vector2(138, 397)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_3q6pv"]
+script = ExtResource("1_ktffv")
+id = &"right_leg"
+display_name = "Right Leg"
+node_type = &"limb"
+functional_role = "Stride & dash thrust"
+diagram_pos = Vector2(258, 240)
+diagram_size = Vector2(104, 28)
+hit_weight_front = 0.8
+hit_weight_flank = 1.2
+hit_weight_overhead = 0.4
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -2
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_634hd"]
+script = ExtResource("1_ktffv")
+id = &"right_hip"
+display_name = "R. Hip"
+parent_region_id = &"right_leg"
+node_type = &"segment"
+functional_role = "Pelvis-leg socket"
+diagram_pos = Vector2(258, 272)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45,
+"posture": 0.3
+}
+
+[sub_resource type="Resource" id="Resource_8llqc"]
+script = ExtResource("1_ktffv")
+id = &"right_thigh"
+display_name = "R. Thigh"
+parent_region_id = &"right_leg"
+node_type = &"segment"
+functional_role = "Drive musculature"
+diagram_pos = Vector2(258, 297)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_nfb4l"]
+script = ExtResource("1_ktffv")
+id = &"right_knee"
+display_name = "R. Knee"
+parent_region_id = &"right_leg"
+node_type = &"segment"
+functional_role = "Stride articulation"
+diagram_pos = Vector2(258, 322)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.5
+}
+
+[sub_resource type="Resource" id="Resource_qmwyr"]
+script = ExtResource("1_ktffv")
+id = &"right_lower_leg"
+display_name = "R. Lower Leg"
+parent_region_id = &"right_leg"
+node_type = &"segment"
+functional_role = "Load bearing"
+diagram_pos = Vector2(258, 347)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.4
+}
+
+[sub_resource type="Resource" id="Resource_7bwlb"]
+script = ExtResource("1_ktffv")
+id = &"right_ankle"
+display_name = "R. Ankle"
+parent_region_id = &"right_leg"
+node_type = &"segment"
+functional_role = "Pivot stability"
+diagram_pos = Vector2(258, 372)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_bqyyq"]
+script = ExtResource("1_ktffv")
+id = &"right_foot"
+display_name = "R. Foot"
+parent_region_id = &"right_leg"
+node_type = &"appendage"
+functional_role = "Ground traction"
+diagram_pos = Vector2(258, 397)
+diagram_size = Vector2(104, 22)
+hit_weight_front = 0.0
+hit_weight_flank = 0.0
+hit_weight_overhead = 0.0
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+structural_group = &"locomotion"
+capability_weights = {
+"locomotion": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_id1uy"]
+script = ExtResource("2_ha48p")
+id = &"neural_core"
+display_name = "Neural Core"
+region_id = &"head"
+functional_role = "Reaction & action timing"
+known_traits = Array[String](["Controls action delay multiplier"])
+diagram_pos = Vector2(14, 16)
+base_integrity = 32
+impairment_effect_id = &"neural_impairment"
+inspection_description = "Coordinates reaction timing, perception, and stagger recovery."
+clue_text = "Head trauma disrupts action timing."
+
+[sub_resource type="Resource" id="Resource_tislh"]
+script = ExtResource("2_ha48p")
+id = &"sensory_system"
+display_name = "Sensory System"
+region_id = &"head"
+functional_role = "Sight & intent detection"
+known_traits = Array[String](["Supports enemy intent reading"])
+diagram_pos = Vector2(14, 54)
+impairment_effect_id = &"sensory_impairment"
+inspection_description = "Maintains sight range and detailed enemy intent cues."
+clue_text = "Visual strain shortens sight and intent reads."
+
+[sub_resource type="Resource" id="Resource_io37f"]
+script = ExtResource("2_ha48p")
+id = &"respiratory_system"
+display_name = "Respiratory System"
+region_id = &"torso"
+functional_role = "Supports stamina recovery"
+known_traits = Array[String](["Spore-sensitive lining"])
+diagram_pos = Vector2(204, 108)
+base_integrity = 38
+impairment_effect_id = &"respiratory_impairment"
+inspection_description = "Sustains stamina recovery and filters airborne irritants."
+clue_text = "Airborne irritation slows stamina recovery."
+
+[sub_resource type="Resource" id="Resource_6tgtj"]
+script = ExtResource("2_ha48p")
+id = &"circulatory_core"
+display_name = "Circulatory Core"
+region_id = &"torso"
+functional_role = "Supports vitality & healing"
+known_traits = Array[String](["Distributes metabolic stamina"])
+diagram_pos = Vector2(204, 148)
+base_integrity = 42
+impairment_effect_id = &"circulatory_impairment"
+inspection_description = "Supports overall vitality and physical resilience."
+clue_text = "Torso strain reduces vitality recovery."
+
+[sub_resource type="Resource" id="Resource_qm01l"]
+script = ExtResource("2_ha48p")
+id = &"digestive_system"
+display_name = "Digestive System"
+region_id = &"torso"
+functional_role = "Baseline metabolic support"
+known_traits = Array[String](["Low immediate combat priority"])
+diagram_pos = Vector2(204, 188)
+impairment_effect_id = &"inert"
+inspection_description = "Long-term metabolic support (minimal combat impact)."
+clue_text = "Baseline metabolic state."
+
+[resource]
+script = ExtResource("3_0pcq0")
+id = &"anatomy_humanoid"
+display_name = "Human Physiology"
+formation_label = "Bipedal Humanoid Frame"
+formation_summary = "Central torso & pelvis linking cranial core, articulated arms, and bipedal legs."
+diagram_size = Vector2(500, 440)
+body_regions = Array[ExtResource("1_ktffv")]([SubResource("Resource_71gwq"), SubResource("Resource_wg8jn"), SubResource("Resource_u1cpe"), SubResource("Resource_h4lst"), SubResource("Resource_aicai"), SubResource("Resource_lkwdw"), SubResource("Resource_g8r8p"), SubResource("Resource_l3814"), SubResource("Resource_xopbi"), SubResource("Resource_qbfaf"), SubResource("Resource_3ck6v"), SubResource("Resource_5ulsp"), SubResource("Resource_bw1k7"), SubResource("Resource_rxbbc"), SubResource("Resource_kl14l"), SubResource("Resource_64rt2"), SubResource("Resource_g54iq"), SubResource("Resource_q2j4f"), SubResource("Resource_lydag"), SubResource("Resource_r45w1"), SubResource("Resource_45pw5"), SubResource("Resource_qarev"), SubResource("Resource_jxwxx"), SubResource("Resource_tnavx"), SubResource("Resource_owfey"), SubResource("Resource_fauau"), SubResource("Resource_qmcvw"), SubResource("Resource_fkcpt"), SubResource("Resource_o7yri"), SubResource("Resource_f6f5v"), SubResource("Resource_uh8fj"), SubResource("Resource_dgjrb"), SubResource("Resource_3q6pv"), SubResource("Resource_634hd"), SubResource("Resource_8llqc"), SubResource("Resource_nfb4l"), SubResource("Resource_qmwyr"), SubResource("Resource_7bwlb"), SubResource("Resource_bqyyq")])
+organ_definitions = Array[ExtResource("2_ha48p")]([SubResource("Resource_id1uy"), SubResource("Resource_tislh"), SubResource("Resource_io37f"), SubResource("Resource_6tgtj"), SubResource("Resource_qm01l")])
+capabilities = Array[StringName]([&"grip", &"locomotion", &"vision", &"breathing", &"posture"])
+vital_node_ids = Array[StringName]([&"head", &"torso", &"neural_core", &"circulatory_core"])
+distributed_collapse_threshold = 0.25
+defeat_cause_template = "Vital organ trauma / operative incapacitated"

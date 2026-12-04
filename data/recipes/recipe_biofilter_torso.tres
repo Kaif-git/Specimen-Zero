@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/RecipeData.gd" id="1_f74ui"]
+
+[resource]
+script = ExtResource("1_f74ui")
+id = &"recipe_biofilter_torso"
+display_name = "Biofilter Torso Synthesis"
+description = "Cultivates dual fungal tissues into a spore-filtering chest module."
+inputs = {
+"fungal_tissue": 2
+}
+result_unlock_id = &"biofilter_torso"
+result_type = &"module"
+discovery_message = "Cross-cultured mycelium forms an active spore-neutralizing filter. Biofilter Torso (-1 Spored duration) synthesized."

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_0ivn6"]
+
+[resource]
+script = ExtResource("1_0ivn6")
+id = &"sword_riposte"
+display_name = "Riposte"
+description = "Punish an enemy mid-telegraph for bonus damage and interrupt."
+starter_unlocked = false
+unlock_order = 2
+mastery_unlock_uses = 6
+stamina_cost = 9
+time_cost = 78
+damage_channel = &"pierce"
+base_damage_bonus = 6
+damage_multiplier = 1.35
+posture_damage = 22
+interrupt_power = 26
+requires_enemy_telegraph = true
+tags = Array[StringName]([&"counter", &"interrupt"])
+role_label = "Counter"
+action_category = &"defence"
+vfx_id = &"parry"
+icon_id = "art_sword"
+accuracy_bonus = 10
+bleed_chance = 0.35
+bleed_severity = 1
+ideal_use_case = "High-payoff counter into a telegraphing or Off-Guard enemy."

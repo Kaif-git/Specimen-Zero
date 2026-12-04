@@ -1,0 +1,72 @@
+canonical_id,display_name,asset_source,atlas_region,anim_frames,directions,scale,pivot,z_layer,status,notes
+player,Field Scientist,res://assets/tilesets/mvp/sprites/player.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 player sprite
+spore_crawler,Spore Crawler,res://assets/tilesets/mvp/sprites/spore_crawler.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 chitinous biological sprite
+spore_stalker,Spore Stalker,res://assets/tilesets/mvp/sprites/spore_stalker.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 flanker sprite
+spore_lobber,Spore Lobber,res://assets/tilesets/mvp/sprites/spore_lobber.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 area-denial sprite
+security_drone,Security Drone,res://assets/tilesets/mvp/sprites/security_drone.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 ranged mechanical sprite
+security_sentry,Security Sentry,res://assets/tilesets/mvp/sprites/security_sentry.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 stationary turret sprite
+grafted_sentinel,Grafted Sentinel,res://assets/tilesets/mvp/sprites/grafted_sentinel.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 hybrid sprite
+containment_brute,Containment Brute,res://assets/tilesets/mvp/sprites/containment_brute.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 heavy charger sprite
+rooted_custodian,Rooted Custodian,res://assets/tilesets/mvp/sprites/rooted_custodian.png,,1,1,1.0,top_left,5,mapped,Unique boss sprite
+remains_bio,Biological Remains,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Inert collapsed fungal remains
+remains_mech,Mechanical Wreckage,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Inert powered-down chassis
+remains_hybrid,Hybrid Remains,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Inert hybrid husk
+capture_capsule,Containment Capsule,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Sealed live containment unit
+field_stasis_net,Field Stasis Net,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Non-lethal immobilizer tool
+specimen_container,Sealed Specimen Container,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Protected sample canister
+door_closed,Bulkhead Door (Closed),res://assets/tilesets/mvp/sprites/door_closed.png,,1,1,1.0,top_left,4,mapped,16x16 closed door
+door_open,Bulkhead Door (Open),res://assets/tilesets/mvp/sprites/door_open.png,,1,1,1.0,top_left,4,mapped,16x16 open door
+extraction_locked,Extraction Lift (Locked),res://assets/tilesets/mvp/sprites/extraction_locked.png,,1,1,1.0,top_left,4,mapped,16x16 locked exit
+extraction_open,Extraction Lift (Open),res://assets/tilesets/mvp/sprites/extraction_open.png,,1,1,1.0,top_left,4,mapped,16x16 open exit
+terminal,Terminal,res://assets/tilesets/mvp/sprites/terminal.png,,1,1,1.0,top_left,4,mapped,16x16 terminal
+archive_console,Archive Console,res://assets/tilesets/mvp/sprites/archive_console.png,,1,1,1.0,top_left,4,mapped,16x16 archive console
+archive_desk,Archive Desk,res://assets/tilesets/mvp/sprites/archive_desk.png,,1,1,1.0,top_left,4,mapped,16x16 desk
+armory_locker,Armory Locker,res://assets/tilesets/mvp/sprites/armory_locker.png,,1,1,1.0,top_left,4,mapped,16x16 armory locker
+cabinet_metal,Metal Cabinet,res://assets/tilesets/mvp/sprites/cabinet_metal.png,,1,1,1.0,top_left,4,mapped,16x16 metal cabinet
+cabinet_specimen,Specimen Cabinet,res://assets/tilesets/mvp/sprites/cabinet_specimen.png,,1,1,1.0,top_left,4,mapped,16x16 specimen cabinet
+glass_tank_2x1,Glass Specimen Tank,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,16x32 vertical glass tank
+crate_supply,Supply Crate,res://assets/tilesets/mvp/sprites/crate_supply.png,,1,1,1.0,top_left,4,mapped,16x16 crate
+crate_salvage,Salvage Crate,res://assets/tilesets/mvp/sprites/crate_salvage.png,,1,1,1.0,top_left,4,mapped,16x16 salvage crate
+crate_pushable,Pushable Crate,res://assets/tilesets/mvp/sprites/crate_pushable.png,,1,1,1.0,top_left,4,mapped,16x16 pushable crate
+crate_searched,Searched Crate,res://assets/tilesets/mvp/sprites/crate_searched.png,,1,1,1.0,top_left,4,mapped,16x16 searched crate
+control_panel_on,Control Panel (Active),res://assets/tilesets/mvp/sprites/control_panel_on.png,,1,1,1.0,top_left,4,mapped,16x16 active panel
+control_panel_off,Control Panel (Off),res://assets/tilesets/mvp/sprites/control_panel_off.png,,1,1,1.0,top_left,4,mapped,16x16 off panel
+field_shop_terminal,Field Requisition Terminal,res://assets/tilesets/mvp/sprites/field_shop_terminal.png,,1,1,1.0,top_left,4,mapped,16x16 shop terminal
+fungal_growth,Fungal Growth,res://assets/tilesets/mvp/sprites/fungal_growth.png,,1,1,1.0,top_left,4,mapped,16x16 fungal hazard prop
+pickup_sample,Sample Pickup,res://assets/tilesets/mvp/sprites/pickup_sample.png,,1,1,1.0,top_left,4,mapped,16x16 sample vial
+pickup_salvage,Salvage Pickup,res://assets/tilesets/mvp/sprites/pickup_salvage.png,,1,1,1.0,top_left,4,mapped,16x16 salvage pickup
+pickup_tablet,Archive Tablet,res://assets/tilesets/mvp/sprites/pickup_tablet.png,,1,1,1.0,top_left,4,mapped,16x16 archive tablet
+pickup_ammo,Ammo Pickup,res://assets/tilesets/mvp/sprites/pickup_ammo.png,,1,1,1.0,top_left,4,mapped,16x16 ammo pack
+pickup_medkit,Medkit Pickup,res://assets/tilesets/mvp/sprites/pickup_medkit.png,,1,1,1.0,top_left,4,mapped,16x16 medkit
+hazard_electric,Electrical Floor,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Conductive floor hazard
+telegraph_danger,Danger Telegraph,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Enemy AoE wind-up marker
+telegraph_line,Line Telegraph,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Enemy beam wind-up marker
+telegraph_charge,Charge Telegraph,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Enemy charge wind-up marker
+smoke_cloud,Smoke Cloud,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Sight-blocking smoke overlay
+target_valid,Target Valid Reticle,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Cyan targeting reticle
+target_invalid,Target Invalid Reticle,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Red invalid target reticle
+status_charged,Charged Icon,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Status badge
+status_spored,Spored Icon,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Status badge
+status_staggered,Staggered Icon,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Status badge
+status_disabled,Disabled Icon,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Capture disabled badge
+hq_expedition_board,HQ Expedition Board,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Operations briefing board
+hq_project_board,HQ Project Board,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Facility upgrades board
+hq_lab_analyzer,HQ Specimen Analyzer,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Lab survey & analysis rig
+hq_lab_mixing,HQ Mixing & Synthesis Bench,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Lab experiment bench
+hq_lab_recovery,HQ Recovery & Containment Bay,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Cargo transfer & live bay
+hq_gym_apparatus,HQ Gym Conditioning Rig,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Training & focus station
+hq_library_shelf,HQ Library Archive Shelf,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Knowledge & lore shelves
+hq_library_tablet,HQ Archive Tablet Stand,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Arcane tablet decipher stand
+hq_armory_rack,HQ Armory Weapon Rack,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Weapons & loadout rack
+hq_armory_press,HQ Ammunition Press,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Ammo fabrication press
+hq_augment_rack,HQ Augmentation Fitting Rig,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Module & mutation fitting station
+hq_exit_gate,HQ Annex Descent Gate,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Launch gate to Mycelium Annex
+arming_sword,Arming Sword,res://assets/tilesets/mvp/sprites/arming_sword.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+field_axe,Field Axe,res://assets/tilesets/mvp/sprites/field_axe.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+breach_spear,Breach Spear,res://assets/tilesets/mvp/sprites/breach_spear.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+heavy_maul,Heavy Maul,res://assets/tilesets/mvp/sprites/heavy_maul.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+utility_dagger,Utility Dagger,res://assets/tilesets/mvp/sprites/utility_dagger.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+greatsword,Greatsword,res://assets/tilesets/mvp/sprites/greatsword.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+buckler_shield,Buckler Shield,res://assets/tilesets/mvp/sprites/buckler_shield.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel shield icon
+riot_shield,Riot Shield,res://assets/tilesets/mvp/sprites/riot_shield.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel shield icon
+unarmed,Armored Gauntlet (Unarmed),res://assets/tilesets/mvp/sprites/unarmed.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon

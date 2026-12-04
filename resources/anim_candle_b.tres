@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/candleB_01.png" id="1_b1"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/candleB_02.png" id="2_b2"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/candleB_03.png" id="3_b3"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/candleB_04.png" id="4_b4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_b1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_b2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_b3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_b4")
+}],
+"loop": true,
+"name": &"default",
+"speed": 7.0
+}]

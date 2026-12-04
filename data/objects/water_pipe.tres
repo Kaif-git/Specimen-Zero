@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WorldEntityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WorldEntityData.gd" id="1_4lx87"]
+
+[resource]
+script = ExtResource("1_4lx87")
+id = &"water_pipe"
+display_name = "Leaking Water Conduit"
+description = "Ruptured coolant-adjacent water line. Releases bounded standing water until its valve is closed."
+entity_type = &"device"
+material_id = &"metal"
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive", &"leak_source", &"emits_liquid"])
+blocks_movement = true
+blocks_projectiles = true
+conductive = true
+destructible = true
+max_hp = 6
+emits_liquid_id = &"water"
+interaction_ids = Array[StringName]([&"inspect", &"disable"])
+sprite_id = "control_panel_on"

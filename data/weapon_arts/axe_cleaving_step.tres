@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_6co6g"]
+
+[resource]
+script = ExtResource("1_6co6g")
+id = &"axe_cleaving_step"
+display_name = "Cleaving Step"
+description = "Step toward an opponent and cleave adjacent foes."
+weapon_family = &"axe"
+starter_unlocked = false
+unlock_order = 1
+mastery_unlock_uses = 3
+stamina_cost = 17
+time_cost = 148
+max_range = 2
+targeting_shape = &"arc"
+target_limit = 3
+base_damage_bonus = 3
+damage_multiplier = 1.1
+posture_damage = 22
+movement_pattern = &"advance_to_target"
+tags = Array[StringName]([&"advance", &"multi_target"])
+role_label = "Gap Closer"
+action_category = &"movement"
+vfx_id = &"wide_swing"
+icon_id = "art_axe"
+bleed_chance = 0.3
+bleed_severity = 1
+ideal_use_case = "Step forward into a crowd sweep from 2 tiles away."

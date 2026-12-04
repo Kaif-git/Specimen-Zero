@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LiquidData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LiquidData.gd" id="1_yjkfx"]
+
+[resource]
+script = ExtResource("1_yjkfx")
+id = &"coolant"
+display_name = "Industrial Coolant"
+description = "Non-conductive cryogenic liquid. Lowers local temperature to -2, suppresses fire, and freezes adjacent water into ice."
+tags = Array[StringName]([&"liquid", &"cold_source", &"non_flammable"])
+wets_actors = false
+extinguishes_fire_depth = 2
+thermal_target = -2
+thermal_radius = 1
+max_cells = 10
+color_tint = Color(0.32, 0.88, 0.96, 0.48)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReactionRuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ReactionRuleData.gd" id="1_osrax"]
+
+[resource]
+script = ExtResource("1_osrax")
+id = &"reaction_smoke_obscures_sight"
+display_name = "Smoke Obscures Sight"
+priority = 30
+condition_type = &"smoke_los"
+required_gas = &"smoke"
+min_gas_density = 2
+outcome_type = &"obscure_sight"
+outcome_value = 1

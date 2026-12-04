@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EncounterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EncounterData.gd" id="1_enc"]
+
+[resource]
+script = ExtResource("1_enc")
+id = &"pack_mech_lockdown"
+room_role = &"armory"
+allowed_room_roles = Array[StringName]([&"armory", &"maintenance", &"transit", &"flooded_utility"])
+enemy_ids = Array[StringName]([&"security_sentry", &"security_drone", &"security_drone", &"spore_crawler"])
+danger_tier = 3
+threat_cost = 7
+formation_id = &"crossfire"
+dominant_role = &"sentry"
+encounter_role = &"mech_crossfire"

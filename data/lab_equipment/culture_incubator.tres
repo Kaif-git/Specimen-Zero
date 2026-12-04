@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LaboratoryEquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/LaboratoryEquipmentData.gd" id="1_cwcna"]
+
+[resource]
+script = ExtResource("1_cwcna")
+id = &"culture_incubator"
+display_name = "Culture Incubator"
+description = "Temperature-stabilized chamber for sustained fungal culture assays."
+unlocked_by_specimen_id = &"spore_sac"
+unlocked_by_stage = &"surveyed"
+unlocked_by_secondary_specimen_id = &"fungal_tissue"
+supported_protocol_ids = Array[StringName]([&"culture_incubation"])

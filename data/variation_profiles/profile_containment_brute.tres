@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_edljh"]
+
+[resource]
+script = ExtResource("1_edljh")
+id = &"profile_containment_brute"
+species_id = &"containment_brute"
+max_traits = 1
+trait_pool = Array[StringName]([&"trait_dense_structural_frame"])

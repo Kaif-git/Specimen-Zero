@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ResearchObservationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ResearchObservationData.gd" id="1_ybcak"]
+
+[resource]
+script = ExtResource("1_ybcak")
+id = &"obs_organic_mechanical"
+excluded_protocol_id = &"hybrid_integration"
+require_pair_tags = Array[StringName]([&"organic", &"mechanical"])
+observation_text = "The samples do not combine cleanly, but the interface between them remains stable."

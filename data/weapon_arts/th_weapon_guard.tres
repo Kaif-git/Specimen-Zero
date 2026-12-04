@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/WeaponArtData.gd" id="1_e844v"]
+
+[resource]
+script = ExtResource("1_e844v")
+id = &"th_weapon_guard"
+display_name = "Weapon Guard"
+description = "Active blade redirection (1t) toward chosen direction; creates Opening on block."
+weapon_family = &"two_handed"
+stamina_cost = 11
+targeting_shape = &"self_guard"
+damage_channel = &"blunt"
+damage_multiplier = 0.5
+posture_damage = 18
+movement_pattern = &"active_guard"
+applies_opening_turns = 2
+sets_guard_turns = 2
+tags = Array[StringName]([&"active_defence", &"directional"])
+role_label = "Active Defence"
+action_category = &"defence"
+vfx_id = &"parry"
+icon_id = "art_two_handed"
+audit_status = &"REDESIGN"
+shield_arc_mode = &"front_wide"
+mitigation_ratio = 0.55
+ideal_use_case = "Half-sword broad guard: cuts incoming frontal/side damage 55% and primes a riposte opening."

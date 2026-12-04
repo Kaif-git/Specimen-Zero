@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HeadquartersProjectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HeadquartersProjectData.gd" id="1_hlmtd"]
+
+[resource]
+script = ExtResource("1_hlmtd")
+id = &"armory_loadout_rack"
+display_name = "Loadout Rack"
+description = "Dedicated Armory locker storing 2 custom expedition loadout presets."
+prerequisite_requires_shotgun_or_2_modules = true
+credit_cost = 20
+material_costs = {
+"mechanical_salvage": 1
+}
+result_effect_ids = Array[StringName]([&"unlock_presets"])
+unlock_ids = Array[StringName]([&"loadout_presets"])
+result_summary = "Unlocks 2 named Expedition Loadout Presets"
+visual_badge = "[Loadout Rack]"
+display_order = 60

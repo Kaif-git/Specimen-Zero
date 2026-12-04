@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HazardData.gd" id="1_fplca"]
+
+[resource]
+script = ExtResource("1_fplca")
+id = &"smoke_cloud"
+display_name = "Smoke Cloud"
+description = "Dense obscuring aerosol. Blocks visual line of sight."
+damage_type = &"none"
+blocks_sight = true
+default_duration = 2
+sprite_id = "smoke_cloud"
