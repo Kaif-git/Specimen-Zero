@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EcosystemMutationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EcosystemMutationData.gd" id="1_em"]
+
+[resource]
+script = ExtResource("1_em")
+id = &"mut_efficient_grazer"
+display_name = "Efficient Grazer"
+description = "Condensed metabolic sacs consume 35% less fungal food per maintenance interval."
+species_ids = Array[StringName]([&"spore_crawler"])
+consumption_mult = 0.65
+habitat_tolerance_bonus = 0.08
+affected_structures = Array[StringName]([&"mycelium_core", &"torso"])
+exposure_resistance_mods = {
+"spores": 0.25
+}
+survival_or_behavior_note = "Lowers metabolic food demand by 35% per day."
+unknown_aspects = Array[String](["Direct impact on poison susceptibility unconfirmed."])

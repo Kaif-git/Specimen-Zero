@@ -30,6 +30,16 @@ func recover_sample(rem: RemainsEntity, option_id: StringName) -> Dictionary:
 		return {"valid": false, "turn_cost": 0, "reason": "Field Specimen Case full (%d/%d)." % [CampaignState.run_specimen_container_used, CampaignState.run_specimen_container_capacity]}
 
 	# Mark option completed and seal outputs into CampaignState
+	if rem.corpse_id != "":
+		var world := WorldPersistenceService.get_world_state()
+		var corpses: Dictionary = world.get("corpses", {})
+		if corpses.has(rem.corpse_id):
+			var cp: Dictionary = corpses[rem.corpse_id]
+			var hres := CorpseLifecycleService.harvest_material(cp, false)
+			if not bool(hres.get("ok", false)):
+				return {"valid": false, "turn_cost": 0, "reason": String(hres.get("reason", "Corpse resources depleted."))}
+			rem.persistent_corpse_dict = cp
+			WorldPersistenceService.record_room_disturbance(String(cp.get("room_id", "")), 0.12, "Corpse harvested")
 	rem.recovered_option_ids.append(String(chosen.id))
 	if chosen.capacity_cost > 0:
 		CampaignState.run_specimen_container_used += chosen.capacity_cost

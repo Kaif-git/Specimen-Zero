@@ -53,30 +53,55 @@ static func resolve_max_stamina(actor: Actor = null) -> Dictionary:
 	}
 
 
-static func resolve_max_hp(actor: Actor = null) -> Dictionary:
-	var curves := ContentRegistry.get_attribute_curves()
-	var base := float(curves.base_max_hp if curves != null else 100)
-	var stm_attr := actor.attributes.stamina_attr if (actor != null and actor.attributes != null) else CampaignState.player_stamina_attr
+static func resolve_body_status(actor: Actor = null) -> Dictionary:
+	var anat := actor.anatomy_state if actor != null else _get_player_anatomy()
+	var def := ContentRegistry.get_anatomy(anat.definition_id) if anat != null else ContentRegistry.get_anatomy(&"anatomy_humanoid")
+	var st := anat.get_overall_body_status(def) if anat != null else {"tier": "operational", "label": "Operational", "color_hex": "#48d888", "critical_vitals": 0, "cause": "Nominal"}
+	var bleed_rate := anat.get_total_bleed_rate() if anat != null else 0
+	var inj_cnt := anat.injuries.size() if anat != null else 0
 	var mods: Array[Dictionary] = []
-	var start_stm := curves.starting_stamina_attr if curves != null else 5
-	var bonus := (curves.get_max_hp(stm_attr) - int(base)) if curves != null else maxi(0, stm_attr - start_stm) * 4
-	if bonus != 0:
-		mods.append(_mod("attr_stamina_hp", "Stamina Attribute (%d)" % stm_attr, &"max_hp", &"add", float(bonus), "Stamina > %d" % start_stm, &"additive", "+%d HP" % bonus))
-	var final_v := int(base) + bonus
-	if actor == null or actor.is_player:
-		for m in CampaignState.get_active_modules():
-			if m.max_hp_bonus != 0:
-				var mbonus := m.max_hp_bonus * 3
-				mods.append(_mod("mod_" + String(m.id), m.display_name, &"max_hp", &"add", float(mbonus), "Equipped", &"additive", "%+d HP" % mbonus))
-				final_v += mbonus
+	if anat != null:
+		for v in anat.get_vital_summaries():
+			mods.append(_mod("vital_" + String(v["id"]), String(v["display_name"]), &"body_status", &"status", float(v["integrity"]), "Vital System", &"status", "%d/%d (%s)" % [int(v["integrity"]), int(v["max_integrity"]), String(v["state"]).capitalize()]))
+		if bleed_rate > 0:
+			mods.append(_mod("active_bleed", "Active Bleeding (Sev %d)" % bleed_rate, &"body_status", &"burden", float(bleed_rate), "Open wound", &"burden", "-%d Stm Rec / Circulatory Drain" % anat.get_circulatory_stamina_penalty()))
 	return {
-		"stat_id": "max_hp",
-		"display_name": "Maximum HP",
-		"base_value": base,
+		"stat_id": "body_status",
+		"display_name": "Body Condition & Vitals",
+		"base_value": 100.0,
 		"modifiers": mods,
-		"final_value": float(final_v),
-		"unit": "HP",
-		"cap_info": "+4 HP per Stamina point above 5.",
+		"final_value": float(inj_cnt),
+		"unit": "Inj",
+		"tier": String(st.get("tier", "operational")),
+		"label": String(st.get("label", "Operational")),
+		"color_hex": String(st.get("color_hex", "#48d888")),
+		"cap_info": "Survival depends on Neural Core, Circulatory Core & Respiratory System.",
+	}
+
+
+static func resolve_armor_burden(actor: Actor = null) -> Dictionary:
+	var is_p := (actor == null or actor.is_player)
+	var wt := ProtectionResolver.get_total_armor_weight() if is_p else 0.0
+	var del_pct := ProtectionResolver.get_total_armor_delay_pct() if is_p else 0.0
+	var flex_pen := ProtectionResolver.get_total_armor_flexibility_penalty() if is_p else 0
+	var mods: Array[Dictionary] = []
+	if is_p:
+		var slots := ProtectionResolver.get_player_armor_slots()
+		for sl in ["head", "body", "hands", "feet"]:
+			if slots.has(sl):
+				var entry: Dictionary = slots[sl]
+				var pd: ProtectionData = entry["data"]
+				mods.append(_mod("armor_" + sl, pd.display_name, &"armor_burden", &"add", pd.armor_weight, "%.1f kg | %d/%d Dur" % [pd.armor_weight, int(entry["durability"]), int(entry["max_durability"])], &"additive", "%+.0f%% delay" % (pd.delay_penalty_pct * 100.0)))
+	return {
+		"stat_id": "armor_burden",
+		"display_name": "Armor Weight & Mobility",
+		"base_value": 0.0,
+		"modifiers": mods,
+		"final_value": wt,
+		"delay_pct": del_pct,
+		"flexibility_penalty": flex_pen,
+		"unit": "kg",
+		"cap_info": "Weight %.1f kg adds +%d%% action delay and %d flexibility penalty." % [wt, roundi(del_pct * 100.0), flex_pen],
 	}
 
 
@@ -95,7 +120,11 @@ static func resolve_stamina_recovery(actor: Actor = null) -> Dictionary:
 	if rec_mult < 1.0:
 		mods.append(_mod("cond_respiratory_impaired", "Respiratory Impairment", &"stamina_recovery", &"mul", rec_mult, "Torso / Respiratory impaired", &"multiplicative", "x%.2f (-30%% stamina recovery)" % rec_mult))
 
-	var final_v := maxi(4, roundi((base + float(bonus)) * rec_mult))
+	var bleed_pen := anat.get_circulatory_stamina_penalty() if anat != null else 0
+	if bleed_pen > 0:
+		mods.append(_mod("bleed_circulatory_burden", "Bleeding Circulatory Strain", &"stamina_recovery", &"add", float(-bleed_pen), "Active bleeding", &"additive", "-%d Stamina recovery" % bleed_pen))
+
+	var final_v := maxi(2, roundi((base + float(bonus)) * rec_mult) - bleed_pen)
 	return {
 		"stat_id": "stamina_recovery",
 		"display_name": "Catch Breath Recovery",
@@ -123,12 +152,19 @@ static func resolve_action_delay_factor(actor: Actor = null) -> Dictionary:
 	if neural_fac > 1.0:
 		mods.append(_mod("cond_neural_impairment", "Neural Strain", &"action_delay_factor", &"mul", neural_fac, "Head / Neural impaired", &"multiplicative", "+15% all action delays"))
 
+	var armor_fac := 1.0
+	if actor == null or actor.is_player:
+		var adel := ProtectionResolver.get_total_armor_delay_pct()
+		if adel > 0.0:
+			armor_fac += adel
+			mods.append(_mod("armor_weight_delay", "Armor Weight Burden", &"action_delay_factor", &"mul", armor_fac, "%.1f kg equipped" % ProtectionResolver.get_total_armor_weight(), &"multiplicative", "+%d%% action delay" % roundi(adel * 100.0)))
+
 	return {
 		"stat_id": "action_delay_factor",
 		"display_name": "Action Time Multiplier",
 		"base_value": 1.0,
 		"modifiers": mods,
-		"final_value": attr_fac * neural_fac,
+		"final_value": attr_fac * neural_fac * armor_fac,
 		"unit": "x",
 		"cap_info": "Speed reduces delay by 4%/pt down to hard floor 0.65x (Speed 14).",
 	}
@@ -139,17 +175,21 @@ static func resolve_handling_score(actor: Actor = null, weapon: WeaponData = nul
 	var mods: Array[Dictionary] = []
 	mods.append(_mod("attr_strength_handling", "Strength (%d)" % str_val, &"handling_score", &"add", float(str_val), "Base attribute", &"additive", "Handling = Strength (%d)" % str_val))
 	var req := weapon.handling_requirement if weapon != null else 1
-	var strain := str_val < req
+	var flex_pen := ProtectionResolver.get_total_armor_flexibility_penalty() if (actor == null or actor.is_player) else 0
+	var eff_handling := maxi(1, str_val - flex_pen)
+	if flex_pen > 0:
+		mods.append(_mod("armor_flexibility", "Armor Flexibility Penalty", &"handling_score", &"add", float(-flex_pen), "Heavy/Rigid armor", &"additive", "-%d effective Handling" % flex_pen))
+	var strain := eff_handling < req
 	if strain:
-		mods.append(_mod("weapon_handling_strain", "Handling Deficit (%s req Str %d)" % [weapon.display_name, req], &"handling_score", &"mul", 0.75, "Strength < %d" % req, &"multiplicative", "-25% impact while under Strength requirement"))
+		mods.append(_mod("weapon_handling_strain", "Handling Deficit (%s req Str %d)" % [weapon.display_name, req], &"handling_score", &"mul", 0.75, "Handling < %d" % req, &"multiplicative", "-25% impact while under requirement"))
 	return {
 		"stat_id": "handling_score",
 		"display_name": "Weapon Handling",
 		"base_value": float(str_val),
 		"modifiers": mods,
-		"final_value": float(str_val),
-		"unit": "Str",
-		"cap_info": "Requires Str >= %d for %s (%s)." % [req, weapon.display_name if weapon != null else "Unarmed", "MET" if not strain else "STRAIN -25%"],
+		"final_value": float(eff_handling),
+		"unit": "Hdl",
+		"cap_info": "Requires %d for %s (%s)." % [req, weapon.display_name if weapon != null else "Unarmed", "MET" if not strain else "STRAIN -25%"],
 	}
 
 
@@ -224,7 +264,14 @@ static func resolve_art_time_cost(actor: Actor, art: WeaponArtData) -> Dictionar
 			move_fac *= global_fac
 			mods.append(_mod("cond_neural_impairment", "Neural Strain", &"art_time_cost", &"mul", global_fac, "Head / Neural impaired", &"multiplicative", "+15% action delay"))
 
-	var final_v := clampi(roundi(base * attr_fac * move_fac * float(resolve_exertion_state(actor).get("action_delay_mult", 1.0))), 45, 280)
+	var armor_fac := 1.0
+	if actor == null or actor.is_player:
+		var adel := ProtectionResolver.get_total_armor_delay_pct()
+		if adel > 0.0:
+			armor_fac += adel
+			mods.append(_mod("armor_weight_delay", "Armor Weight Burden", &"art_time_cost", &"mul", armor_fac, "Equipped armor", &"multiplicative", "+%d%% action delay" % roundi(adel * 100.0)))
+
+	var final_v := clampi(roundi(base * attr_fac * move_fac * armor_fac * float(resolve_exertion_state(actor).get("action_delay_mult", 1.0))), 45, 310)
 	var ex_info := resolve_exertion_state(actor)
 	if float(ex_info.get("action_delay_mult", 1.0)) > 1.0:
 		mods.append(_mod("exertion_exhausted", "Exertion: Exhausted (<=20% Stm)", &"art_time_cost", &"mul", float(ex_info["action_delay_mult"]), "Current stamina <=20%", &"multiplicative", "+15% art delay cap (base Speed unaffected)"))
@@ -283,7 +330,10 @@ static func resolve_dash_timing(actor: Actor = null) -> Dictionary:
 	var leg_fac := BodyConditionResolver.get_movement_delay_factor(anat)
 	if leg_fac > 1.0:
 		mods.append(_mod("cond_body_move", "Leg / Neural Condition", &"dash_time_cost", &"mul", leg_fac, "Impaired movement", &"multiplicative", "x%.2f movement delay" % leg_fac))
-	var final_v := maxi(1, roundi(base * attr_fac * leg_fac))
+	var armor_fac := 1.0 + (ProtectionResolver.get_total_armor_delay_pct() if (actor == null or actor.is_player) else 0.0)
+	if armor_fac > 1.0:
+		mods.append(_mod("armor_weight_dash", "Armor Weight", &"dash_time_cost", &"mul", armor_fac, "Equipped armor", &"multiplicative", "+%d%% dash delay" % roundi((armor_fac - 1.0) * 100.0)))
+	var final_v := maxi(1, roundi(base * attr_fac * leg_fac * armor_fac))
 	return {
 		"stat_id": "dash_time_cost",
 		"display_name": "Dash Timing",
@@ -315,7 +365,7 @@ static func get_next_attribute_point_preview(attr_name: String, current_val: int
 			var nxt_stm := curves.get_max_stamina(current_val + 1) if curves != null else (100 + maxi(0, current_val - 4) * 8)
 			var cur_rec := curves.get_stamina_recovery_bonus(current_val) if curves != null else maxi(0, (current_val - 5) / 2) * 2
 			var nxt_rec := curves.get_stamina_recovery_bonus(current_val + 1) if curves != null else maxi(0, (current_val - 4) / 2) * 2
-			return "Next Stm (%d): Max Stm %d -> %d | +4 Max HP | Recovery %+d" % [current_val + 1, cur_stm, nxt_stm, nxt_rec - cur_rec]
+			return "Next Stm (%d): Max Stm %d -> %d | Recovery %+d" % [current_val + 1, cur_stm, nxt_stm, nxt_rec - cur_rec]
 	return ""
 
 

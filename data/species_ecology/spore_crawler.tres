@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SpeciesEcologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesEcologyData.gd" id="1_sp"]
+
+[resource]
+script = ExtResource("1_sp")
+species_id = &"spore_crawler"
+display_name = "Spore Crawler"
+category = &"biological"
+ecological_role = &"grazer"
+actor_id = &"spore_crawler"
+anatomy_id = &"anatomy_spore_crawler"
+taxon_tags = Array[StringName]([&"fungal_grazer", &"chitinous", &"decomposer"])
+ideal_fungal_cover = 0.78
+ideal_moisture = 0.70
+ideal_shelter = 0.55
+disturbance_tolerance = 0.40
+min_suitability_to_thrive = 0.30
+food_preferences = Array[StringName]([&"fungal", &"organic"])
+daily_food_need = 1.0
+max_hunger = 10.0
+starvation_mortality_threshold = 8.5
+can_reproduce = true
+reproduction_interval_days = 5
+reproduction_min_suitability = 0.48
+reproduction_min_food = 3.0
+reproduction_prob = 0.42
+offspring_max = 1
+juvenile_age_days = 6
+old_age_days = 45
+max_lifespan_days = 75
+regional_cap = 30
+local_preferred_cap = 6
+mutation_chance = 0.25
+inherit_mutation_prob = 0.45
+allowed_mutation_ids = Array[StringName]([&"mut_reinforced_plates", &"mut_efficient_grazer"])
+leaves_corpse = true
+corpse_organic_units = 10
+corpse_material_id = "fungal_tissue"
+corpse_material_units = 3
+decomposition_days_per_stage = 3

@@ -28,7 +28,7 @@ signal live_specimen_secured(species_id: String)
 signal level_up_available(new_level: int, unspent_points: int)
 signal weapon_art_unlocked(weapon_id: String, art_id: String)
 
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
 const LEGACY_REMOVED_IDS := [
 	"service_pistol", "breach_shotgun", "field_implement", "resonance_implement",
 	"light_round", "shotgun_shell", "arcane_pulse", "repulsor_burst", "overclock_strike",
@@ -61,12 +61,16 @@ var owned_modules: Array[String] = []
 var equipped_modules: Dictionary = {"head": "", "torso": "", "arm": "", "legs": ""}
 var owned_protection: Array[String] = []
 var equipped_protection: Dictionary = {"head": "", "body": "", "hands": "", "feet": ""}
+var equipped_armor_durability: Dictionary = {} # slot -> int durability persisted in HQ between runs
 var equipped_primary_weapon: String = "arming_sword"
 var equipped_offhand: String = ""
 var weapon_art_mastery: Dictionary = {} # weapon_family -> int uses
 var unlocked_weapon_arts: Dictionary = {} # weapon_family -> Array[String]
 var player_anatomy_dict: Dictionary = {} # Serialized AnatomyState across HQ/runs
 var discovered_enemy_anatomy: Dictionary = {} # species_id -> highest tier
+var persistent_world_dict: Dictionary = {} # v1.4 WorldPersistenceService authoritative state
+var persistent_world_enabled: bool = true
+var last_death_world_stamp: String = ""
 var permanent_upgrades: Array[String] = []
 var completed_headquarters_projects: Array[String] = []
 var loadout_presets: Array[Dictionary] = [{}, {}]
@@ -89,6 +93,8 @@ var hq_recovery_history: Array[Dictionary] = []
 
 var hq_consumable_stock: Dictionary = {
 	"field_medkit": 2,
+	"hemostatic_bandage": 1,
+	"armor_repair_kit": 1,
 	"smoke_canister": 0,
 	"spore_suppressant": 0,
 }
@@ -117,6 +123,7 @@ var run_field_shop_purchases: Dictionary = {}
 var run_equipped_primary_weapon: String = "arming_sword"
 var run_equipped_offhand: String = ""
 var run_equipped_protection: Dictionary = {}
+var run_armor_durability: Dictionary = {}
 var run_equipped_modules: Dictionary = {}
 var run_equipped_modifications: Array[String] = []
 var run_thrown_weapon_cell: Vector2i = Vector2i(-1, -1)
@@ -155,12 +162,16 @@ func reset_to_new_campaign() -> void:
 	equipped_modules = {"head": "", "torso": "", "arm": "", "legs": ""}
 	owned_protection.clear()
 	equipped_protection = {"head": "", "body": "", "hands": "", "feet": ""}
+	equipped_armor_durability.clear()
 	equipped_primary_weapon = "arming_sword"
 	equipped_offhand = ""
 	weapon_art_mastery.clear()
 	unlocked_weapon_arts.clear()
 	player_anatomy_dict.clear()
 	discovered_enemy_anatomy.clear()
+	persistent_world_dict.clear()
+	persistent_world_enabled = true
+	last_death_world_stamp = ""
 	permanent_upgrades.clear()
 	completed_headquarters_projects.clear()
 	loadout_presets = [{}, {}]
@@ -180,7 +191,7 @@ func reset_to_new_campaign() -> void:
 	captured_live_specimens.clear()
 	hq_pending_recovery.clear()
 	hq_recovery_history.clear()
-	hq_consumable_stock = {"field_medkit": 2, "smoke_canister": 0, "spore_suppressant": 0}
+	hq_consumable_stock = {"field_medkit": 2, "hemostatic_bandage": 1, "armor_repair_kit": 1, "smoke_canister": 0, "spore_suppressant": 0}
 	pending_notifications.clear()
 	reset_transient_run()
 	campaign_changed.emit()
@@ -199,6 +210,15 @@ func reset_transient_run() -> void:
 	run_equipped_primary_weapon = equipped_primary_weapon
 	run_equipped_offhand = equipped_offhand
 	run_equipped_protection = equipped_protection.duplicate(true)
+	run_armor_durability = equipped_armor_durability.duplicate(true)
+	for pslot in ["head", "body", "hands", "feet"]:
+		var pid := String(run_equipped_protection.get(pslot, ""))
+		if pid != "":
+			var pd := ContentRegistry.get_protection(StringName(pid))
+			if pd != null:
+				var mx := maxi(1, pd.max_durability)
+				var cur := int(run_armor_durability.get(pslot, mx)) if run_armor_durability.has(pslot) else mx
+				run_armor_durability[pslot] = clampi(cur, 0, mx)
 	run_equipped_modules = equipped_modules.duplicate()
 	run_equipped_modifications.clear()
 	for v in equipped_modules.values():
@@ -261,6 +281,15 @@ func begin_expedition() -> void:
 	run_equipped_primary_weapon = equipped_primary_weapon
 	run_equipped_offhand = equipped_offhand
 	run_equipped_protection = equipped_protection.duplicate(true)
+	run_armor_durability = equipped_armor_durability.duplicate(true)
+	for pslot in ["head", "body", "hands", "feet"]:
+		var pid := String(run_equipped_protection.get(pslot, ""))
+		if pid != "":
+			var pd := ContentRegistry.get_protection(StringName(pid))
+			if pd != null:
+				var mx := maxi(1, pd.max_durability)
+				var cur := int(run_armor_durability.get(pslot, mx)) if run_armor_durability.has(pslot) else mx
+				run_armor_durability[pslot] = clampi(cur, 0, mx)
 	run_equipped_modules = equipped_modules.duplicate()
 	run_player_stamina = get_max_stamina()
 	run_telemetry = {
@@ -275,6 +304,14 @@ func begin_expedition() -> void:
 	var take_med := mini(int(hq_consumable_stock.get("field_medkit", 0)), 1)
 	hq_consumable_stock["field_medkit"] = int(hq_consumable_stock.get("field_medkit", 0)) - take_med
 	run_consumables["field_medkit"] = take_med
+
+	var take_hemo := mini(int(hq_consumable_stock.get("hemostatic_bandage", 0)), 1)
+	hq_consumable_stock["hemostatic_bandage"] = int(hq_consumable_stock.get("hemostatic_bandage", 0)) - take_hemo
+	run_consumables["hemostatic_bandage"] = take_hemo
+
+	var take_rep := mini(int(hq_consumable_stock.get("armor_repair_kit", 0)), 1)
+	hq_consumable_stock["armor_repair_kit"] = int(hq_consumable_stock.get("armor_repair_kit", 0)) - take_rep
+	run_consumables["armor_repair_kit"] = take_rep
 
 	var take_smoke := mini(int(hq_consumable_stock.get("smoke_canister", 0)), 1)
 	hq_consumable_stock["smoke_canister"] = int(hq_consumable_stock.get("smoke_canister", 0)) - take_smoke
@@ -530,12 +567,66 @@ func equip_protection_item(prot_id: String) -> Dictionary:
 	var pd := ContentRegistry.get_protection(StringName(prot_id))
 	if pd == null:
 		return {"ok": false, "reason": "Unknown protection item."}
-	equipped_protection[String(pd.equip_slot)] = prot_id
+	var slot_k := pd.get_normalized_slot()
+	equipped_protection[slot_k] = prot_id
+	if not equipped_armor_durability.has(slot_k) or String(equipped_armor_durability.get("_id_" + slot_k, "")) != prot_id:
+		equipped_armor_durability[slot_k] = maxi(1, pd.max_durability)
+		equipped_armor_durability["_id_" + slot_k] = prot_id
 	if run_active:
-		run_equipped_protection[String(pd.equip_slot)] = prot_id
+		run_equipped_protection[slot_k] = prot_id
+		run_armor_durability[slot_k] = int(equipped_armor_durability[slot_k])
 	campaign_changed.emit()
 	SaveManager.save_campaign()
 	return {"ok": true}
+
+
+func unequip_protection_slot(slot_name: String) -> void:
+	var sk := "body" if slot_name == "torso" else slot_name
+	equipped_protection[sk] = ""
+	if run_active:
+		run_equipped_protection[sk] = ""
+	campaign_changed.emit()
+	SaveManager.save_campaign()
+
+
+func repair_armor_slot_at_hq(slot_name: String, free_setup: bool = false) -> Dictionary:
+	ContentRegistry.ensure_loaded()
+	var sk := "body" if slot_name == "torso" else slot_name
+	var pid := String(equipped_protection.get(sk, ""))
+	if pid == "":
+		return {"ok": false, "reason": "No armor equipped in %s slot." % sk}
+	var pd := ContentRegistry.get_protection(StringName(pid))
+	if pd == null:
+		return {"ok": false, "reason": "Unknown armor piece."}
+	var mx := maxi(1, pd.max_durability)
+	var cur := int(equipped_armor_durability.get(sk, mx)) if equipped_armor_durability.has(sk) else mx
+	if cur >= mx:
+		return {"ok": false, "reason": "%s is already at full durability (%d/%d)." % [pd.display_name, cur, mx]}
+	if not free_setup:
+		var salv := int(secured_resources.get("mechanical_salvage", 0))
+		if salv >= pd.repair_salvage_cost and pd.repair_salvage_cost > 0:
+			secured_resources["mechanical_salvage"] = salv - pd.repair_salvage_cost
+		elif campaign_credits >= pd.repair_credit_cost:
+			campaign_credits -= pd.repair_credit_cost
+		else:
+			return {"ok": false, "reason": "Need %d Salvage or %d Cr to repair %s." % [pd.repair_salvage_cost, pd.repair_credit_cost, pd.display_name]}
+	equipped_armor_durability[sk] = mx
+	equipped_armor_durability["_id_" + sk] = pid
+	campaign_changed.emit()
+	SaveManager.save_campaign()
+	return {"ok": true, "msg": "Repaired %s (%d -> %d/%d)." % [pd.display_name, cur, mx, mx]}
+
+
+func repair_all_armor_at_hq(free_setup: bool = false) -> Dictionary:
+	ContentRegistry.ensure_loaded()
+	var repaired_names: Array[String] = []
+	for sk in ["head", "body", "hands", "feet"]:
+		var r := repair_armor_slot_at_hq(sk, free_setup)
+		if bool(r.get("ok", false)):
+			repaired_names.append(String(r.get("msg", sk)))
+	if repaired_names.is_empty():
+		return {"ok": false, "reason": "All equipped armor is intact or resources insufficient."}
+	return {"ok": true, "repaired": repaired_names}
 
 
 func get_character_build_summary() -> Dictionary:
@@ -546,11 +637,19 @@ func get_character_build_summary() -> Dictionary:
 		var m := ContentRegistry.get_module(StringName(mid)) if mid != "" else null
 		mod_map[slot_name] = m.display_name if m != null else "(Empty)"
 
+	var armor_slots := ProtectionResolver.get_player_armor_slots()
 	var prot_map: Dictionary = {}
 	for pslot in ["head", "body", "hands", "feet"]:
 		var pid := String(equipped_protection.get(pslot, ""))
 		var pd := ContentRegistry.get_protection(StringName(pid)) if pid != "" else null
-		prot_map[pslot] = pd.display_name if pd != null else "(None)"
+		if pd != null and armor_slots.has(pslot):
+			var sl_e: Dictionary = armor_slots[pslot]
+			prot_map[pslot] = "%s (%d/%d)" % [pd.display_name, int(sl_e["durability"]), int(sl_e["max_durability"])]
+		else:
+			prot_map[pslot] = "Unarmored"
+
+	var body_st := AnatomyState.from_dict(player_anatomy_dict) if not player_anatomy_dict.is_empty() else AnatomyState.create_from_definition(ContentRegistry.get_anatomy(&"anatomy_humanoid"))
+	var body_summary := body_st.get_overall_body_status(ContentRegistry.get_anatomy(&"anatomy_humanoid"))
 
 	var pw := get_primary_weapon()
 	var sh := get_offhand_shield()
@@ -563,8 +662,13 @@ func get_character_build_summary() -> Dictionary:
 				break
 
 	var curves := get_attribute_curves()
-	var delay_pct := roundi((curves.get_action_delay_factor(player_speed) if curves != null else 1.0) * 100.0)
+	var delay_pct := roundi((curves.get_action_delay_factor(player_speed) if curves != null else 1.0) * 100.0 + ProtectionResolver.get_total_armor_delay_pct() * 100.0)
 	return {
+		"body_status_label": String(body_summary.get("label", "Operational")),
+		"body_status_tier": String(body_summary.get("tier", "operational")),
+		"armor_weight": ProtectionResolver.get_total_armor_weight(),
+		"armor_delay_pct": roundi(ProtectionResolver.get_total_armor_delay_pct() * 100.0),
+		"armor_slots": armor_slots,
 		"hq_max_hp": get_max_hp(),
 		"next_run_max_hp": get_max_hp(),
 		"max_stamina": get_max_stamina(),
@@ -638,7 +742,7 @@ func secure_item(item_id: String, qty: int = 1) -> void:
 		run_credits += qty
 		campaign_changed.emit()
 		return
-	if item_id == "field_medkit" or item_id == "smoke_canister" or item_id == "spore_suppressant":
+	if item_id in ["field_medkit", "hemostatic_bandage", "armor_repair_kit", "smoke_canister", "spore_suppressant"]:
 		var med := ContentRegistry.get_medical_item(StringName(item_id))
 		var cap := med.stack_limit if med != null else 3
 		run_consumables[item_id] = mini(cap, int(run_consumables.get(item_id, 0)) + qty)
@@ -709,7 +813,7 @@ func record_room_visited(room_id: String) -> void:
 		run_rooms_visited.append(room_id)
 
 
-func complete_expedition(extracted: bool) -> Dictionary:
+func complete_expedition(extracted: bool, player_died: bool = false) -> Dictionary:
 	expeditions_completed += 1
 	if not owned_modules.has("targeting_optic") and not unlocked_blueprints.has("targeting_optic_available"):
 		unlocked_blueprints.append("targeting_optic_available")
@@ -735,7 +839,27 @@ func complete_expedition(extracted: bool) -> Dictionary:
 		run_thrown_weapon_id = ""
 		for cid in run_consumables.keys():
 			hq_consumable_stock[cid] = int(hq_consumable_stock.get(cid, 0)) + int(run_consumables[cid])
+		# Persist armor durability wear across expedition boundaries (armor repairs remain separate from biological healing!)
+		for pslot in ["head", "body", "hands", "feet"]:
+			if run_armor_durability.has(pslot):
+				equipped_armor_durability[pslot] = int(run_armor_durability[pslot])
+		# Between-expedition biological injury recovery at HQ (Sec 5.2)
+		if not player_anatomy_dict.is_empty():
+			var rec_ratio := 0.95 if has_hq_project("hq_medical_recovery") else 0.65
+			var bst := AnatomyState.from_dict(player_anatomy_dict)
+			var rec_res := bst.recover_between_expeditions(rec_ratio)
+			player_anatomy_dict = bst.to_dict()
+			if int(rec_res.get("regions_recovered", 0)) > 0:
+				pending_notifications.append("HQ Recovery: Bodily injuries healed naturally (%s)." % ("Medical Bay active" if has_hq_project("hq_medical_recovery") else "Rest cycle"))
 		# Transfer carried/dragged expedition cargo to HQ Recovery Bay
+		for pslot in ["head", "body", "hands", "feet"]:
+			if run_armor_durability.has(pslot):
+				equipped_armor_durability[pslot] = int(run_armor_durability[pslot])
+		# Stabilize acute bleeding on extraction/rescue while preserving non-lethal recovery semantics
+		if not player_anatomy_dict.is_empty():
+			var bst_d := AnatomyState.from_dict(player_anatomy_dict)
+			bst_d.recover_between_expeditions(0.85)
+			player_anatomy_dict = bst_d.to_dict()
 		for c_entry: Dictionary in [run_carried_cargo, run_dragged_remains]:
 			if not c_entry.is_empty():
 				hq_pending_recovery.append(c_entry.duplicate(true))
@@ -745,9 +869,27 @@ func complete_expedition(extracted: bool) -> Dictionary:
 		# On death, consumables and unsecured cargo are lost; owned weapons & sealed samples remain safe
 		run_thrown_weapon_cell = Vector2i(-1, -1)
 		run_thrown_weapon_id = ""
+		for pslot in ["head", "body", "hands", "feet"]:
+			if run_armor_durability.has(pslot):
+				equipped_armor_durability[pslot] = int(run_armor_durability[pslot])
+		# Stabilize acute bleeding on extraction/rescue while preserving non-lethal recovery semantics
+		if not player_anatomy_dict.is_empty():
+			var bst_d := AnatomyState.from_dict(player_anatomy_dict)
+			bst_d.recover_between_expeditions(0.85)
+			player_anatomy_dict = bst_d.to_dict()
 		for c_entry: Dictionary in [run_carried_cargo, run_dragged_remains]:
 			if not c_entry.is_empty():
 				cargo_lost.append(String(c_entry.get("display_name", c_entry.get("species_id", "Cargo"))))
+
+	var world_adv_summary: Dictionary = {}
+	if not extracted and player_died and persistent_world_enabled:
+		var death_stamp := "%s:%d" % [campaign_id, expedition_index]
+		if last_death_world_stamp != death_stamp:
+			last_death_world_stamp = death_stamp
+			var world := WorldPersistenceService.ensure_initialized()
+			world["active_room_ids"] = []
+			var adv := EcosystemSimulationService.advance_world_days(30, "player_death")
+			world_adv_summary = adv.get("summary", {})
 
 	var inc_id := String(run_manifest.get("incident_id", "incident_routine_operations"))
 	var inc_res := ContentRegistry.get_incident(StringName(inc_id))
@@ -785,6 +927,7 @@ func complete_expedition(extracted: bool) -> Dictionary:
 		"discoveries": run_discoveries.duplicate(),
 		"highlights": run_highlights.duplicate(),
 		"telemetry": run_telemetry.duplicate(),
+		"world_advance_summary": world_adv_summary,
 	}
 
 	# Record anti-repeat signature (last 3) & Expedition Archive entry (last 10)
@@ -1736,6 +1879,30 @@ func buy_field_offer(offer_id: String) -> Dictionary:
 			run_field_shop_purchases[offer_id] = bought + 1
 			secure_item("field_medkit", 1)
 			return {"ok": true, "msg": "Purchased Field Medkit."}
+		"hemostatic_bandage":
+			if bought >= 2: return {"ok": false, "reason": "Out of stock."}
+			if int(run_consumables.get("hemostatic_bandage", 0)) >= 3: return {"ok": false, "reason": "Bandage stack full (3/3)."}
+			if run_credits < 8: return {"ok": false, "reason": "Insufficient run credits."}
+			run_credits -= 8
+			run_field_shop_purchases[offer_id] = bought + 1
+			secure_item("hemostatic_bandage", 1)
+			return {"ok": true, "msg": "Purchased Hemostatic Bandage."}
+		"armor_repair_kit":
+			if bought >= 2: return {"ok": false, "reason": "Out of stock."}
+			if int(run_consumables.get("armor_repair_kit", 0)) >= 3: return {"ok": false, "reason": "Patch kit stack full (3/3)."}
+			if run_credits < 10: return {"ok": false, "reason": "Insufficient run credits."}
+			run_credits -= 10
+			run_field_shop_purchases[offer_id] = bought + 1
+			secure_item("armor_repair_kit", 1)
+			return {"ok": true, "msg": "Purchased Armor Patch Kit."}
+		"spore_suppressant":
+			if bought >= 2: return {"ok": false, "reason": "Out of stock."}
+			if int(run_consumables.get("spore_suppressant", 0)) >= 3: return {"ok": false, "reason": "Suppressant stack full (3/3)."}
+			if run_credits < 10: return {"ok": false, "reason": "Insufficient run credits."}
+			run_credits -= 10
+			run_field_shop_purchases[offer_id] = bought + 1
+			secure_item("spore_suppressant", 1)
+			return {"ok": true, "msg": "Purchased Spore Suppressant."}
 		"smoke_canister":
 			if bought >= 1: return {"ok": false, "reason": "Out of stock."}
 			if int(run_consumables.get("smoke_canister", 0)) >= 2: return {"ok": false, "reason": "Smoke stack full (2/2)."}
@@ -1819,10 +1986,15 @@ func to_save_dict() -> Dictionary:
 		"equipped_offhand": equipped_offhand,
 		"owned_protection": owned_protection.duplicate(),
 		"equipped_protection": equipped_protection.duplicate(true),
+		"equipped_armor_durability": equipped_armor_durability.duplicate(true),
+		"run_armor_durability": run_armor_durability.duplicate(true) if run_active else {},
 		"weapon_art_mastery": weapon_art_mastery.duplicate(true),
 		"unlocked_weapon_arts": unlocked_weapon_arts.duplicate(true),
 		"player_anatomy_dict": player_anatomy_dict.duplicate(true),
 		"discovered_enemy_anatomy": discovered_enemy_anatomy.duplicate(true),
+		"persistent_world_dict": persistent_world_dict.duplicate(true),
+		"persistent_world_enabled": persistent_world_enabled,
+		"last_death_world_stamp": last_death_world_stamp,
 		"unlocked_blueprints": unlocked_blueprints.duplicate(),
 		"owned_modules": owned_modules.duplicate(),
 		"equipped_modules": equipped_modules.duplicate(true),
@@ -1915,11 +2087,22 @@ func from_save_dict(data: Dictionary) -> void:
 		var pid := String(raw_prot.get(pk, ""))
 		if pid != "" and (owned_protection.has(pid) or is_protection_test_unlocked(pid)) and ContentRegistry.get_protection(StringName(pid)) != null:
 			equipped_protection[pk] = pid
+	var raw_durs: Dictionary = data.get("equipped_armor_durability", {})
+	if not raw_durs.is_empty():
+		equipped_armor_durability = raw_durs.duplicate(true)
 
 	weapon_art_mastery = (data.get("weapon_art_mastery", {}) as Dictionary).duplicate(true)
 	unlocked_weapon_arts = (data.get("unlocked_weapon_arts", {}) as Dictionary).duplicate(true)
 	player_anatomy_dict = (data.get("player_anatomy_dict", {}) as Dictionary).duplicate(true)
 	discovered_enemy_anatomy = (data.get("discovered_enemy_anatomy", {}) as Dictionary).duplicate(true)
+	persistent_world_enabled = bool(data.get("persistent_world_enabled", true))
+	last_death_world_stamp = String(data.get("last_death_world_stamp", ""))
+	var raw_pw: Dictionary = data.get("persistent_world_dict", {})
+	if not raw_pw.is_empty():
+		persistent_world_dict = raw_pw.duplicate(true)
+		WorldPersistenceService.ensure_initialized()
+	else:
+		persistent_world_dict.clear()
 
 	unlocked_blueprints = _migrate_strip_legacy_items(_to_string_array(data.get("unlocked_blueprints", [])))
 	owned_modules = _to_string_array(data.get("owned_modules", []))
@@ -1995,11 +2178,13 @@ func from_save_dict(data: Dictionary) -> void:
 	expedition_archive = _to_dict_array(data.get("expedition_archive", []))
 	while expedition_archive.size() > 10:
 		expedition_archive.pop_back()
-	if ver < SAVE_VERSION:
+	if ver < 8:
 		run_active = false
 		pending_notifications.append("Campaign migrated to v0.8 (Weapon Arts & Modular Anatomy).")
 	elif bool(data.get("run_active", false)):
 		run_active = true
+		if ver < SAVE_VERSION:
+			pending_notifications.append("Campaign migrated to v1.5 (Systems Integrity, AI Motives & Robot Retrieval).")
 		run_player_stamina = int(data.get("run_player_stamina", get_max_stamina()))
 		run_manifest = (data.get("run_manifest", {}) as Dictionary).duplicate(true)
 		run_selected_branch = String(data.get("run_selected_branch", ""))

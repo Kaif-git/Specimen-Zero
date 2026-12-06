@@ -6,11 +6,28 @@
 script = ExtResource("1_xl5pf")
 id = &"reinforced_boots"
 display_name = "Reinforced Boots"
-description = "Thick-soled boots protecting lower legs against slick, thorny, and reactive floors."
+description = "Heavy-soled tactical boots shielding lower legs and feet against lunges, thorns, and slicks."
 icon_id = "reinforced_boots"
 equip_slot = &"feet"
-coverage_regions = Array[StringName]([&"left_leg", &"right_leg"])
+coverage_regions = Array[StringName]([&"left_leg", &"left_shin", &"left_foot", &"right_leg", &"right_shin", &"right_foot"])
 protection_tags = Array[StringName]([&"terrain_protection", &"contact_barrier"])
-region_integrity_protection = 0.3
+flat_mitigation = 3
+region_integrity_protection = 0.40
+delay_penalty_pct = 0.02
+weight_class = &"medium"
+armor_weight = 2.4
+flexibility_penalty = 0
+protection_by_channel = {
+"blunt": 4,
+"corrosive": 2,
+"cut": 4,
+"electrical": 1,
+"heat": 1,
+"pierce": 3
+}
+penetration_resistance = 2
+max_durability = 44
 credit_price = 22
 craft_salvage_cost = 1
+repair_credit_cost = 5
+repair_salvage_cost = 1

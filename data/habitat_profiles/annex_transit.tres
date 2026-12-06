@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_transit"
+display_name = "Service Corridor"
+role = &"transit"
+description = "Narrow, sheltered corridor acting as the central migration artery across wings."
+fungal_cover = 0.28
+organic_resource_capacity = 12.0
+fungal_resource_capacity = 10.0
+shelter = 0.65
+moisture_suitability = 0.50
+temperature_suitability = 0.60
+base_disturbance = 0.15
+connectivity_weight = 1.0
+fungal_regen_per_day = 0.45
+initial_fungal_food = 4.0
+initial_organic_matter = 2.0
+connected_room_ids = Array[StringName]([&"annex_entry", &"annex_greenhouse_a", &"annex_flooded_utility", &"annex_incubation_a", &"annex_storage_a"])

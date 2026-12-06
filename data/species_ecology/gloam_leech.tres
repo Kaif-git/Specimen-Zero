@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SpeciesEcologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesEcologyData.gd" id="1_gl"]
+
+[resource]
+script = ExtResource("1_gl")
+species_id = &"gloam_leech"
+display_name = "Gloam Leech"
+category = &"biological"
+ecological_role = &"scavenger"
+actor_id = &"gloam_leech"
+anatomy_id = &"anatomy_gloam_leech"
+taxon_tags = Array[StringName]([&"scavenger", &"damp_adapted"])
+ideal_fungal_cover = 0.35
+ideal_moisture = 0.88
+ideal_shelter = 0.72
+disturbance_tolerance = 0.55
+min_suitability_to_thrive = 0.28
+food_preferences = Array[StringName]([&"organic", &"corpse"])
+daily_food_need = 0.85
+max_hunger = 10.0
+starvation_mortality_threshold = 8.5
+can_reproduce = true
+reproduction_interval_days = 7
+reproduction_min_suitability = 0.45
+reproduction_min_food = 2.0
+reproduction_prob = 0.30
+offspring_max = 1
+juvenile_age_days = 5
+old_age_days = 40
+max_lifespan_days = 65
+regional_cap = 16
+local_preferred_cap = 4
+mutation_chance = 0.22
+inherit_mutation_prob = 0.40
+allowed_mutation_ids = Array[StringName]([&"mut_resistant_outer_tissue", &"mut_strong_scavenger"])
+leaves_corpse = true
+corpse_organic_units = 7
+corpse_material_id = "fungal_tissue"
+corpse_material_units = 2
+decomposition_days_per_stage = 2

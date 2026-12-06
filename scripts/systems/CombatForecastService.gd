@@ -83,6 +83,9 @@ static func forecast_weapon_art(
 
 	var hit_info := AnatomicalHitResolver.compute_hit_chance(player, target_actor, eff_zone, art)
 	var dmg_info := AnatomicalHitResolver.compute_damage_profile(player, target_actor, preview_zone_id, art, weapon, 0)
+	var zone_effect := ""
+	if target_actor.anatomy_state != null and preview_zone_id != "":
+		zone_effect = AnatomyCapabilityService.get_region_consequence(target_actor.anatomy_state.get_region(preview_zone_id))
 	var unc: Array[String] = []
 	for u in (hit_info.get("uncertainty_sources", []) as Array):
 		unc.append(String(u))
@@ -96,6 +99,8 @@ static func forecast_weapon_art(
 		"target_name": target_actor.data.display_name,
 		"zone_id": preview_zone_id,
 		"zone_name": zone_name,
+		"zone_effect": zone_effect,
+		"injury_prediction": dmg_info.get("injury_prediction", {}),
 		"recommended_zone": rec_zone,
 		"zone_blocked": not bool(zone_eval.get("targetable", true)),
 		"zone_block_reason": String(zone_eval.get("reason", "")),
@@ -181,32 +186,126 @@ static func format_compact_bbcode(f: Dictionary) -> String:
 	var opp: Dictionary = f.get("opportunity", {})
 	var lines: Array[String] = []
 	if bool(f.get("is_attack", false)):
-		lines.append("[b]%s -> %s[/b] ([color=#e8bc52]%s[/color])" % [String(f["art_name"]), String(f["target_name"]), String(f["zone_name"])])
+		lines.append("[b]%s → %s[/b]" % [String(f["art_name"]), String(f["target_name"])])
 		var rz: Dictionary = f.get("recommended_zone", {})
-		if not rz.is_empty():
-			var rz_id := String(rz.get("zone_id", ""))
-			if String(f.get("zone_id", "")) == rz_id and rz_id != "":
-				lines.append("[color=#52d88e]★ Best Target Locked: %s[/color] — %s" % [String(rz.get("zone_name", rz_id)), String(rz.get("reason", ""))])
-			else:
-				lines.append("[color=#62d8e8]★ Hit Here: %s[/color] — %s ([b][Z][/b] or click chip)" % [String(rz.get("zone_name", rz_id)), String(rz.get("reason", ""))])
+		var rz_id := String(rz.get("zone_id", ""))
+		var aimed_id := String(f.get("zone_id", ""))
+		if rz_id != "" and rz_id != aimed_id:
+			lines.append("[color=#62d8e8]Weak point: %s — %s[/color]" % [String(rz.get("zone_name", rz_id)), _short_reason(String(rz.get("reason", "")))])
+		var aimed := String(f.get("zone_name", ""))
+		if aimed != "":
+			lines.append("[color=#e8bc52]Aiming: %s[/color]" % aimed)
+		var effect := String(f.get("zone_effect", ""))
+		if effect != "":
+			lines.append("[color=#8f97a3]%s[/color]" % effect)
 		if bool(f.get("zone_blocked", false)):
-			lines.append("[color=#e86652]Zone blocked: %s[/color]" % String(f["zone_block_reason"]))
+			lines.append("[color=#e86652]%s[/color]" % String(f["zone_block_reason"]))
 		else:
-			lines.append("Expected: [b]%d–%d[/b] %s | Hit: [b]%s[/b] | %s" % [
-				int(f["damage_min"]), int(f["damage_max"]), String(f["damage_channel"]), String(f["confidence_range"]), String(f["armour_note"])
-			])
-		lines.append("Injury: %s" % String(f["likely_injury_text"]))
+			lines.append(_hit_prose(f))
+			var inj := _injury_prose(f)
+			if inj != "":
+				lines.append(inj)
 	else:
 		lines.append("[b]%s[/b]: %s" % [String(f["art_name"]), String(f["likely_injury_text"])])
 
-	var ex := String(f.get("exertion_warning", ""))
-	var ex_part := (" — [color=#e8bc52]%s[/color]" % ex) if ex != "" else ""
-	lines.append("Cost: %d Stm (after: %d)%s | %d ticks (Ready @ T%d)" % [
-		int(f["stamina_cost"]), int(f["stamina_after"]), ex_part, int(f["time_cost"]), int(f["player_ready_tick"])
-	])
-	var sev := String(opp.get("severity", "safe"))
-	var col := "#52d88e" if sev in ["safe", "opening"] else ("#e8bc52" if sev == "warning" else "#e85252")
-	lines.append("[color=%s]%s[/color]" % [col, String(opp.get("summary", ""))])
-	for ol in (opp.get("opportunity_labels", []) as Array):
-		lines.append("• [color=#62d8e8]%s[/color]" % String(ol))
+	var cost := "Costs %d stamina" % int(f.get("stamina_cost", 0))
+	if int(f.get("stamina_after", 0)) > 0:
+		cost += " (%d left)" % int(f["stamina_after"])
+	cost += ", ready in %d ticks." % int(f.get("time_cost", 0))
+	lines.append(cost)
+	var ex_prose := _exertion_prose(String(f.get("exertion_warning", "")))
+	if ex_prose != "":
+		lines.append("[color=#e8bc52]%s[/color]" % ex_prose)
+	var summary := String(opp.get("summary", ""))
+	if summary != "":
+		var sev := String(opp.get("severity", "safe"))
+		var col := "#52d88e" if sev in ["safe", "opening"] else ("#e8bc52" if sev == "warning" else "#e85252")
+		lines.append("[color=%s]%s[/color]" % [col, summary])
 	return "\n".join(lines)
+
+
+static func _hit_prose(f: Dictionary) -> String:
+	var pct := _parse_low_pct(String(f.get("confidence_range", "")))
+	var line := "A clean hit is very likely."
+	if pct < 45:
+		line = "You may miss."
+	elif pct < 65:
+		line = "This is a risky swing."
+	elif pct < 85:
+		line = "You should connect."
+	var armor := String(f.get("armour_note", "")).to_lower()
+	if armor.contains("unarmour"):
+		line += " No armour there — full force."
+	elif armor.contains("bypass"):
+		line += " Your strike should punch through its armour."
+	elif armor.contains("mitigat"):
+		line += " Its armour will blunt some of the blow."
+	return line
+
+
+static func _injury_prose(f: Dictionary) -> String:
+	var pred: Dictionary = f.get("injury_prediction", {})
+	if pred.is_empty():
+		return ""
+	var parts: Array[String] = []
+	var next := String(pred.get("next_state", ""))
+	if next != "":
+		var zname := String(pred.get("zone_name", f.get("zone_name", "the body part")))
+		var word := _state_word(next)
+		if bool(pred.get("likely", false)):
+			parts.append("A solid hit should leave the %s %s." % [zname, word])
+		else:
+			parts.append("It could leave the %s %s." % [zname, word])
+	var bleed := int(pred.get("bleeding", 0))
+	if bleed > 0:
+		var bword := "light"
+		if bleed >= 3:
+			bword = "heavy"
+		elif bleed == 2:
+			bword = "moderate"
+		parts.append("It will likely cause %s bleeding." % bword)
+	if bool(pred.get("staggered", false)):
+		parts.append("It may stagger the creature.")
+	if String(pred.get("interrupt", "")).contains("Can Interrupt"):
+		parts.append("It can interrupt its wind-up.")
+	return " ".join(parts)
+
+
+static func _state_word(st: String) -> String:
+	match st:
+		"strained": return "strained"
+		"impaired": return "damaged"
+		"severely_impaired": return "severely damaged"
+		"critical": return "critical"
+		"disabled": return "disabled"
+		"destroyed": return "destroyed"
+	return st.replace("_", " ")
+
+
+static func _parse_low_pct(text: String) -> int:
+	var digits := ""
+	for i in range(text.length()):
+		var ch := text.substr(i, 1)
+		if ch >= "0" and ch <= "9":
+			digits += ch
+		elif digits != "":
+			break
+	return int(digits) if digits != "" else 100
+
+
+static func _short_reason(reason: String) -> String:
+	var s := reason.replace(" (already damaged)", "")
+	var guarded := s.find(" [guarded")
+	if guarded > 0:
+		s = s.substr(0, guarded)
+	return s
+
+
+static func _exertion_prose(warning: String) -> String:
+	if warning == "":
+		return ""
+	if warning.contains("Winded"):
+		return "This pushes you into Winded — you will recover slowly."
+	if warning.contains("Strained"):
+		return "This leaves you Strained."
+	return ""

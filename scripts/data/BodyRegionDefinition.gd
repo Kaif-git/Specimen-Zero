@@ -37,3 +37,10 @@ extends Resource
 @export var capability_weights: Dictionary = {} # capability_id (String) -> float weight (e.g. {"grip": 0.45})
 @export var damage_transfer_ratio: float = 0.0 # explicit fraction transferred to parent ONLY, never whole-limb overwrite
 @export var durability_label: String = "" # species-appropriate unit label e.g. "Plating Durability", "Joint Integrity"
+
+# v1.5 Structure / Functional Architecture metadata
+@export var material_profile_id: StringName = &"" # soft_tissue | muscle | bone | chitin | fungal_mat | alloy_plating | wiring | electronics
+@export var redundancy_group: StringName = &"" # e.g. &"locomotion_limb", &"optic_node" for proportional redundant degradation
+@export var functional_system_ids: Array[StringName] = []
+@export var damage_transfer_links: Array[Dictionary] = [] # [{"target_id": String, "ratio": float, "requires_penetration": bool, "channels": Array}]
+@export var can_be_mutated: bool = true

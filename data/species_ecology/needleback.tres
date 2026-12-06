@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SpeciesEcologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesEcologyData.gd" id="1_nb"]
+
+[resource]
+script = ExtResource("1_nb")
+species_id = &"needleback"
+display_name = "Needleback"
+category = &"biological"
+ecological_role = &"predator"
+actor_id = &"needleback"
+anatomy_id = &"anatomy_needleback"
+taxon_tags = Array[StringName]([&"predator", &"barbed", &"territorial"])
+ideal_fungal_cover = 0.50
+ideal_moisture = 0.50
+ideal_shelter = 0.78
+disturbance_tolerance = 0.35
+min_suitability_to_thrive = 0.32
+food_preferences = Array[StringName]([&"prey_spore_crawler", &"prey_gloam_leech"])
+prey_species_ids = Array[StringName]([&"spore_crawler", &"gloam_leech"])
+daily_food_need = 0.55
+max_hunger = 12.0
+starvation_mortality_threshold = 10.5
+can_reproduce = true
+reproduction_interval_days = 10
+reproduction_min_suitability = 0.55
+reproduction_min_food = 1.0
+reproduction_prob = 0.25
+offspring_max = 1
+juvenile_age_days = 9
+old_age_days = 55
+max_lifespan_days = 90
+regional_cap = 10
+local_preferred_cap = 2
+mutation_chance = 0.28
+inherit_mutation_prob = 0.50
+allowed_mutation_ids = Array[StringName]([&"mut_expanded_sensory", &"mut_enlarged_secretion_sac"])
+leaves_corpse = true
+corpse_organic_units = 14
+corpse_material_id = "dense_tissue"
+corpse_material_units = 4
+decomposition_days_per_stage = 4

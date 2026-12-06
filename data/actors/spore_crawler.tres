@@ -26,3 +26,6 @@ drop_table = Array[Dictionary]([{
 remains_profile_id = &"remains_spore_crawler"
 capture_profile_id = &"capture_spore_crawler"
 capture_eligible = true
+entity_category = &"fungal"
+behavior_profile_id = &"grazer_cautious"
+faction_id = &"wildlife_grazer"

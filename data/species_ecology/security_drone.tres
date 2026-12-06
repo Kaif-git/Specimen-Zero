@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SpeciesEcologyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesEcologyData.gd" id="1_sd"]
+
+[resource]
+script = ExtResource("1_sd")
+species_id = &"security_drone"
+display_name = "Security Drone"
+category = &"mechanical"
+ecological_role = &"mechanical"
+actor_id = &"security_drone"
+anatomy_id = &"anatomy_security_drone"
+taxon_tags = Array[StringName]([&"mechanical", &"facility_unit"])
+ideal_fungal_cover = 0.10
+ideal_moisture = 0.15
+ideal_shelter = 0.85
+disturbance_tolerance = 1.0
+min_suitability_to_thrive = 0.0
+food_preferences = Array[StringName]([])
+daily_food_need = 0.0
+can_reproduce = false
+regional_cap = 4
+local_preferred_cap = 2
+mutation_chance = 0.0
+inherit_mutation_prob = 0.0
+leaves_corpse = true
+corpse_organic_units = 0
+corpse_material_id = "mechanical_salvage"
+corpse_material_units = 2
+decomposition_days_per_stage = 999

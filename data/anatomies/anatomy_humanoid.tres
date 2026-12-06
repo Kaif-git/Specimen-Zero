@@ -80,9 +80,9 @@ display_name = "Torso"
 functional_role = "Core vitality, posture & breathing"
 diagram_pos = Vector2(182, 102)
 diagram_size = Vector2(136, 48)
-hit_weight_front = 2.2
-hit_weight_flank = 1.5
-hit_weight_overhead = 1.4
+hit_weight_front = 2.8
+hit_weight_flank = 2.0
+hit_weight_overhead = 1.6
 base_integrity = 55
 linked_capabilities = Array[StringName]([&"breathing", &"posture"])
 impairment_condition_id = &"respiratory_impaired"
@@ -183,13 +183,14 @@ capability_weights = {
 script = ExtResource("1_ktffv")
 id = &"skin_barrier"
 display_name = "Skin / Outer Tissue"
+parent_region_id = &"torso"
 node_type = &"interface"
 functional_role = "Surface contact & spore barrier"
 diagram_pos = Vector2(382, 102)
 diagram_size = Vector2(108, 34)
-hit_weight_front = 0.6
-hit_weight_flank = 0.6
-hit_weight_overhead = 0.5
+hit_weight_front = 0.12
+hit_weight_flank = 0.12
+hit_weight_overhead = 0.10
 base_integrity = 35
 linked_capabilities = Array[StringName]([&"contact_barrier"])
 targetable = false
@@ -197,6 +198,11 @@ non_targetable_reason = "Continuous outer epidermis rolled into primary hit zone
 size_class = &"large"
 precision_difficulty = 10
 structural_group = &"protection"
+damage_transfer_ratio = 0.75
+damage_transfer_links = Array[Dictionary]([{
+"ratio": 0.45,
+"target_id": "circulatory_core"
+}])
 
 [sub_resource type="Resource" id="Resource_qbfaf"]
 script = ExtResource("1_ktffv")
@@ -216,6 +222,10 @@ capability_weights = {
 "arm_force": 0.45,
 "grip": 0.35
 }
+damage_transfer_links = Array[Dictionary]([{
+"ratio": 0.35,
+"target_id": "circulatory_core"
+}])
 
 [sub_resource type="Resource" id="Resource_3ck6v"]
 script = ExtResource("1_ktffv")
@@ -379,6 +389,10 @@ capability_weights = {
 "arm_force": 0.45,
 "grip": 0.35
 }
+damage_transfer_links = Array[Dictionary]([{
+"ratio": 0.35,
+"target_id": "circulatory_core"
+}])
 
 [sub_resource type="Resource" id="Resource_lydag"]
 script = ExtResource("1_ktffv")
@@ -541,6 +555,10 @@ structural_group = &"locomotion"
 capability_weights = {
 "locomotion": 0.5
 }
+damage_transfer_links = Array[Dictionary]([{
+"ratio": 0.35,
+"target_id": "circulatory_core"
+}])
 
 [sub_resource type="Resource" id="Resource_qmcvw"]
 script = ExtResource("1_ktffv")
@@ -675,6 +693,10 @@ structural_group = &"locomotion"
 capability_weights = {
 "locomotion": 0.5
 }
+damage_transfer_links = Array[Dictionary]([{
+"ratio": 0.35,
+"target_id": "circulatory_core"
+}])
 
 [sub_resource type="Resource" id="Resource_634hd"]
 script = ExtResource("1_ktffv")
@@ -801,6 +823,7 @@ known_traits = Array[String](["Controls action delay multiplier"])
 diagram_pos = Vector2(14, 16)
 base_integrity = 32
 impairment_effect_id = &"neural_impairment"
+is_vital = true
 inspection_description = "Coordinates reaction timing, perception, and stagger recovery."
 clue_text = "Head trauma disrupts action timing."
 
@@ -826,6 +849,7 @@ known_traits = Array[String](["Spore-sensitive lining"])
 diagram_pos = Vector2(204, 108)
 base_integrity = 38
 impairment_effect_id = &"respiratory_impairment"
+is_vital = true
 inspection_description = "Sustains stamina recovery and filters airborne irritants."
 clue_text = "Airborne irritation slows stamina recovery."
 
@@ -837,8 +861,9 @@ region_id = &"torso"
 functional_role = "Supports vitality & healing"
 known_traits = Array[String](["Distributes metabolic stamina"])
 diagram_pos = Vector2(204, 148)
-base_integrity = 42
+base_integrity = 34
 impairment_effect_id = &"circulatory_impairment"
+is_vital = true
 inspection_description = "Supports overall vitality and physical resilience."
 clue_text = "Torso strain reduces vitality recovery."
 
@@ -864,6 +889,6 @@ diagram_size = Vector2(500, 440)
 body_regions = Array[ExtResource("1_ktffv")]([SubResource("Resource_71gwq"), SubResource("Resource_wg8jn"), SubResource("Resource_u1cpe"), SubResource("Resource_h4lst"), SubResource("Resource_aicai"), SubResource("Resource_lkwdw"), SubResource("Resource_g8r8p"), SubResource("Resource_l3814"), SubResource("Resource_xopbi"), SubResource("Resource_qbfaf"), SubResource("Resource_3ck6v"), SubResource("Resource_5ulsp"), SubResource("Resource_bw1k7"), SubResource("Resource_rxbbc"), SubResource("Resource_kl14l"), SubResource("Resource_64rt2"), SubResource("Resource_g54iq"), SubResource("Resource_q2j4f"), SubResource("Resource_lydag"), SubResource("Resource_r45w1"), SubResource("Resource_45pw5"), SubResource("Resource_qarev"), SubResource("Resource_jxwxx"), SubResource("Resource_tnavx"), SubResource("Resource_owfey"), SubResource("Resource_fauau"), SubResource("Resource_qmcvw"), SubResource("Resource_fkcpt"), SubResource("Resource_o7yri"), SubResource("Resource_f6f5v"), SubResource("Resource_uh8fj"), SubResource("Resource_dgjrb"), SubResource("Resource_3q6pv"), SubResource("Resource_634hd"), SubResource("Resource_8llqc"), SubResource("Resource_nfb4l"), SubResource("Resource_qmwyr"), SubResource("Resource_7bwlb"), SubResource("Resource_bqyyq")])
 organ_definitions = Array[ExtResource("2_ha48p")]([SubResource("Resource_id1uy"), SubResource("Resource_tislh"), SubResource("Resource_io37f"), SubResource("Resource_6tgtj"), SubResource("Resource_qm01l")])
 capabilities = Array[StringName]([&"grip", &"locomotion", &"vision", &"breathing", &"posture"])
-vital_node_ids = Array[StringName]([&"head", &"torso", &"neural_core", &"circulatory_core"])
+vital_node_ids = Array[StringName]([&"head", &"torso", &"neural_core", &"circulatory_core", &"respiratory_system"])
 distributed_collapse_threshold = 0.25
 defeat_cause_template = "Vital organ trauma / operative incapacitated"

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_helm"]
+
+[resource]
+script = ExtResource("1_helm")
+id = &"ballistic_helmet"
+display_name = "Ballistic Helmet"
+description = "Reinforced cranial shell & visor protecting skull, face, and neural core from high trauma."
+icon_id = "ballistic_helmet"
+equip_slot = &"head"
+coverage_regions = Array[StringName]([&"head", &"skull", &"face"])
+protection_tags = Array[StringName]([&"contact_barrier"])
+flat_mitigation = 4
+region_integrity_protection = 0.55
+delay_penalty_pct = 0.03
+weight_class = &"medium"
+armor_weight = 2.2
+flexibility_penalty = 0
+protection_by_channel = {
+"blunt": 5,
+"corrosive": 2,
+"cut": 5,
+"electrical": 1,
+"heat": 2,
+"pierce": 5
+}
+penetration_resistance = 4
+max_durability = 46
+credit_price = 28
+craft_salvage_cost = 1
+repair_credit_cost = 6
+repair_salvage_cost = 1

@@ -2,7 +2,7 @@ class_name PixelSprites
 extends RefCounted
 
 const BUILTIN_SPRITES: PackedStringArray = [
-	"player", "spore_crawler", "security_drone", "grafted_sentinel", "rooted_custodian",
+	"player", "spore_crawler", "needleback", "gloam_leech", "security_drone", "grafted_sentinel", "rooted_custodian",
 	"door_closed", "door_open", "terminal", "archive_console", "crate_supply", "crate_salvage",
 	"crate_pushable", "crate_searched", "fungal_growth", "cabinet_specimen", "cabinet_metal",
 	"glass_tank_2x1", "archive_desk", "control_panel_on", "control_panel_off", "credit_drawer",
@@ -89,6 +89,55 @@ static func get_sprite(kind: String) -> Texture2D:
 				"A": Color(0.92, 0.72, 0.32),
 				"P": Color(0.76, 0.70, 0.64),
 				"K": Color(0.88, 0.26, 0.26),
+			})
+		"needleback":
+			tex = _build_from_rows([
+				"......oooo......",
+				"....ooSSSSoo....",
+				"...oSSSSSSSSo...",
+				"..oSSoRRRRoSSo..",
+				"..oSSRRRRRRSSo..",
+				"...ooDDDDDDoo...",
+				"..oDDDDDDDDDDo..",
+				".oSDDDDDDDDDDSo.",
+				"oSSoDDDDDDDDDoSo",
+				"oo..oDDDDDDo..oo",
+				"...oDDo..oDDo...",
+				"..oDDo....oDDo..",
+				".oSo........oSo.",
+				".oo..........oo.",
+				"................",
+				"................",
+			], {
+				"o": Color(0.06, 0.04, 0.07),
+				"S": Color(0.84, 0.42, 0.24),
+				"D": Color(0.36, 0.18, 0.26),
+				"R": Color(0.96, 0.28, 0.22),
+			})
+		"gloam_leech":
+			tex = _build_from_rows([
+				"................",
+				".....oooooo.....",
+				"...ooBBBBBBoo...",
+				"..oBBMMMMMMBBo..",
+				"..oBMAAmmAABMo..",
+				"..oBMMMMMMMMBo..",
+				"...oBMMMMMMBo...",
+				"...oBBMMMMBBo...",
+				"....oBMMMMBo....",
+				"....oBBMMBBo....",
+				".....oBBBBoo....",
+				"......oBBBBo....",
+				".......oooo.....",
+				"................",
+				"................",
+				"................",
+			], {
+				"o": Color(0.04, 0.05, 0.08),
+				"B": Color(0.22, 0.42, 0.46),
+				"M": Color(0.16, 0.28, 0.34),
+				"m": Color(0.12, 0.20, 0.26),
+				"A": Color(0.62, 0.88, 0.44),
 			})
 		"security_drone":
 			tex = _build_from_rows([

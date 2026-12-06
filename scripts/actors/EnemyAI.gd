@@ -37,20 +37,35 @@ func take_turn(enemy: Actor, player: Actor) -> void:
 		return
 
 	var caps := AnatomyCapabilityService.evaluate_actor_capabilities(enemy)
+	var blind := bool(caps.get("blind", false))
 	var dist := GridService.manhattan(enemy.grid_pos, player.grid_pos)
 	var sees_player := dist <= enemy.get_sight_range() and grid.has_line_of_sight(enemy.grid_pos, player.grid_pos, false)
-	if sees_player:
+	var bp := RelationshipResolver.get_behavior_profile(enemy)
+	var rel_p := RelationshipResolver.get_relationship(enemy, player)
+	var can_aggro := (not bp.ignores_neutral_player) or (rel_p in [&"hostile", &"rival"]) or (enemy.current_motive == &"alarm_response")
+	if sees_player and can_aggro:
 		enemy.alerted = true
-		enemy.has_last_known_player_pos = true
-		enemy.last_known_player_pos = player.grid_pos
+		if not blind:
+			enemy.has_last_known_player_pos = true
+			enemy.last_known_player_pos = player.grid_pos
+	if blind:
+		# Destroyed sensory tissue cannot keep a fix on the player.
+		enemy.has_last_known_player_pos = false
 
-	if enemy.data.is_boss:
+	if enemy.data.is_boss and not blind:
 		var boss_room := grid.get_room_at(enemy.grid_pos)
 		var player_room := grid.get_room_at(player.grid_pos)
 		if boss_room != null and player_room == boss_room and sees_player:
 			enemy.alerted = true
 			enemy.has_last_known_player_pos = true
 			enemy.last_known_player_pos = player.grid_pos
+
+	# Phase 4: Evaluate motives, non-hostile directives, predator-prey hunting, and hazard avoidance
+	var all_actors: Array = grid.actors_by_cell.values() if grid != null else []
+	if enemy.current_intent.is_empty():
+		var m_res := MotiveAIService.evaluate_pre_combat_motive(enemy, all_actors, player, grid, hazards, combat, caps, now_t)
+		if bool(m_res.get("handled", false)):
+			return
 
 	if not enemy.alerted:
 		EnemyIntentService.clear_intent(enemy, "FREE")
@@ -72,11 +87,12 @@ func take_turn(enemy: Actor, player: Actor) -> void:
 
 	# Injury adaptation: cautious retreat or broken locomotion stops flanking
 	if enemy.behavior_trait == "cautious" and sees_player and not enemy.data.is_boss and enemy.pending_telegraph.is_empty():
-		var hp_ratio := float(enemy.current_hp) / float(maxi(1, enemy.max_hp))
-		if hp_ratio <= 0.45 and dist <= 2:
+		var bst := enemy.get_overall_body_status()
+		var bt := String(bst.get("tier", "operational"))
+		if bt in ["severely_impaired", "critical"] and dist <= 2:
 			if _retreat_one_step(enemy, player, dist):
 				enemy.ai_state = "cautious_retreat"
-				enemy.intent_text = "Retreating"
+				enemy.intent_text = "Retreating (Impaired)"
 				return
 
 	var eff_behaviour := enemy.data.behaviour_id
@@ -309,6 +325,8 @@ func _resolve_declared_intent(enemy: Actor, player: Actor, caps: Dictionary, now
 
 
 func _step_toward(enemy: Actor, target_pos: Vector2i, avoid_hazards: int = 2) -> bool:
+	if not bool(AnatomyCapabilityService.evaluate_actor_capabilities(enemy).get("can_move", true)):
+		return false
 	var reduced := bool(CampaignState.settings.get("reduced_animation", false))
 	var cost_cb := Callable()
 	if avoid_hazards > 0 and hazards != null:
@@ -325,6 +343,8 @@ func _step_toward(enemy: Actor, target_pos: Vector2i, avoid_hazards: int = 2) ->
 
 
 func _retreat_one_step(enemy: Actor, player: Actor, current_dist: int) -> bool:
+	if not bool(AnatomyCapabilityService.evaluate_actor_capabilities(enemy).get("can_move", true)):
+		return false
 	var reduced := bool(CampaignState.settings.get("reduced_animation", false))
 	var best_cell := enemy.grid_pos
 	var best_score := -100
@@ -354,9 +374,13 @@ func _ai_melee_chaser(enemy: Actor, player: Actor, dist: int, sees_player: bool,
 		_declare_melee_intent(enemy, player, "enemy_melee", atk_name, caps, now_t)
 		return
 
-	if enemy.has_last_known_player_pos and _step_toward(enemy, enemy.last_known_player_pos):
+	var can_move := bool(caps.get("can_move", true))
+	if enemy.has_last_known_player_pos and can_move and _step_toward(enemy, enemy.last_known_player_pos):
 		enemy.ai_state = "approaching"
 		enemy.intent_text = "Approaching"
+	elif not can_move:
+		enemy.ai_state = "crippled"
+		enemy.intent_text = "Crippled — cannot move"
 	else:
 		enemy.ai_state = "searching"
 		enemy.intent_text = "Searching"
@@ -390,8 +414,12 @@ func _ai_flanker(enemy: Actor, player: Actor, dist: int, sees_player: bool, caps
 			enemy.intent_text = "Flanking"
 			return
 
-	enemy.ai_state = "searching"
-	enemy.intent_text = "Searching"
+	if bool(caps.get("can_move", true)):
+		enemy.ai_state = "searching"
+		enemy.intent_text = "Searching"
+	else:
+		enemy.ai_state = "crippled"
+		enemy.intent_text = "Crippled — cannot move"
 
 
 func _ai_ranged_kiter(enemy: Actor, player: Actor, dist: int, sees_player: bool, caps: Dictionary, now_t: int) -> void:
@@ -426,7 +454,7 @@ func _ai_ranged_kiter(enemy: Actor, player: Actor, dist: int, sees_player: bool,
 				if sc > best_score:
 					best_score = sc
 					best_cell = cand
-		if best_cell != enemy.grid_pos:
+		if bool(caps.get("can_move", true)) and best_cell != enemy.grid_pos:
 			grid.move_actor(enemy, best_cell)
 			enemy.sync_visual_position(true, reduced)
 			enemy.ai_state = "retreating"
@@ -467,9 +495,13 @@ func _ai_lobber(enemy: Actor, player: Actor, dist: int, sees_player: bool, caps:
 		_declare_melee_intent(enemy, player, "lobber_melee", lbl, caps, now_t)
 		return
 
-	if enemy.has_last_known_player_pos and _step_toward(enemy, enemy.last_known_player_pos):
+	var can_move := bool(caps.get("can_move", true))
+	if enemy.has_last_known_player_pos and can_move and _step_toward(enemy, enemy.last_known_player_pos):
 		enemy.ai_state = "approaching"
 		enemy.intent_text = "Approaching" if not bool(caps.get("special_attack_disabled", false)) else "Spore Sac Disabled — Closing"
+	elif not can_move:
+		enemy.ai_state = "crippled"
+		enemy.intent_text = "Crippled — cannot move"
 	else:
 		enemy.ai_state = "searching"
 		enemy.intent_text = "Searching"
@@ -538,9 +570,13 @@ func _ai_grafted_sentinel(enemy: Actor, player: Actor, dist: int, sees_player: b
 		_declare_melee_intent(enemy, player, "sentinel_cleave", "Grafted Strike", caps, now_t)
 		return
 
-	if enemy.has_last_known_player_pos and _step_toward(enemy, enemy.last_known_player_pos):
+	var can_move := bool(caps.get("can_move", true))
+	if enemy.has_last_known_player_pos and can_move and _step_toward(enemy, enemy.last_known_player_pos):
 		enemy.ai_state = "approaching"
 		enemy.intent_text = "Approaching"
+	elif not can_move:
+		enemy.ai_state = "crippled"
+		enemy.intent_text = "Crippled — cannot move"
 	else:
 		enemy.ai_state = "searching"
 		enemy.intent_text = "Searching"
@@ -575,9 +611,13 @@ func _ai_heavy_charger(enemy: Actor, player: Actor, dist: int, sees_player: bool
 		_declare_melee_intent(enemy, player, "brute_slam", "Heavy Slam", caps, now_t)
 		return
 
-	if enemy.has_last_known_player_pos and _step_toward(enemy, enemy.last_known_player_pos):
+	var can_move := bool(caps.get("can_move", true))
+	if enemy.has_last_known_player_pos and can_move and _step_toward(enemy, enemy.last_known_player_pos):
 		enemy.ai_state = "approaching"
 		enemy.intent_text = "Advancing" if can_charge else "Limping (Charge Disabled)"
+	elif not can_move:
+		enemy.ai_state = "crippled"
+		enemy.intent_text = "Crippled — cannot move"
 	else:
 		enemy.ai_state = "searching"
 		enemy.intent_text = "Searching"

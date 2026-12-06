@@ -32,19 +32,59 @@ static func get_dash_time_cost(actor: Actor) -> int:
 	var base := float(cfg.time_cost)
 	var attr_factor := actor.attributes.get_action_delay_factor() if (actor != null and actor.attributes != null) else 1.0
 	var leg_factor := BodyConditionResolver.get_movement_delay_factor(actor.anatomy_state) if actor != null else 1.0
-	return maxi(1, roundi(base * attr_factor * leg_factor))
+	var armor_factor := 1.0 + (ProtectionResolver.get_total_armor_delay_pct() if (actor == null or actor.is_player) else 0.0)
+	return maxi(1, roundi(base * attr_factor * leg_factor * armor_factor))
 
 
 static func get_run_time_cost(actor: Actor, steps_moved: int) -> int:
 	var base_step := 100.0
 	var attr_factor := actor.attributes.get_action_delay_factor() if (actor != null and actor.attributes != null) else 1.0
 	var leg_factor := BodyConditionResolver.get_movement_delay_factor(actor.anatomy_state) if actor != null else 1.0
-	var single_step_cost := roundi(base_step * attr_factor * leg_factor)
+	var armor_factor := 1.0 + (ProtectionResolver.get_total_armor_delay_pct() if (actor == null or actor.is_player) else 0.0)
+	var single_step_cost := roundi(base_step * attr_factor * leg_factor * armor_factor)
 	if steps_moved <= 1:
 		return maxi(1, single_step_cost)
 	# Running multiple cells takes proportionally more time than 1 step (never free movement)
 	var mult := 0.85 * float(steps_moved)
 	return maxi(single_step_cost + 1, roundi(float(single_step_cost) * mult))
+
+
+## Authoritative single-step walk timing. Walk, run, dash and every UI readout
+## must come from here so "leg impaired: +25% ticks" always matches the cost
+## the scheduler really charges.
+static func _walk_timing_core(attr_factor: float, anatomy: AnatomyState, is_player: bool) -> Dictionary:
+	var leg_factor := BodyConditionResolver.get_movement_delay_factor(anatomy)
+	var armor_factor := 1.0 + (ProtectionResolver.get_total_armor_delay_pct() if is_player else 0.0)
+	var clean_ticks := maxi(1, roundi(100.0 * attr_factor * armor_factor))
+	var ticks := maxi(1, roundi(100.0 * attr_factor * leg_factor * armor_factor))
+	return {
+		"base": 100,
+		"attr_factor": attr_factor,
+		"condition_factor": leg_factor,
+		"armor_factor": armor_factor,
+		"clean_ticks": clean_ticks,
+		"ticks": ticks,
+		"extra_ticks": ticks - clean_ticks,
+		"percent": roundi((leg_factor - 1.0) * 100.0),
+	}
+
+
+static func get_walk_timing(actor: Actor) -> Dictionary:
+	if actor == null:
+		return _walk_timing_core(1.0, null, true)
+	var attr_factor := actor.attributes.get_action_delay_factor() if actor.attributes != null else 1.0
+	return _walk_timing_core(attr_factor, actor.anatomy_state, actor.is_player)
+
+
+## For HQ/medical screens that only have the serialized body, not a live Actor.
+static func get_walk_timing_for(anatomy: AnatomyState, speed_attr: int, is_player: bool = true) -> Dictionary:
+	var curves := ContentRegistry.get_attribute_curves()
+	var attr_factor := curves.get_action_delay_factor(speed_attr) if curves != null else clampf(1.0 - float(speed_attr - 5) * 0.04, 0.65, 1.35)
+	return _walk_timing_core(attr_factor, anatomy, is_player)
+
+
+static func get_walk_time_cost(actor: Actor) -> int:
+	return int(get_walk_timing(actor).get("ticks", 100))
 
 
 static func preview_run(grid: GridService, actor: Actor, dir: Vector2i) -> Dictionary:

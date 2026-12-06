@@ -30,3 +30,6 @@ drop_table = Array[Dictionary]([{
 threat_cost = 2
 combat_role = &"sentry"
 remains_profile_id = &"remains_security_sentry"
+entity_category = &"mechanical"
+behavior_profile_id = &"security_patrol"
+faction_id = &"annex_security"

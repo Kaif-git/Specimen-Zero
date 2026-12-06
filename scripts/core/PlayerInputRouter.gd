@@ -22,6 +22,7 @@ var action_controller: CombatActionController
 
 var _key_repeat_cooldown: float = 0.0
 var _held_dir: Vector2i = Vector2i.ZERO
+var _sticky_target: Actor = null
 
 
 func setup(p_grid: GridService, p_turn: TurnManager, p_player: Actor, p_action_ctrl: CombatActionController) -> void:
@@ -169,8 +170,17 @@ func _handle_mouse_motion(world_mouse_pos: Vector2, screen_mouse_pos: Vector2 = 
 			if d_dir != Vector2i.ZERO:
 				state.preview_dir = d_dir
 				state.selected_target_cell = player.grid_pos + d_dir * MovementResolver.get_dash_config().max_cells
-		elif cell != state.hovered_cell:
-			state.selected_target_cell = cell
+		else:
+			# Sticky target: once an enemy is held, moving the pointer toward the
+			# right-hand cards (or across empty ground) keeps that enemy selected.
+			var want_cell := cell
+			if actor == null and state.mode == PlayerInputState.Mode.TARGETING_ACTOR \
+					and _sticky_target != null and is_instance_valid(_sticky_target) and not _sticky_target.is_dead:
+				want_cell = _sticky_target.grid_pos
+			if want_cell != state.selected_target_cell or cell != state.hovered_cell:
+				state.selected_target_cell = want_cell
+			if actor != null and not actor.is_dead:
+				_sticky_target = actor
 		state.hovered_cell = cell
 		eval_info = action_controller.evaluate_target(state, state.selected_target_cell)
 		action_controller.target_preview_changed.emit(eval_info)
@@ -450,6 +460,18 @@ func _handle_key_event(kev: InputEventKey) -> void:
 		select_consumable(&"spore_suppressant")
 		return
 
+	if kev.keycode == KEY_K:
+		if state.is_targeting():
+			cancel_action()
+		select_consumable(&"hemostatic_bandage")
+		return
+
+	if kev.keycode == KEY_T:
+		if state.is_targeting():
+			cancel_action()
+		select_consumable(&"armor_repair_kit")
+		return
+
 
 func _is_arrow_key(kev: InputEventKey) -> bool:
 	return kev.keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] or kev.physical_keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
@@ -502,6 +524,7 @@ func _submit_world_move(dir: Vector2i) -> void:
 
 func _enter_inspect_at(cell: Vector2i) -> void:
 	_disable_run_mode_if_active()
+	_sticky_target = null
 	state.mode = PlayerInputState.Mode.INSPECT
 	state.hovered_cell = cell
 	inspect_requested.emit(cell)
@@ -512,7 +535,7 @@ func select_weapon_art_slot(slot_idx: int) -> void:
 	_release_gui_focus()
 	if turn_manager == null or not turn_manager.can_accept_player_input() or player == null:
 		return
-	var arts := WeaponArtResolver.get_active_weapon_arts(player)
+	var arts := WeaponArtResolver.get_combat_bar_weapon_arts(player, false)
 	if slot_idx < 0 or slot_idx >= arts.size():
 		turn_manager.log_message.emit("No weapon art bound to slot %d." % (slot_idx + 1))
 		return
@@ -662,6 +685,7 @@ func cancel_action() -> void:
 	if not state.is_targeting():
 		return
 	var prev_id := state.selected_action_id
+	_sticky_target = null
 	state.reset_to_world(player.grid_pos if player != null else Vector2i.ZERO)
 	if action_controller != null:
 		action_controller.action_cancelled.emit(prev_id)

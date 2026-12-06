@@ -2,6 +2,7 @@ class_name Actor
 extends Node2D
 
 const TILE_SIZE := 16
+const CombatFeedbackFmt := preload("res://scripts/systems/CombatFeedbackFormatter.gd")
 
 var entity_id: String = ""
 var data: ActorData
@@ -29,6 +30,10 @@ var opening_turns: int = 0
 var attributes: AttributeComponent
 var stamina: StaminaComponent
 var anatomy_state: AnatomyState
+## True once this actor's body has been bound to the campaign save for the
+## current run. Re-syncing mid-run (level-up, stat refresh) must not rebuild
+## the body from the stale pre-run snapshot: that silently healed injuries.
+var anatomy_bound_to_campaign: bool = false
 var ability_cooldowns: Dictionary = {}   # legacy/cooldown storage
 var status_effects: Dictionary = {}      # status_id -> {"duration": int, "just_applied": bool}
 var alerted: bool = false
@@ -54,10 +59,23 @@ var current_intent: Dictionary = {}
 var bleed_state: Dictionary = {} # {"severity": int, "pulses_left": int, "dmg_per_pulse": int, "source": String}
 var action_history: Array[Dictionary] = []
 
+# v1.4 Persistent Ecosystem Individual Links
+var individual_id: String = ""
+var life_stage: String = "adult"
+var preservation_state: String = "wild"
+var ecosystem_mutation_ids: Array[String] = []
+var assigned_room_id: String = ""
+
+# v1.5 Motive, Faction & Territory AI State
+var current_motive: StringName = &""
+var faction_id: StringName = &""
+var territory_anchor: Vector2i = Vector2i(-999, -999)
+
 var sprite: Sprite2D
 var hp_bar_bg: ColorRect
 var hp_bar_fill: ColorRect
 var status_badge: Node2D
+var condition_pips: Node2D
 
 
 func setup(p_entity_id: String, p_data: ActorData, p_pos: Vector2i, p_is_player: bool, p_spawn_order: int = 0, p_max_hp_override: int = -1, p_ind_seed: int = 0) -> void:
@@ -93,10 +111,16 @@ func sync_from_campaign_state() -> void:
 	if CampaignState.run_active and CampaignState.run_player_stamina > 0:
 		stamina.current_stamina = clampi(CampaignState.run_player_stamina, 0, stamina.max_stamina)
 	var anat_def := ContentRegistry.get_anatomy(&"anatomy_humanoid")
-	if not CampaignState.player_anatomy_dict.is_empty():
-		anatomy_state = AnatomyState.from_dict(CampaignState.player_anatomy_dict, anat_def)
-	elif anatomy_state == null:
-		anatomy_state = AnatomyState.create_from_definition(anat_def)
+	if not anatomy_bound_to_campaign:
+		if not CampaignState.player_anatomy_dict.is_empty():
+			anatomy_state = AnatomyState.from_dict(CampaignState.player_anatomy_dict, anat_def)
+		elif anatomy_state == null:
+			anatomy_state = AnatomyState.create_from_definition(anat_def)
+		anatomy_bound_to_campaign = true
+	# Keep the campaign snapshot in step with the live body so HQ/medical views
+	# and any later save see the same injuries the run is actually playing with.
+	if anatomy_state != null:
+		CampaignState.player_anatomy_dict = anatomy_state.to_dict()
 
 
 # --- Sec 12.3 Common Combat Actor Interface ---
@@ -150,8 +174,47 @@ func apply_condition(cond_id: String) -> void:
 		anatomy_state.active_conditions.append(cond_id)
 
 
+func get_overall_body_status() -> Dictionary:
+	if anatomy_state == null:
+		return {
+			"tier": "dead" if is_dead else "operational",
+			"label": "Destroyed" if (is_dead and data != null and data.get_resolved_category() == &"mechanical") else ("Dead" if is_dead else "Operational"),
+			"color_hex": "#e85252" if is_dead else "#48d888",
+			"critical_vitals": 0,
+			"cause": "",
+		}
+	var def := ContentRegistry.get_anatomy(anatomy_state.definition_id)
+	return anatomy_state.get_overall_body_status(def)
+
+
+func get_operational_state() -> Dictionary:
+	return SurvivalResolver.evaluate_survival(self)
+
+
+func get_armor_slots() -> Dictionary:
+	return ProtectionResolver.get_player_armor_slots() if is_player else {}
+
+
+func is_region_armored(region_id: String) -> bool:
+	if is_player:
+		return not ProtectionResolver.get_player_armor_for_region(region_id, self).is_empty()
+	if anatomy_state != null and anatomy_state.region_states.has(region_id):
+		var rs: Dictionary = anatomy_state.region_states[region_id]
+		return int(rs.get("cut_armor", 0)) > 0 or int(rs.get("pierce_armor", 0)) > 0 or int(rs.get("blunt_armor", 0)) > 0
+	return false
+
+
 func is_defeated() -> bool:
-	return is_dead or current_hp <= 0
+	if is_dead:
+		return true
+	if anatomy_state != null:
+		var def := ContentRegistry.get_anatomy(anatomy_state.definition_id)
+		var vf := anatomy_state.check_vital_failure(def)
+		if bool(vf.get("failed", false)):
+			return true
+		if is_player:
+			return false
+	return current_hp <= 0
 
 
 func get_sight_range() -> int:
@@ -159,6 +222,9 @@ func get_sight_range() -> int:
 	base += sight_range_mod
 	if anatomy_state != null:
 		var caps := AnatomyCapabilityService.evaluate_actor_capabilities(self)
+		if bool(caps.get("blind", false)):
+			# Fully destroyed sensory tissue: only reacts to what is touching it.
+			return 1
 		var delta := int(caps.get("sight_range_delta", 0))
 		if delta == 0:
 			delta = -BodyConditionResolver.get_sight_range_penalty(anatomy_state)
@@ -219,6 +285,10 @@ func _build_visuals() -> void:
 	status_badge.position = Vector2(0, -10)
 	add_child(status_badge)
 
+	condition_pips = Node2D.new()
+	condition_pips.position = Vector2.ZERO
+	add_child(condition_pips)
+
 
 func sync_visual_position(animate: bool = true, reduced_anim: bool = false) -> void:
 	var target := Vector2(grid_pos * TILE_SIZE)
@@ -238,12 +308,10 @@ func flash_hit(col: Color) -> void:
 
 
 func refresh_badges() -> void:
+	# v1.3: Hide generic overhead HP bar (body condition + armor + vital alerts replace HP bars)
 	if is_instance_valid(hp_bar_bg) and is_instance_valid(hp_bar_fill):
-		var show_bar := (not is_player) and (current_hp < max_hp) and (not is_dead)
-		hp_bar_bg.visible = show_bar
-		hp_bar_fill.visible = show_bar
-		if show_bar and max_hp > 0:
-			hp_bar_fill.size.x = maxf(1.0, 14.0 * float(current_hp) / float(max_hp))
+		hp_bar_bg.visible = false
+		hp_bar_fill.visible = false
 	if is_instance_valid(status_badge):
 		for c in status_badge.get_children():
 			c.queue_free()
@@ -260,6 +328,41 @@ func refresh_badges() -> void:
 			ico.centered = false
 			status_badge.add_child(ico)
 			idx += 1
+	_refresh_condition_pips()
+
+
+func _refresh_condition_pips() -> void:
+	# v1.3: No HP bars. Enemies show injury pips coloured by body-region state.
+	if not is_instance_valid(condition_pips):
+		return
+	for c in condition_pips.get_children():
+		c.queue_free()
+	if is_player or anatomy_state == null:
+		return
+	var wounded: Array[Dictionary] = []
+	for rid in anatomy_state.region_states.keys():
+		var rs: Dictionary = anatomy_state.region_states[rid]
+		var st := String(rs.get("state", "normal"))
+		if st == "normal":
+			continue
+		var meta := CombatFeedbackFmt.state_meta(st)
+		wounded.append({
+			"rank": int(meta.get("rank", 0)),
+			"color": String(meta.get("color", "#8f97a3")),
+		})
+	if wounded.is_empty():
+		return
+	wounded.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("rank", 0)) > int(b.get("rank", 0))
+	)
+	var count := mini(6, wounded.size())
+	for i in range(count):
+		var pip := ColorRect.new()
+		pip.size = Vector2(3, 3)
+		pip.position = Vector2(1 + i * 4, 17)
+		pip.color = Color.html(String(wounded[i]["color"]))
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		condition_pips.add_child(pip)
 
 
 func get_all_tags() -> Array[StringName]:

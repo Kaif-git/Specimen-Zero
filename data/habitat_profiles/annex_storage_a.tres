@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_storage_a"
+display_name = "Storage Vault"
+role = &"storage"
+description = "Dry mechanical bay with low natural food; holds lingering Annex Security Units."
+fungal_cover = 0.14
+organic_resource_capacity = 8.0
+fungal_resource_capacity = 6.0
+shelter = 0.60
+moisture_suitability = 0.22
+temperature_suitability = 0.55
+base_disturbance = 0.18
+connectivity_weight = 0.65
+fungal_regen_per_day = 0.2
+initial_fungal_food = 2.0
+initial_organic_matter = 1.5
+connected_room_ids = Array[StringName]([&"annex_transit", &"annex_research"])

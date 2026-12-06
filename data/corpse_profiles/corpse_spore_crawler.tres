@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CorpseProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CorpseProfileData.gd" id="1_cp"]
+
+[resource]
+script = ExtResource("1_cp")
+id = &"corpse_spore_crawler"
+species_id = &"spore_crawler"
+days_to_decomposing = 2
+days_to_hardened = 8
+days_to_decayed = 18
+passive_organic_decay_per_day = 0.35
+passive_material_decay_per_stage = 1
+max_organic_units = 10
+material_id = "fungal_tissue"
+material_label = "Fungal Tissue"
+max_material_units = 3
+structural_id = "dense_tissue"
+max_structural_units = 2

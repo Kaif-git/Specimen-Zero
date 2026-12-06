@@ -1,7 +1,7 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://c765hwv2kbymu"]
 
-[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/mainlevbuild.png" id="1_yllb7"]
-[ext_resource type="Texture2D" path="res://assets/tilesets/catacombs/decorative.png" id="2_bteni"]
+[ext_resource type="Texture2D" uid="uid://mv1vnurrf725" path="res://assets/tilesets/catacombs/mainlevbuild.png" id="1_yllb7"]
+[ext_resource type="Texture2D" uid="uid://bnwf82yuyvg8n" path="res://assets/tilesets/catacombs/decorative.png" id="2_bteni"]
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_lu236"]
 polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)

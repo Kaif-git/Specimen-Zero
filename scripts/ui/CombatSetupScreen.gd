@@ -191,9 +191,10 @@ func _build_body_tab() -> void:
 	rvbox.add_child(stat_grid)
 
 	var stat_defs := [
+		["body_status", "Body & Vitals"],
+		["armor_burden", "Armor & Weight"],
 		["max_stamina", "Max Stamina"],
 		["stamina_recovery", "Catch Breath"],
-		["max_hp", "Max HP"],
 		["action_delay_factor", "Action Delay"],
 		["handling_score", "Handling"],
 		["impact_force", "Impact & Force"],
@@ -222,7 +223,9 @@ func _build_body_tab() -> void:
 
 	rvbox.add_child(HSeparator.new())
 	var prot_hdr := Label.new()
-	prot_hdr.text = "TEST PROTECTION COVERAGE"
+	prot_hdr.text = "ARMOR LOADOUT & TRADE-OFFS (%.1f kg | %+d%% Delay)" % [
+		ProtectionResolver.get_total_armor_weight(), roundi(ProtectionResolver.get_total_armor_delay_pct() * 100.0)
+	]
 	prot_hdr.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_CYAN)
 	rvbox.add_child(prot_hdr)
 
@@ -232,41 +235,69 @@ func _build_body_tab() -> void:
 	prot_grid.add_theme_constant_override("v_separation", 4)
 	rvbox.add_child(prot_grid)
 
-	for pd: ProtectionData in ContentRegistry.get_all_protection():
-		var slot := String(pd.equip_slot)
-		var is_eq := String(CampaignState.equipped_protection.get(slot, "")) == String(pd.id)
+	var arm_slots := ProtectionResolver.get_player_armor_slots()
+	var prot_list := ContentRegistry.get_all_protection()
+	var slot_rank := {"head": 0, "body": 1, "hands": 2, "feet": 3}
+	prot_list.sort_custom(func(a: ProtectionData, b: ProtectionData) -> bool:
+		var ra := int(slot_rank.get(a.get_normalized_slot(), 9))
+		var rb := int(slot_rank.get(b.get_normalized_slot(), 9))
+		if ra != rb:
+			return ra < rb
+		return a.armor_weight < b.armor_weight
+	)
+	for pd: ProtectionData in prot_list:
+		var slot := pd.get_normalized_slot()
+		var pid_s := String(pd.id)
+		var is_eq := String(CampaignState.equipped_protection.get(slot, "")) == pid_s
+		var cur_d := int((arm_slots.get(slot, {}) as Dictionary).get("durability", pd.max_durability)) if is_eq else pd.max_durability
 		var pb := Button.new()
-		pb.text = ("%s %s" % ["✓" if is_eq else "+", pd.display_name])
+		pb.text = "%s %s (%s · %d/%d)" % ["✓" if is_eq else "+", pd.display_name, slot.capitalize(), cur_d, pd.max_durability]
+		pb.icon = AssetRegistry.resolve_texture(pd.icon_id if pd.icon_id != "" else pid_s)
+		pb.expand_icon = true
+		pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		pb.custom_minimum_size = Vector2(0, 26)
 		pb.focus_mode = Control.FOCUS_NONE
 		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pb.add_theme_font_size_override("font_size", 10)
-		pb.tooltip_text = pd.description
+		pb.tooltip_text = "%s\nSlot: %s (%s) | %.1f kg | Delay: +%d%% | PenRes: %d\nCut %d · Pierce %d · Blunt %d" % [
+			pd.description, slot.capitalize(), String(pd.weight_class).capitalize(), pd.armor_weight, roundi(pd.delay_penalty_pct * 100.0),
+			pd.penetration_resistance, pd.get_channel_protection(&"cut"), pd.get_channel_protection(&"pierce"), pd.get_channel_protection(&"blunt")
+		]
 		if is_eq:
 			pb.add_theme_stylebox_override("normal", UIThemeHelper.make_panel_style(Color(0.10, 0.20, 0.28, 1.0), Color(0.30, 0.66, 0.88, 1.0), 4))
-		var cap_id := String(pd.id)
+		var cap_id := pid_s
 		var cap_slot := slot
 		pb.pressed.connect(func() -> void:
 			if String(CampaignState.equipped_protection.get(cap_slot, "")) == cap_id:
-				CampaignState.equipped_protection[cap_slot] = ""
-				CampaignState.campaign_changed.emit()
+				CampaignState.unequip_protection_slot(cap_slot)
 			else:
 				CampaignState.equip_protection_item(cap_id)
 		)
 		prot_grid.add_child(pb)
+
+	var rep_btn := Button.new()
+	rep_btn.text = "Repair Worn Armor Durability"
+	rep_btn.focus_mode = Control.FOCUS_NONE
+	rep_btn.add_theme_font_size_override("font_size", 10)
+	rep_btn.pressed.connect(func() -> void:
+		CampaignState.repair_all_armor_at_hq(true)
+	)
+	rvbox.add_child(rep_btn)
 
 
 func _get_stat_breakdown_text(stat_id: String) -> String:
 	var pw := CampaignState.get_primary_weapon()
 	var bd: Dictionary = {}
 	match stat_id:
+		"body_status": bd = StatResolver.resolve_body_status(null)
+		"armor_burden": bd = StatResolver.resolve_armor_burden(null)
 		"max_stamina": bd = StatResolver.resolve_max_stamina(null)
 		"stamina_recovery": bd = StatResolver.resolve_stamina_recovery(null)
-		"max_hp": bd = StatResolver.resolve_max_hp(null)
 		"action_delay_factor": bd = StatResolver.resolve_action_delay_factor(null)
 		"handling_score": bd = StatResolver.resolve_handling_score(null, pw)
 		"impact_force": bd = StatResolver.resolve_impact_force(null, pw)
 		"dash_time_cost": bd = StatResolver.resolve_dash_timing(null)
-		_: bd = StatResolver.resolve_max_stamina(null)
+		_: bd = StatResolver.resolve_body_status(null)
 	return StatResolver.format_breakdown_bbcode(bd)
 
 

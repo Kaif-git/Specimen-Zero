@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+id = &"profile_needleback"
+species_id = &"needleback"
+trait_pool = Array[StringName]([&"trait_enlarged_sensory_cluster", &"trait_expanded_sac"])

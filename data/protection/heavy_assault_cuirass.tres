@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_heavy"]
+
+[resource]
+script = ExtResource("1_heavy")
+id = &"heavy_assault_cuirass"
+display_name = "Heavy Assault Cuirass"
+description = "Composite ballistic plating shielding torso and shoulders against deep punctures and heavy trauma at high weight cost."
+icon_id = "heavy_assault_cuirass"
+equip_slot = &"body"
+coverage_regions = Array[StringName]([&"torso", &"chest", &"abdomen", &"left_shoulder", &"right_shoulder", &"left_arm", &"right_arm"])
+protection_tags = Array[StringName]([&"contact_barrier", &"fluid_barrier"])
+flat_mitigation = 6
+region_integrity_protection = 0.65
+delay_penalty_pct = 0.12
+weight_class = &"heavy"
+armor_weight = 9.5
+flexibility_penalty = 2
+protection_by_channel = {
+"blunt": 6,
+"corrosive": 3,
+"cut": 8,
+"electrical": 1,
+"heat": 3,
+"pierce": 7
+}
+penetration_resistance = 5
+max_durability = 75
+credit_price = 52
+craft_salvage_cost = 3
+repair_credit_cost = 12
+repair_salvage_cost = 2

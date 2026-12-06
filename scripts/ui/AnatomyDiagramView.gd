@@ -3,6 +3,8 @@ extends HBoxContainer
 
 signal target_zone_selected(zone_id: String)
 
+const InjuryProse := preload("res://scripts/systems/InjuryProseService.gd")
+
 enum ViewMode {
 	BODY,
 	ORGANS,
@@ -14,8 +16,10 @@ const STATE_VISUALS := {
 	"normal": {"color": Color(0.22, 0.72, 0.52, 1.0), "bg": Color(0.08, 0.15, 0.13, 0.95), "icon": "✓", "label": "NORMAL"},
 	"strained": {"color": Color(0.92, 0.72, 0.24, 1.0), "bg": Color(0.18, 0.14, 0.07, 0.95), "icon": "!", "label": "STRAINED"},
 	"impaired": {"color": Color(0.92, 0.48, 0.18, 1.0), "bg": Color(0.20, 0.11, 0.06, 0.95), "icon": "▲", "label": "IMPAIRED"},
-	"severely_impaired": {"color": Color(0.90, 0.32, 0.20, 1.0), "bg": Color(0.22, 0.08, 0.06, 0.95), "icon": "▲▲", "label": "SEV IMPAIRED"},
+	"severely_impaired": {"color": Color(0.90, 0.32, 0.20, 1.0), "bg": Color(0.22, 0.08, 0.06, 0.95), "icon": "▲▲", "label": "MAJOR"},
+	"critical": {"color": Color(0.96, 0.24, 0.24, 1.0), "bg": Color(0.24, 0.06, 0.07, 0.95), "icon": "!!", "label": "CRITICAL"},
 	"disabled": {"color": Color(0.84, 0.27, 0.27, 1.0), "bg": Color(0.20, 0.07, 0.08, 0.95), "icon": "✕", "label": "DISABLED"},
+	"destroyed": {"color": Color(0.75, 0.20, 0.24, 1.0), "bg": Color(0.18, 0.05, 0.06, 0.95), "icon": "✖", "label": "DESTROYED"},
 	"protected": {"color": Color(0.30, 0.66, 0.88, 1.0), "bg": Color(0.08, 0.14, 0.20, 0.95), "icon": "⛨", "label": "PROTECTED"},
 	"unknown": {"color": Color(0.42, 0.46, 0.52, 1.0), "bg": Color(0.10, 0.11, 0.13, 0.92), "icon": "?", "label": "UNKNOWN"},
 	"unusual": {"color": Color(0.68, 0.42, 0.92, 1.0), "bg": Color(0.15, 0.09, 0.20, 0.95), "icon": "✦", "label": "UNUSUAL"},
@@ -325,9 +329,14 @@ func _refresh_traits_panel(tier: String) -> void:
 			lines.append("[color=#62d8e8]⛨ %s:[/color] %s" % [m.display_name, m.description])
 	else:
 		var traits := _anatomy_state.applied_traits
-		if not traits.is_empty():
+		var eco_muts: Array = MutationResolver.describe_actor_mutations(_actor) if _actor != null else []
+		if not eco_muts.is_empty():
+			for em in eco_muts:
+				var obs_txt := " ".join(em.get("observed", []))
+				lines.append("[color=#b788f5]✦ %s (%s):[/color] %s" % [String(em.get("display_name", "")), String(em.get("discovery_state", "Observed")), obs_txt])
+		elif not traits.is_empty():
 			if tier == "uninspected":
-				lines.append("[color=#a0a6b2]? Unusual structural deviation (Inspect to identify)[/color]")
+				lines.append("[color=#a0a6b2]? Unusual structural deviation (Inspect closer to identify)[/color]")
 			elif tier == "observed":
 				for tid in traits:
 					var tr := ContentRegistry.get_variation_trait(StringName(tid))
@@ -531,6 +540,11 @@ func _resolve_region_visual_state(reg_id: String, rs: Dictionary, cov: Dictionar
 	if causal_nodes.has(reg_id):
 		return "disabled"
 	var base_st := String(rs.get("state", "normal"))
+	# A limb's segments belong to the limb. If the leg is critical, its thigh,
+	# knee and foot are not "normal" — they are part of the same wrecked limb.
+	var inherited := _anatomy_state.get_inherited_region_state(reg_id)
+	if int(AnatomyState.state_rank(String(inherited.get("state", "normal")))) > int(AnatomyState.state_rank(base_st)):
+		base_st = String(inherited.get("state", base_st))
 	if _view_mode == ViewMode.PROTECTION:
 		if _is_player:
 			var prot_list: Array = cov.get(reg_id, [])
@@ -637,14 +651,21 @@ func _refresh_detail_panel(tier: String) -> void:
 		_detail_body.text = "This anatomical region has not been observed yet.\nInspect the target closer to reveal structure, condition, and protection."
 		return
 
-	var st_key := String(rs.get("state", "normal"))
+	var inh := _anatomy_state.get_inherited_region_state(_selected_id)
+	var own_key := String(rs.get("state", "normal"))
+	var st_key := own_key
+	if int(AnatomyState.state_rank(String(inh.get("state", "normal")))) > int(AnatomyState.state_rank(own_key)):
+		st_key = String(inh.get("state", own_key))
 	var st_vis: Dictionary = STATE_VISUALS.get(st_key, STATE_VISUALS["normal"])
 	_detail_title.text = String(rs.get("display_name", _selected_id))
 	_detail_badge.text = "%s [%s]" % [st_vis["icon"], st_key.to_upper()]
 	_detail_badge.add_theme_color_override("font_color", st_vis["color"])
 
-	var integ := int(rs.get("integrity", 30))
-	var max_integ := int(rs.get("max_integrity", 30))
+	var shown_rs := rs
+	if st_key != own_key and String(inh.get("source_id", "")) != "":
+		shown_rs = _anatomy_state.get_region(String(inh.get("source_id", "")))
+	var integ := int(shown_rs.get("integrity", 30))
+	var max_integ := int(shown_rs.get("max_integrity", 30))
 	_detail_bar.max_value = max_integ
 	_detail_bar.value = integ
 
@@ -667,29 +688,81 @@ func _refresh_detail_panel(tier: String) -> void:
 				dlines.append("[color=#b788f5][b]✦ MUTATION:[/b] %s — %s[/color]" % [tr.display_name, tr.clue_text])
 
 	var pct := roundi(float(integ) / float(maxi(1, max_integ)) * 100.0)
-	dlines.append("[b]%s:[/b] %d / %d (%d%%)" % [unit_lbl, integ, max_integ, pct])
+	if st_key != own_key and String(inh.get("source_id", "")) != "":
+		dlines.append("[b]Inherited from %s:[/b] %d / %d (%d%%)" % [String(inh.get("source_name", "parent limb")), integ, max_integ, pct])
+		dlines.append("[color=#8f97a3]This segment is part of %s; it reads with that limb, not on its own.[/color]" % String(inh.get("source_name", "the parent limb")))
+	else:
+		dlines.append("[b]%s:[/b] %d / %d (%d%%)" % [unit_lbl, integ, max_integ, pct])
 	var controls_str := _format_juicy_controls(rs.get("capability_weights", {}), rs.get("linked_capabilities", []))
-	dlines.append("[b]Controls:[/b] [color=#62d8e8]%s[/color]" % controls_str)
+	dlines.append("[b]Function / Role:[/b] [color=#62d8e8]%s[/color]" % controls_str)
+	# Functional System Dependencies relying on this structure
+	var dep_systems: Array[String] = []
+	for sys_e in FunctionalSystemResolver.evaluate_systems_for_state(_anatomy_state, _anatomy_def):
+		if (sys_e.get("nodes", []) as Array).has(_selected_id):
+			dep_systems.append("%s (%d%%)" % [String(sys_e.get("display_name", "")), int(sys_e.get("capacity_pct", 100))])
+	if not dep_systems.is_empty():
+		dlines.append("[b]Dependencies:[/b] " + " · ".join(dep_systems))
+	if st_key != "normal":
+		var prose := InjuryProse.describe_region(shown_rs)
+		if prose != "":
+			dlines.append("[color=#e8bc52]%s[/color]" % prose)
 
-	var cond_id := String(rs.get("impairment_condition_id", ""))
-	if st_key in ["strained", "impaired", "severely_impaired", "disabled"]:
-		var eff_msg := BodyConditionResolver.describe_condition(cond_id) if cond_id != "" else AnatomyCapabilityService.get_region_role_preview(rs)
-		dlines.append("[b]Active Penalty:[/b] [color=#e87a30]%s[/color]" % eff_msg)
-	elif cond_id != "":
-		dlines.append("[b]If Broken:[/b] %s" % BodyConditionResolver.describe_condition(cond_id))
+	# Exact live capability consequences (never bare 'Impaired') + trend
+	var live_provs: Array[String] = []
+	var check_id := String(inh.get("source_id", _selected_id)) if st_key != own_key else _selected_id
+	if _actor != null:
+		var live_caps := AnatomyCapabilityService.evaluate_actor_capabilities(_actor)
+		for p in (live_caps.get("provenance", []) as Array):
+			var pd_e := p as Dictionary
+			if String(pd_e.get("source_node_id", "")) == check_id:
+				live_provs.append(String(pd_e.get("explanation", "")))
+	if not live_provs.is_empty():
+		for lp in live_provs:
+			dlines.append("[b]Consequence:[/b] [color=#e87a30]%s[/color]" % lp)
+	elif st_key in ["strained", "impaired", "severely_impaired", "critical", "disabled", "destroyed"]:
+		var cond_id := String(rs.get("impairment_condition_id", ""))
+		if cond_id == "" and st_key != own_key:
+			cond_id = String(shown_rs.get("impairment_condition_id", ""))
+		var eff_msg := BodyConditionResolver.describe_condition(cond_id) if cond_id != "" else AnatomyCapabilityService.get_region_role_preview(shown_rs)
+		dlines.append("[b]Consequence:[/b] [color=#e87a30]%s[/color]" % eff_msg)
+	else:
+		dlines.append("[b]Consequence:[/b] [color=#5fd6a0]None (nominal performance)[/color]")
+
+	var is_bleed := false
+	var is_stab := false
+	for inj_t in _anatomy_state.injuries:
+		if String(inj_t.get("region_id", "")) == check_id and not bool(inj_t.get("treated", false)):
+			if bool(inj_t.get("bleeding", false)) and not bool(inj_t.get("stabilized", false)):
+				is_bleed = true
+			elif bool(inj_t.get("stabilized", false)):
+				is_stab = true
+	var trend_str := "Worsening (Active Bleeding)" if is_bleed else ("Stabilized / Recovering" if is_stab else ("Degraded (Treat at HQ)" if st_key != "normal" and _is_player else ("Damaged" if st_key != "normal" else "Stable")))
+	dlines.append("[b]Trend:[/b] %s" % trend_str)
 
 	if _is_player:
-		var cov := ProtectionResolver.get_covered_regions_summary()
-		var mit := ProtectionResolver.get_region_mitigation(_selected_id)
-		var p_items: Array = cov.get(_selected_id, [])
-		var arm_txt := ("%s (-%d dmg)" % [", ".join(p_items), int(mit.get("flat", 0))]) if not p_items.is_empty() else "Unarmoured"
-		dlines.append("[b]Resistance:[/b] %s" % arm_txt)
+		var entries := ProtectionResolver.get_player_armor_for_region(_selected_id, _actor)
+		if entries.is_empty():
+			dlines.append("[b]Armor:[/b] [color=#8b93a2]Unarmored[/color]")
+		else:
+			for e in entries:
+				var pd: ProtectionData = e["data"]
+				dlines.append("[b]Armor:[/b] %s (%d/%d Dur) — Cut %d · Pierce %d · Blunt %d · PenRes %d" % [
+					pd.display_name, int(e["durability"]), int(e["max_durability"]),
+					pd.get_channel_protection(&"cut"), pd.get_channel_protection(&"pierce"),
+					pd.get_channel_protection(&"blunt"), pd.penetration_resistance
+				])
 	else:
 		var ca := int(rs.get("cut_armor", 0))
 		var pa := int(rs.get("pierce_armor", 0))
 		var ba := int(rs.get("blunt_armor", 0))
-		var res_str := "Unarmoured (Full Damage)" if (ca + pa + ba == 0) else ("Cut %d · Pierce %d · Blunt %d" % [ca, pa, ba])
+		var res_str := "Unarmored (Full Damage)" if (ca + pa + ba == 0) else ("Cut %d · Pierce %d · Blunt %d" % [ca, pa, ba])
 		dlines.append("[b]Resistance:[/b] %s" % res_str)
+
+	if _anatomy_state != null:
+		for inj in _anatomy_state.injuries:
+			if String(inj.get("region_id", "")) == _selected_id and not bool(inj.get("treated", false)):
+				var btxt := " [BLEEDING]" if (bool(inj.get("bleeding", false)) and not bool(inj.get("stabilized", false))) else ""
+				dlines.append("[color=#e87a30][b]Injury:[/b] %s (%s)%s[/color]" % [String(inj.get("title", "Trauma")), String(inj.get("severity", "minor")).capitalize(), btxt])
 		if _actor != null and not _actor.is_dead:
 			var t_chk := AnatomicalHitResolver.evaluate_zone_targetability(null, _actor, _selected_id, null)
 			var pdiff := int(rs.get("precision_difficulty", 0))

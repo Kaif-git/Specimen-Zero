@@ -1,6 +1,8 @@
 class_name Headquarters
 extends Control
 
+const InjuryProse := preload("res://scripts/systems/InjuryProseService.gd")
+
 enum Station {
 	HUB,
 	PROJECT_BOARD,
@@ -350,7 +352,13 @@ func _refresh_all() -> void:
 		sample_total += int(q)
 	var salvage := int(CampaignState.secured_resources.get("mechanical_salvage", 0))
 	_samples_lbl.text = "Samples: %d | Salvage: %d" % [sample_total, salvage]
-	_hp_lbl.text = "HP: %d | STM: %d | Lvl %d" % [CampaignState.get_max_hp(), CampaignState.get_max_stamina(), CampaignState.player_level]
+	var b_sum := CampaignState.get_character_build_summary()
+	_hp_lbl.text = "Body: %s | STM: %d | Armor: %.1f kg | Lvl %d" % [
+		String(b_sum.get("body_status_label", "Operational")),
+		CampaignState.get_max_stamina(),
+		float(b_sum.get("armor_weight", 0.0)),
+		CampaignState.player_level
+	]
 
 	var pw := CampaignState.get_primary_weapon()
 	var sh := CampaignState.get_offhand_shield()
@@ -364,7 +372,7 @@ func _refresh_all() -> void:
 	]
 
 	if CampaignState.pending_notifications.is_empty():
-		_notif_lbl.text = "HP & Stamina restored at HQ. Configure weapons, protection, attributes, and research before descending."
+		_notif_lbl.text = "HQ Rest active: body injuries heal between expeditions; armor wear must be repaired separately at the Armory."
 	else:
 		_notif_lbl.text = "NEW: " + "  |  ".join(CampaignState.pending_notifications)
 
@@ -438,9 +446,10 @@ func _build_hub_view() -> void:
 	var summary := CampaignState.get_character_build_summary()
 	var mods: Dictionary = summary.get("modules", {})
 	var prots: Dictionary = summary.get("protection", {})
-	var hp_line := "Max HP: %d | Max Stamina: %d\nAction Tempo: %d%% delay" % [
-		int(summary.get("next_run_max_hp", 100)),
+	var hp_line := "Body: %s | Max Stamina: %d\nArmor Load: %.1f kg | Tempo: %d%% delay" % [
+		String(summary.get("body_status_label", "Operational")),
 		int(summary.get("max_stamina", 100)),
+		float(summary.get("armor_weight", 0.0)),
 		int(summary.get("action_delay_pct", 100)),
 	]
 	var attr_line := "Level %d (XP %d/%d)\nSTR %d | SPD %d | STM %d%s" % [
@@ -824,12 +833,15 @@ func _build_armory_stock_tab(parent: Control) -> void:
 	lv.add_child(lhdr)
 
 	var stock_lbl := Label.new()
-	stock_lbl.text = "HQ Supplies: %d Medkits | %d Suppressant | Salvage: %d | Credits: %d" % [
+	stock_lbl.text = "HQ Supplies: %d Med | %d Bandage | %d Patch | %d Supp | Salvage: %d | Cr: %d" % [
 		int(CampaignState.hq_consumable_stock.get("field_medkit", 0)),
+		int(CampaignState.hq_consumable_stock.get("hemostatic_bandage", 0)),
+		int(CampaignState.hq_consumable_stock.get("armor_repair_kit", 0)),
 		int(CampaignState.hq_consumable_stock.get("spore_suppressant", 0)),
 		CampaignState.get_secured_quantity("mechanical_salvage"),
 		CampaignState.campaign_credits,
 	]
+	stock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stock_lbl.add_theme_font_size_override("font_size", 11)
 	lv.add_child(stock_lbl)
 
@@ -838,6 +850,8 @@ func _build_armory_stock_tab(parent: Control) -> void:
 	lv.add_child(sup_row)
 	var b_med := Button.new()
 	b_med.text = "Buy Medkit (18 Cr)"
+	b_med.icon = AssetRegistry.resolve_texture("pickup_medkit")
+	b_med.expand_icon = true
 	b_med.disabled = (CampaignState.campaign_credits < 18)
 	b_med.pressed.connect(func() -> void: CampaignState.buy_hq_medkit())
 	sup_row.add_child(b_med)
@@ -845,6 +859,8 @@ func _build_armory_stock_tab(parent: Control) -> void:
 	var pack_cnt := CampaignState.get_salvage_pack_count()
 	var b_sal := Button.new()
 	b_sal.text = "Buy Salvage +2 (10 Cr) [%d/3]" % pack_cnt
+	b_sal.icon = AssetRegistry.resolve_texture("pickup_salvage")
+	b_sal.expand_icon = true
 	b_sal.disabled = not CampaignState.can_buy_salvage_pack()
 	b_sal.pressed.connect(func() -> void: CampaignState.buy_salvage_pack())
 	sup_row.add_child(b_sal)
@@ -862,6 +878,10 @@ func _build_armory_stock_tab(parent: Control) -> void:
 		var owned: bool = CampaignState.crafted_items.has(wid)
 		var equipped: bool = (CampaignState.equipped_primary_weapon == wid)
 		var b := Button.new()
+		b.icon = AssetRegistry.resolve_texture(w.icon_id if w.icon_id != "" else String(w.id))
+		b.expand_icon = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 26)
 		b.tooltip_text = "%s\nFamily: %s | %dH | DMG %d | Req STR %d" % [
 			w.description, String(w.weapon_family).capitalize(), w.hand_requirement, w.damage, w.handling_requirement
 		]
@@ -913,6 +933,10 @@ func _build_armory_stock_tab(parent: Control) -> void:
 		var s_owned: bool = CampaignState.crafted_items.has(sid)
 		var s_eq: bool = (CampaignState.equipped_offhand == sid)
 		var sb := Button.new()
+		sb.icon = AssetRegistry.resolve_texture(sw.icon_id if sw.icon_id != "" else String(sw.id))
+		sb.expand_icon = true
+		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sb.custom_minimum_size = Vector2(0, 26)
 		sb.tooltip_text = sw.description
 		if s_owned:
 			sb.text = "%s%s" % [sw.display_name, " [Equipped]" if s_eq else (" [Equip]" if can_offhand else " [Needs 1H Primary]")]
@@ -941,16 +965,31 @@ func _build_armory_stock_tab(parent: Control) -> void:
 	pr_hdr.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
 	lv.add_child(pr_hdr)
 
-	for pid in ["basic_respirator", "sealed_field_suit", "insulated_gloves", "reinforced_boots"]:
-		var pd := ContentRegistry.get_protection(StringName(pid))
-		if pd == null:
-			continue
+	var hq_prot := ContentRegistry.get_all_protection()
+	var hq_slot_rank := {"head": 0, "body": 1, "hands": 2, "feet": 3}
+	hq_prot.sort_custom(func(a: ProtectionData, b: ProtectionData) -> bool:
+		var ra := int(hq_slot_rank.get(a.get_normalized_slot(), 9))
+		var rb := int(hq_slot_rank.get(b.get_normalized_slot(), 9))
+		if ra != rb:
+			return ra < rb
+		return a.armor_weight < b.armor_weight
+	)
+	for pd: ProtectionData in hq_prot:
+		var pid := String(pd.id)
+		var slot := pd.get_normalized_slot()
 		var p_owned: bool = CampaignState.owned_protection.has(pid)
-		var p_eq: bool = (String(CampaignState.equipped_protection.get(String(pd.equip_slot), "")) == pid)
+		var p_eq: bool = (String(CampaignState.equipped_protection.get(slot, "")) == pid)
 		var pb := Button.new()
-		pb.tooltip_text = pd.description
+		pb.icon = AssetRegistry.resolve_texture(pd.icon_id if pd.icon_id != "" else pid)
+		pb.expand_icon = true
+		pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		pb.custom_minimum_size = Vector2(0, 26)
+		pb.tooltip_text = "%s\nCut %d · Pierce %d · Blunt %d | PenRes %d | %.1f kg | Max Dur %d" % [
+			pd.description, pd.get_channel_protection(&"cut"), pd.get_channel_protection(&"pierce"),
+			pd.get_channel_protection(&"blunt"), pd.penetration_resistance, pd.armor_weight, pd.max_durability
+		]
 		if p_owned:
-			pb.text = "[%s] %s (%+d Armor)%s" % [String(pd.equip_slot).capitalize(), pd.display_name, pd.flat_mitigation, " [On]" if p_eq else ""]
+			pb.text = "[%s] %s (%s, %d/%d)%s" % [slot.capitalize(), pd.display_name, String(pd.weight_class).capitalize(), int(CampaignState.equipped_armor_durability.get(slot, pd.max_durability)) if p_eq else pd.max_durability, pd.max_durability, " [On]" if p_eq else ""]
 			pb.disabled = p_eq
 			var cap_p: String = pid
 			pb.pressed.connect(func() -> void:
@@ -959,7 +998,7 @@ func _build_armory_stock_tab(parent: Control) -> void:
 				_rebuild_station()
 			)
 		else:
-			pb.text = "Buy [%s] %s — %d Cr" % [String(pd.equip_slot).capitalize(), pd.display_name, pd.credit_price]
+			pb.text = "Buy [%s] %s (%s) — %d Cr" % [slot.capitalize(), pd.display_name, String(pd.weight_class).capitalize(), pd.credit_price]
 			pb.disabled = (CampaignState.campaign_credits < pd.credit_price)
 			var cap_bp: String = pid
 			pb.pressed.connect(func() -> void:
@@ -968,6 +1007,15 @@ func _build_armory_stock_tab(parent: Control) -> void:
 				_rebuild_station()
 			)
 		lv.add_child(pb)
+
+	var arm_rep_btn := Button.new()
+	arm_rep_btn.text = "Repair Equipped Armor (Separate from Medical)"
+	arm_rep_btn.pressed.connect(func() -> void:
+		var r := CampaignState.repair_all_armor_at_hq(false)
+		_armory_feedback = "Repaired: " + ", ".join(r.get("repaired", [])) if bool(r.get("ok", false)) else String(r.get("reason", ""))
+		_rebuild_station()
+	)
+	lv.add_child(arm_rep_btn)
 
 	# RIGHT: Active Weapon Arts & Coverage Preview
 	var right_p := PanelContainer.new()
@@ -1460,7 +1508,7 @@ func _build_lab_recovery_bay_tab(parent: Control) -> void:
 
 	if CampaignState.hq_pending_recovery.is_empty():
 		var empty_l := Label.new()
-		empty_l.text = "No unprocessed whole remains or live captives awaiting transfer."
+		empty_l.text = "No unprocessed live captives awaiting bay transfer."
 		empty_l.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_DIM)
 		vbox.add_child(empty_l)
 	else:
@@ -1486,6 +1534,72 @@ func _build_lab_recovery_bay_tab(parent: Control) -> void:
 				_rebuild_station()
 			)
 			row.add_child(btn)
+
+	vbox.add_child(HSeparator.new())
+	var world := WorldPersistenceService.get_world_state()
+	RobotRetrievalService.ensure_retrieval_state(world)
+	var log_hdr := Label.new()
+	log_hdr.text = "AUTONOMOUS ROBOT RETRIEVAL QUEUE & STORAGE CAPACITY"
+	log_hdr.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
+	vbox.add_child(log_hdr)
+
+	var fac_lines: Array[String] = []
+	var facs: Dictionary = world.get("facilities", {})
+	for fk in ["bio_holding", "general_storage", "containment_bay"]:
+		if facs.has(fk):
+			var fd: Dictionary = facs[fk]
+			if not bool(fd.get("built", true)):
+				fac_lines.append("%s: unavailable (not built)" % String(fd.get("display_name", fk)))
+			else:
+				fac_lines.append("%s: %d / %d capacity" % [String(fd.get("display_name", fk)), int(fd.get("used", 0)), int(fd.get("capacity", 0))])
+	var bot_lines: Array[String] = []
+	var bots: Dictionary = world.get("robots", {})
+	for bk in bots.keys():
+		var b: Dictionary = bots[bk]
+		var task_s := String(b.get("assigned_request_id", ""))
+		bot_lines.append("%s (%s · Load %d/%d)%s" % [
+			String(b.get("display_name", bk)), String(b.get("state", "operational")),
+			int(b.get("current_load", 0)), int(b.get("carry_capacity", 0)),
+			" -> %s" % task_s if task_s != "" else " [Idle]"
+		])
+
+	var status_lbl := RichTextLabel.new()
+	status_lbl.bbcode_enabled = true
+	status_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	status_lbl.add_theme_font_size_override("normal_font_size", 11)
+	var rl_lines: Array[String] = [
+		"[b]Storage Bays:[/b] " + " | ".join(fac_lines),
+		"[b]Retrieval Fleet:[/b] " + " | ".join(bot_lines),
+		"",
+		"[b]Recovery Requests:[/b]",
+	]
+	var reqs: Dictionary = world.get("recovery_requests", {})
+	if reqs.is_empty():
+		rl_lines.append("  No active or historical recovery requests. Inspect remains in the Annex to Tag for Recovery.")
+	else:
+		var rkeys := reqs.keys()
+		rkeys.sort()
+		for rkid in rkeys:
+			var rq: Dictionary = reqs[rkid]
+			rl_lines.append("  • [b]%s[/b] %s [%s] -> %s (%s)%s" % [
+				rkid, String(rq.get("display_name", "Remains")),
+				String(rq.get("status", "")).to_upper(),
+				String(rq.get("destination_id", "")),
+				String(rq.get("assigned_robot_id", "Unassigned")) if String(rq.get("assigned_robot_id", "")) != "" else "Waiting",
+				(" — " + String(rq.get("last_status_reason", ""))) if String(rq.get("last_status_reason", "")) != "" else ""
+			])
+	var deliv: Array = world.get("delivered_specimens", [])
+	if not deliv.is_empty():
+		rl_lines.append("")
+		rl_lines.append("[color=#5cd68f][b]Delivered Specimens (%d):[/b][/color]" % deliv.size())
+		for sp in deliv:
+			var spd := sp as Dictionary
+			rl_lines.append("  • %s (%s) — Cause: %s | Stage: %s" % [
+				String(spd.get("display_name", "")), String(spd.get("individual_id", "")),
+				String(spd.get("death_cause", "Unknown")), String(spd.get("decay_stage", "fresh"))
+			])
+	status_lbl.text = "\n".join(rl_lines)
+	vbox.add_child(status_lbl)
 
 	if _lab_feedback != "":
 		var fb := Label.new()
@@ -2348,22 +2462,35 @@ func _build_medical_view() -> void:
 	rv.add_child(rh)
 
 	var conds: Array = CampaignState.player_anatomy_dict.get("active_conditions", [])
+	var injs: Array = CampaignState.player_anatomy_dict.get("injuries", [])
 	var r_body := Label.new()
 	r_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if conds.is_empty():
-		r_body.text = "All body regions and organs are healthy and stabilized for expedition deployment."
+	if conds.is_empty() and injs.is_empty():
+		r_body.text = "All body regions and vital organs are operational.\n(Minor expedition wounds recover naturally between missions; armor durability must be repaired separately in the Armory.)"
 		r_body.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_GREEN)
 	else:
-		var lines: Array[String] = ["Persistent expedition injuries requiring treatment:"]
+		var body_state := AnatomyState.from_dict(CampaignState.player_anatomy_dict) if not CampaignState.player_anatomy_dict.is_empty() else null
+		var walk := MovementResolver.get_walk_timing_for(body_state, CampaignState.player_speed, true)
+		var lines: Array[String] = ["Active expedition trauma & functional impairments (armor wear is separate in Armory):"]
+		for inj in injs:
+			lines.append("• %s (%s)" % [String(inj.get("title", "Injury")), String(inj.get("severity", "minor")).capitalize()])
+			var prose := InjuryProse.describe_injury(inj)
+			if prose != "":
+				lines.append("  " + prose)
 		for cid in conds:
-			lines.append("• " + BodyConditionResolver.describe_condition(String(cid)))
+			var ctext := BodyConditionResolver.describe_condition(String(cid))
+			if String(cid) in ["leg_impaired", "neural_impairment"] and int(walk.get("percent", 0)) > 0:
+				ctext += " Walk %d ticks instead of %d (+%d%%)." % [
+					int(walk.get("ticks", 0)), int(walk.get("clean_ticks", 0)), int(walk.get("percent", 0))
+				]
+			lines.append("• " + ctext)
 		r_body.text = "\n".join(lines)
 		r_body.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
 	rv.add_child(r_body)
 
 	var heal_btn := Button.new()
-	heal_btn.text = "Stabilize & Treat All Injuries (HQ Medical Bay)" if not conds.is_empty() else "Operative Stabilized (No Injuries)"
-	heal_btn.disabled = conds.is_empty()
+	heal_btn.text = "Treat All Injuries & Restore Vitals (HQ Medical Bay)" if (not conds.is_empty() or not injs.is_empty()) else "Operative Operational (No Injuries)"
+	heal_btn.disabled = conds.is_empty() and injs.is_empty()
 	heal_btn.pressed.connect(func() -> void:
 		CampaignState.repair_player_anatomy_at_hq()
 		_medical_feedback = "Anatomical trauma stabilized at HQ Medical Bay."
@@ -2541,16 +2668,17 @@ func _build_prepare_expedition_view() -> void:
 	mlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mlbl.add_theme_font_size_override("font_size", 11)
 	var prots_p: Dictionary = summary.get("protection", {})
-	mlbl.text = "DEPLOYMENT MANIFEST\nLevel %d | STR %d | SPD %d | STM %d\nMax HP: %d | Max Stamina: %d\nPrimary Weapon: %s (%d base dmg)\nOffhand: %s\nProtection: H=%s | B=%s | G=%s | F=%s\nMutation: %s\nModules: H=%s | T=%s | A=%s | L=%s\nMedkits: %d | Suppressant: %d" % [
+	mlbl.text = "DEPLOYMENT MANIFEST\nLevel %d | STR %d | SPD %d | STM %d\nBody Condition: %s | Max Stamina: %d\nPrimary Weapon: %s (%d base dmg)\nOffhand: %s\nArmor (%.1f kg): H=%s | B=%s | G=%s | F=%s\nMutation: %s\nModules: H=%s | T=%s | A=%s | L=%s\nMedkits: %d | Bandages: %d | Armor Patch: %d | Suppressant: %d" % [
 		int(summary.get("level", 1)),
 		int(summary.get("strength", 5)),
 		int(summary.get("speed", 5)),
 		int(summary.get("stamina_attr", 5)),
-		int(summary.get("next_run_max_hp", 100)),
+		String(summary.get("body_status_label", "Operational")),
 		int(summary.get("max_stamina", 100)),
 		String(summary.get("melee_weapon_name", "Arming Sword")),
 		int(summary.get("next_run_melee_damage", 10)),
 		String(summary.get("offhand_name", "(None)")),
+		float(summary.get("armor_weight", 0.0)),
 		String(prots_p.get("head", "-")),
 		String(prots_p.get("body", "-")),
 		String(prots_p.get("hands", "-")),
@@ -2561,6 +2689,8 @@ func _build_prepare_expedition_view() -> void:
 		String(mods.get("arm", "-")),
 		String(mods.get("legs", "-")),
 		int(CampaignState.hq_consumable_stock.get("field_medkit", 0)),
+		int(CampaignState.hq_consumable_stock.get("hemostatic_bandage", 0)),
+		int(CampaignState.hq_consumable_stock.get("armor_repair_kit", 0)),
 		int(CampaignState.hq_consumable_stock.get("spore_suppressant", 0)),
 	]
 	lscroll.add_child(mlbl)

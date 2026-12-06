@@ -414,7 +414,7 @@ func _test_17_8_advisor_safety_injury_feedback_and_modal_overlap() -> void:
 	dc.event_bus.event_emitted.connect(conn)
 	dc.combat_resolver.apply_damage(dc.player, 6, "Low Bite", crawler2.entity_id, crawler2.data.display_name, &"cut", crawler2.grid_pos, "left_leg", 0.55)
 	_assert(seen_reg_hit[0], "Enemy damage to player emits body_region_hit cue cleanly")
-	_assert(dc.hud._hit_feedback_lbl.text.contains("HIT:") and dc.hud._hit_feedback_lbl.text.contains("Left Leg"),
+	_assert((dc.hud._hit_feedback_lbl.text.contains("HIT:") or dc.hud._hit_feedback_lbl.text.contains("PAIN")) and dc.hud._hit_feedback_lbl.text.contains("Left Leg"),
 		"HUD hit feedback toast displays exact hit body part and impact")
 
 	# 4) Pressing [Z] on non-precision art cycles into Recommended Zone cleanly

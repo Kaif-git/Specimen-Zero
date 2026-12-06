@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_gl_r"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_gl_o"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_gl_a"]
+
+[sub_resource type="Resource" id="Resource_gl_head"]
+script = ExtResource("1_gl_r")
+id = &"head"
+display_name = "Rasp Mouthparts"
+functional_role = "Carrion feeding & clinging bite"
+diagram_pos = Vector2(165, 22)
+diagram_size = Vector2(130, 42)
+hit_weight_front = 1.4
+hit_weight_overhead = 1.2
+base_integrity = 14
+tissue_tags = Array[StringName]([&"vulnerable"])
+linked_capabilities = Array[StringName]([&"vision", &"arm_force"])
+impairment_condition_id = &"sensory_impaired"
+is_vulnerable = true
+size_class = &"small"
+precision_difficulty = -8
+structural_group = &"sensory"
+capability_weights = {
+"arm_force": 0.8,
+"vision": 0.9
+}
+durability_label = "Mouthparts Durability"
+
+[sub_resource type="Resource" id="Resource_gl_body"]
+script = ExtResource("1_gl_r")
+id = &"torso"
+display_name = "Mantle Segment"
+node_type = &"segment"
+functional_role = "Hydrostatic scavenger body"
+diagram_pos = Vector2(155, 100)
+diagram_size = Vector2(150, 56)
+hit_weight_front = 1.6
+hit_weight_flank = 1.5
+hit_weight_overhead = 1.4
+base_integrity = 16
+linked_capabilities = Array[StringName]([&"locomotion", &"posture"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = 8
+capability_weights = {
+"core": 1.0,
+"locomotion": 0.9
+}
+durability_label = "Soft Dermis Durability"
+
+[sub_resource type="Resource" id="Resource_gl_ganglion"]
+script = ExtResource("2_gl_o")
+id = &"leech_ganglion"
+display_name = "Central Ganglion"
+region_id = &"torso"
+functional_role = "Digestive & hydrostatic nerve cord"
+known_traits = Array[String](["Vital nerve ring"])
+diagram_pos = Vector2(170, 118)
+base_integrity = 14
+impairment_effect_id = &"neural_impairment"
+is_vital = true
+inspection_description = "Simple central ganglion coordinating crawling and feeding."
+clue_text = "Puncturing central ganglion terminates the leech."
+
+[resource]
+script = ExtResource("3_gl_a")
+id = &"anatomy_gloam_leech"
+display_name = "Gloam Leech Anatomy"
+formation_label = "Hydrostatic Annelid Scavenger"
+formation_summary = "Soft unarmored segments around central ganglion and rasp mouthparts."
+diagram_size = Vector2(460, 240)
+body_regions = Array[ExtResource("1_gl_r")]([SubResource("Resource_gl_head"), SubResource("Resource_gl_body")])
+organ_definitions = Array[ExtResource("2_gl_o")]([SubResource("Resource_gl_ganglion")])
+capabilities = Array[StringName]([&"vision", &"locomotion", &"posture"])
+vital_node_ids = Array[StringName]([&"torso", &"leech_ganglion"])
+defeat_cause_template = "Gloam Leech collapsed (%s)"
+integrity_unit_label = "Hydrostatic Tissue"

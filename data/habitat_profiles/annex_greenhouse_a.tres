@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_greenhouse_a"
+display_name = "Mycelium Nursery"
+role = &"greenhouse"
+description = "High fungal cover, high moisture suitability and abundant food for Spore Crawler breeding."
+fungal_cover = 0.88
+organic_resource_capacity = 20.0
+fungal_resource_capacity = 32.0
+shelter = 0.62
+moisture_suitability = 0.82
+temperature_suitability = 0.78
+base_disturbance = 0.08
+connectivity_weight = 0.8
+fungal_regen_per_day = 2.4
+initial_fungal_food = 22.0
+initial_organic_matter = 4.0
+connected_room_ids = Array[StringName]([&"annex_transit", &"annex_incubation_a", &"annex_research"])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EcosystemMutationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EcosystemMutationData.gd" id="1_em"]
+
+[resource]
+script = ExtResource("1_em")
+id = &"mut_strong_scavenger"
+display_name = "Strong Scavenging Response"
+description = "Acidic rasp enzymes extract 50% more metabolic nutrition per corpse scavenging cycle."
+species_ids = Array[StringName]([&"gloam_leech"])
+scavenge_efficiency_mult = 1.50
+prey_attraction_bonus = 0.20
+affected_structures = Array[StringName]([&"head"])
+capability_mods = {
+"melee_force_mult": 0.10
+}
+survival_or_behavior_note = "Rasp teeth strip remains 50% more efficiently and bite deeper."
+unknown_aspects = Array[String](["Thermal drying resilience unverified."])

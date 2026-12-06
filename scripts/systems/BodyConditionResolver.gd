@@ -52,7 +52,7 @@ static func get_recovery_multiplier(anatomy: AnatomyState) -> float:
 	return 0.70 if anatomy.has_condition("respiratory_impaired") else 1.0
 
 
-static func pick_struck_region(anatomy: AnatomyState, attacker_pos: Vector2i, defender_pos: Vector2i, defender_facing: Vector2i, art: WeaponArtData = null, explicit_region: String = "") -> String:
+static func pick_struck_region(anatomy: AnatomyState, attacker_pos: Vector2i, defender_pos: Vector2i, defender_facing: Vector2i, art: WeaponArtData = null, explicit_region: String = "", roll_salt: int = 0) -> String:
 	if anatomy == null or anatomy.region_states.is_empty():
 		return ""
 	if explicit_region != "" and anatomy.region_states.has(explicit_region):
@@ -78,8 +78,8 @@ static func pick_struck_region(anatomy: AnatomyState, attacker_pos: Vector2i, de
 		weights.append(w)
 		total_w += w
 
-	# Deterministic weighted selection using defender position & action signature (zero arbitrary combat randomness)
-	var hash_val := absi(attacker_pos.x * 73856093 ^ defender_pos.y * 19349663 ^ (String(art.id).hash() if art != null else 17)) % 1000
+	# Deterministic weighted selection using attacker/defender geometry, action signature & call salt
+	var hash_val := absi(attacker_pos.x * 73856093 ^ defender_pos.y * 19349663 ^ roll_salt * 83492791 ^ (String(art.id).hash() if art != null else 17)) % 1000
 	var roll := (float(hash_val) / 1000.0) * total_w
 	var accum := 0.0
 	for i in range(keys.size()):

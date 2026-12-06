@@ -50,14 +50,25 @@ static func try_apply_hit_bleed(
 	if not bool(chk.get("compatible", false)):
 		return {"applied": false, "reason": String(chk.get("reason", ""))}
 
-	var base_chance := art.bleed_chance if art != null else (0.30 if damage_channel == &"cut" else 0.25)
+	# Check enemy physical armor / broken plates & player armor protection
+	if defender.is_player and not ProtectionResolver.get_player_armor_for_region(region_id, defender).is_empty():
+		var slots := ProtectionResolver.get_player_armor_for_region(region_id, defender)
+		var all_intact := true
+		for e in slots:
+			if int(e.get("durability", 0)) <= 0:
+				all_intact = false
+				break
+		if all_intact and dmg <= 3:
+			return {"applied": false, "reason": "Intact armor prevented laceration"}
+
+	var base_chance := art.bleed_chance if art != null else (0.35 if damage_channel == &"cut" else 0.25)
 	if base_chance <= 0.0:
 		return {"applied": false}
 
 	var sev := maxi(1, art.bleed_severity if (art != null and art.bleed_severity > 0) else 1)
 	if not defender.anatomy_state.region_states.is_empty() and region_id != "":
 		var rs := defender.anatomy_state.get_region(region_id)
-		if String(rs.get("state", "normal")) in ["impaired", "severely_impaired", "disabled"]:
+		if String(rs.get("state", "normal")) in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"]:
 			base_chance = minf(0.95, base_chance + 0.25)
 
 	var roll_seed := absi((defender.entity_id.hash() * 31) ^ (current_tick * 17) ^ (dmg * 13)) % 100
@@ -76,10 +87,11 @@ static func try_apply_hit_bleed(
 		"dmg_per_pulse": per_pulse,
 		"source": src_name,
 		"target_body_part": reg_name,
+		"target_region_id": region_id,
 		"start_tick": current_tick,
 	}
 	defender.apply_status("bleeding", pulses)
-	defender.record_history(current_tick, "Bleeding (Sev %d)" % new_sev, "%s: -%d HP/pulse for %d pulses (%s)" % [reg_name, per_pulse, pulses, src_name])
+	defender.record_history(current_tick, "Bleeding (Sev %d)" % new_sev, "%s: Circulatory drain -%d/pulse (%s)" % [reg_name, per_pulse, src_name])
 	if event_bus != null:
 		event_bus.emit_event(PresentationEvent.make(
 			&"bleed_applied", "", src_name, defender.entity_id, defender.data.display_name,
@@ -90,40 +102,69 @@ static func try_apply_hit_bleed(
 
 static func process_world_pulse_bleeds(actors: Array[Actor], combat: CombatResolver, current_tick: int, log_cb: Callable = Callable()) -> void:
 	for a in actors:
-		if not is_instance_valid(a) or a.is_dead or a.bleed_state.is_empty():
+		if not is_instance_valid(a) or a.is_dead:
 			continue
-		var pulses := int(a.bleed_state.get("pulses_left", 0))
-		var sev := int(a.bleed_state.get("severity", 0))
-		var dmg := mini(4, int(a.bleed_state.get("dmg_per_pulse", 1)))
+		var anat_bleed := a.anatomy_state.get_total_bleed_rate() if a.anatomy_state != null else 0
+		if a.anatomy_state != null:
+			a.anatomy_state.tick_temporary_injuries()
+		if a.bleed_state.is_empty() and anat_bleed <= 0:
+			continue
+		var pulses := int(a.bleed_state.get("pulses_left", 3 if anat_bleed > 0 else 0))
+		var sev := maxi(int(a.bleed_state.get("severity", 0)), mini(3, anat_bleed))
+		var dmg := mini(4, maxi(int(a.bleed_state.get("dmg_per_pulse", 0)), anat_bleed))
 		if pulses <= 0 or sev <= 0:
 			a.bleed_state.clear()
 			a.remove_status("bleeding")
 			continue
-		pulses -= 1
-		a.bleed_state["pulses_left"] = pulses
-		if combat != null and dmg > 0:
-			var old_hp := a.current_hp
-			a.current_hp = maxi(0, old_hp - dmg)
-			a.flash_hit(Color(1.4, 0.22, 0.22))
-			a.refresh_badges()
-			combat.actor_health_changed.emit(a.entity_id, old_hp, a.current_hp)
-			if log_cb.is_valid():
-				log_cb.call("%s loses %d HP to Bleeding (%d pulse%s left)." % [a.data.display_name, dmg, pulses, "" if pulses == 1 else "s"])
-			if a.current_hp <= 0:
-				if a.anatomy_state != null:
+		if not a.bleed_state.is_empty():
+			pulses -= 1
+			a.bleed_state["pulses_left"] = pulses
+		elif anat_bleed > 0:
+			a.apply_status("bleeding", 1)
+		if combat != null and dmg > 0 and a.anatomy_state != null:
+			if a.is_player:
+				var c_res := a.anatomy_state.apply_circulatory_bleed_burden(dmg)
+				a.flash_hit(Color(1.4, 0.22, 0.22))
+				a.refresh_badges()
+				combat.actor_health_changed.emit(a.entity_id, 1, 1)
+				if log_cb.is_valid():
+					log_cb.call("Bleeding drains Circulatory Core (-%d -> %d/%d, -%d Stm Rec; %d pulse%s left)." % [
+						dmg, int(c_res.get("remaining", 0)), int(c_res.get("max", 42)),
+						a.anatomy_state.get_circulatory_stamina_penalty(), pulses, "" if pulses == 1 else "s"
+					])
+				if bool(c_res.get("vital_failed", false)):
+					a.anatomy_state.defeat_cause = String(c_res.get("cause", "Circulatory Core failed from hemorrhage"))
+					combat._handle_defeat(a, "bleeding")
+					continue
+			else:
+				var treg := String(a.bleed_state.get("target_region_id", ""))
+				if treg == "" or not a.anatomy_state.region_states.has(treg):
+					treg = a.anatomy_state.region_states.keys()[0] if not a.anatomy_state.region_states.is_empty() else ""
+				if treg != "":
+					a.anatomy_state.damage_region(treg, dmg, &"cut", true, false)
+				a.flash_hit(Color(1.4, 0.22, 0.22))
+				a.refresh_badges()
+				if log_cb.is_valid():
+					log_cb.call("%s suffers -%d tissue loss from Bleeding (%d pulse%s left)." % [a.data.display_name, dmg, pulses, "" if pulses == 1 else "s"])
+				var causal := combat._evaluate_and_apply_causal_survival(a, treg, "Bleeding", dmg)
+				if bool(causal.get("forced_defeat", false)):
 					a.anatomy_state.defeat_cause = "Exsanguination from untreated Bleeding (%s)" % String(a.bleed_state.get("target_body_part", "Wound"))
-				combat._handle_defeat(a, "bleeding")
-				continue
+					combat._handle_defeat(a, "bleeding")
+					continue
 		if pulses <= 0:
 			a.bleed_state.clear()
 			a.remove_status("bleeding")
 			if log_cb.is_valid():
-				log_cb.call("%s's bleeding clots and stops." % a.data.display_name)
+				log_cb.call("%s's bleeding clots and stabilizes." % a.data.display_name)
 
 
 static func reduce_or_stop_bleed(actor: Actor, amt: int = 1) -> String:
-	if actor == null or actor.bleed_state.is_empty():
+	if actor == null:
 		return ""
+	if actor.anatomy_state != null:
+		actor.anatomy_state.stabilize_active_bleeds(maxi(1, amt))
+	if actor.bleed_state.is_empty():
+		return "Active wound stabilized."
 	var pulses := maxi(0, int(actor.bleed_state.get("pulses_left", 0)) - amt)
 	if pulses <= 0:
 		actor.bleed_state.clear()
@@ -146,26 +187,25 @@ static func get_all_active_status_instances(actor: Actor, global_tick: int = 0) 
 		var sev_lbl := "Mild" if sev == 1 else ("Moderate" if sev == 2 else "Severe")
 		var dpp := int(actor.bleed_state.get("dmg_per_pulse", 1))
 		var pleft := int(actor.bleed_state.get("pulses_left", 1))
-		var cur_hp := actor.current_hp
-		var proj_hp := maxi(0, cur_hp - dpp * pleft)
+		var circ_pen := actor.anatomy_state.get_circulatory_stamina_penalty() if actor.anatomy_state != null else (sev + 1)
 		out.append({
 			"instance_id": "bleeding",
 			"status_id": "bleeding",
 			"display_name": "Bleeding — %s" % sev_lbl,
-			"short_tag": "Bleed Sev %d (-%d HP/%dt)" % [sev, dpp, pleft],
+			"short_tag": "Bleed Sev %d (-%d Circ/%dt)" % [sev, dpp, pleft],
 			"source_event": String(actor.bleed_state.get("source", "Cut/Pierce wound")),
 			"target_body_part": String(actor.bleed_state.get("target_body_part", "Wound")),
 			"severity": sev_lbl,
 			"tick_cadence": 100,
 			"expected_remaining_ticks": pleft * 100,
 			"modifiers": [{
-				"stat_id": "hp_per_pulse",
-				"label": "Health over time",
-				"before_val": "%d HP" % cur_hp,
-				"after_val": "projected %d HP if unstopped (-%d per 100t)" % [proj_hp, dpp],
-				"affected_actions": ["Survival / HP Pool"],
+				"stat_id": "circulatory_burden",
+				"label": "Circulatory & Stamina Strain",
+				"before_val": "Normal recovery",
+				"after_val": "-%d Stm Rec & -%d Circulatory Core/100t" % [circ_pen, dpp],
+				"affected_actions": ["Circulatory Core", "Catch Breath"],
 			}],
-			"removal_rule": "Catch Breath [F] slows by 1 pulse, Field Medkit treats, or wait %d ticks for natural clotting." % (pleft * 100),
+			"removal_rule": "Field Medkit [H] / Hemostatic Bandage stems bleed, or Catch Breath [F] slows (%d ticks left)." % (pleft * 100),
 			"persistence": "Temporary (%d pulses)" % pleft,
 		})
 
@@ -241,18 +281,18 @@ static func _build_timed_status_instance(actor: Actor, sid: String, dur: int, gl
 				"instance_id": "spored",
 				"status_id": "spored",
 				"display_name": "Spored Contamination",
-				"short_tag": "Spored (-%d HP/%dp)" % [dmg, dur],
+				"short_tag": "Spored (-%d Resp/%dp)" % [dmg, dur],
 				"source_event": "Airborne / lobbed Annex spores",
 				"target_body_part": "Respiratory System",
 				"severity": "Active Hazard",
 				"tick_cadence": 100,
 				"expected_remaining_ticks": rem_t,
 				"modifiers": [{
-					"stat_id": "hp_per_pulse",
-					"label": "Spore toxicity",
-					"before_val": "%d HP" % actor.current_hp,
-					"after_val": "-%d HP every 100t -> projected %d HP" % [dmg, maxi(0, actor.current_hp - dmg * dur)],
-					"affected_actions": ["HP Pool"],
+					"stat_id": "respiratory_strain",
+					"label": "Respiratory burden",
+					"before_val": "Clear airway",
+					"after_val": "-%d Respiratory integrity per 100t" % dmg,
+					"affected_actions": ["Respiratory System", "Stamina Recovery"],
 				}],
 				"removal_rule": "Use Spore Suppressant [J] or wait %d ticks for spores to clear." % rem_t,
 				"persistence": "Temporary (%d pulses)" % dur,

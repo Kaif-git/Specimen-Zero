@@ -1,6 +1,9 @@
 class_name DungeonHUD
 extends CanvasLayer
 
+const CombatFeedbackFmt := preload("res://scripts/systems/CombatFeedbackFormatter.gd")
+const InjuryProse := preload("res://scripts/systems/InjuryProseService.gd")
+
 signal interact_option_chosen(option: Dictionary)
 signal modal_visibility_changed(is_open: bool)
 signal weapon_art_pressed(art_id: StringName)
@@ -11,6 +14,8 @@ signal level_up_attribute_chosen(attr_id: String)
 signal wait_button_pressed
 signal interact_button_pressed
 signal medkit_button_pressed
+signal bandage_button_pressed
+signal repair_kit_button_pressed
 signal smoke_button_pressed
 signal suppressant_button_pressed
 signal map_button_pressed
@@ -20,8 +25,9 @@ signal dash_button_pressed
 
 var _root: Control
 var _hud_blocking_panels: Array[Control] = []
-var _hp_label: Label
-var _hp_bar: ProgressBar
+var _body_status_label: Label
+var _region_strip_lbl: Label
+var _armor_strip_lbl: Label
 var _stamina_label: Label
 var _stamina_bar: ProgressBar
 var _level_label: Label
@@ -42,9 +48,9 @@ var _diag_lbl: Label
 
 var _inspect_panel: PanelContainer
 var _inspect_title: Label
-var _inspect_meta: Label
-var _inspect_desc: Label
-var _inspect_regions_row: HBoxContainer
+var _inspect_meta: RichTextLabel
+var _inspect_desc: RichTextLabel
+var _inspect_regions_row: HFlowContainer
 var _inspect_actions_row: HBoxContainer
 
 var _log_label: Label
@@ -52,11 +58,19 @@ var _log_history_panel: PanelContainer
 var _log_history_text: RichTextLabel
 var _log_entries: Array[String] = []
 
-var _arts_row: HBoxContainer
+var _arts_grid: GridContainer
 var _art_btns: Dictionary = {} # art_id -> Button
+var _art_styles: Dictionary = {} # art_id -> StyleBoxFlat (category-coded base)
+var _art_colors: Dictionary = {} # art_id -> Color
+var _art_slot_ids: Array[StringName] = [] # combat-bar order; index == key-1
+var _art_detail_lbl: RichTextLabel
+var _hovered_art_id: StringName = &""
+var _recommended_art_id: StringName = &""
 var _weapon_name_lbl: Label
 var _recover_btn: Button
 var _medkit_btn: Button
+var _bandage_btn: Button
+var _repair_kit_btn: Button
 var _smoke_btn: Button
 var _suppressant_btn: Button
 var _capture_tool_btn: Button
@@ -74,12 +88,12 @@ var _onboarding_label: Label
 
 var _target_banner: PanelContainer
 var _target_banner_label: RichTextLabel
-var _target_zone_row: HBoxContainer
+var _target_zone_row: HFlowContainer
+var _top_center_stack: VBoxContainer
 var _threat_panel: PanelContainer
 var _threat_lbl: RichTextLabel
 var _threat_stack_btn: Button
 var _threat_cycle_idx: int = 0
-var _show_all_arts: bool = false
 
 var _selected_action_kind: StringName = &""
 var _selected_action_id: StringName = &""
@@ -109,9 +123,10 @@ var _controls_modal: PanelContainer
 var _body_modal: PanelContainer
 var _body_anatomy_view: AnatomyDiagramView
 var _body_stats_lbl: RichTextLabel
-var _body_view_mode: int = 0 # 0 = Diagram, 1 = Stat Breakdowns
+var _body_view_mode: int = 0 # 0=Overview, 1=Functions, 2=Armor, 3=Injuries, 4=Vitals
 var _body_diagram_btn: Button
 var _body_stats_btn: Button
+var _body_tab_btns: Array[Button] = []
 var _body_levelup_row: HBoxContainer
 var _enemy_anatomy_modal: PanelContainer
 var _enemy_anatomy_view: AnatomyDiagramView
@@ -122,9 +137,14 @@ var _inspected_enemy_ref: Actor = null
 var _inspected_snapshot_ref: Dictionary = {}
 var _status_detail_modal: PanelContainer
 var _status_detail_lbl: RichTextLabel
+var _eco_debug_modal: PanelContainer
+var _eco_debug_lbl: RichTextLabel
 var _hit_feedback_panel: PanelContainer
 var _hit_feedback_lbl: RichTextLabel
 var _hit_feedback_seq: int = 0
+var _feedback_slots: Dictionary = {}
+var _target_banner_base_text := ""
+var _target_fit_pending := false
 var _hit_flash_overlay: ColorRect
 var _selected_precision_region: String = ""
 var _run_mode_active: bool = false
@@ -152,37 +172,42 @@ func _build_ui() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	# 1. Top-Left: Condition (HP, Stamina, Run/Dash, Body, Active Statuses)
+	# 1. Top-Left: Body Condition, Armor Strip, Stamina, Run/Dash, Active Statuses (v1.3 - zero HP bar)
 	var tl_panel := PanelContainer.new()
 	tl_panel.position = Vector2(8, 8)
-	tl_panel.custom_minimum_size = Vector2(218, 0)
+	tl_panel.custom_minimum_size = Vector2(236, 0)
 	_root.add_child(tl_panel)
 	_hud_blocking_panels.append(tl_panel)
 	var tl_box := VBoxContainer.new()
 	tl_box.add_theme_constant_override("separation", 3)
 	tl_panel.add_child(tl_box)
 
-	var hp_row := HBoxContainer.new()
-	tl_box.add_child(hp_row)
-	_hp_label = Label.new()
-	_hp_label.text = "HP 100/100"
-	_hp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hp_row.add_child(_hp_label)
+	var body_hdr_row := HBoxContainer.new()
+	tl_box.add_child(body_hdr_row)
+	_body_status_label = Label.new()
+	_body_status_label.text = "BODY: OPERATIONAL"
+	_body_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body_status_label.add_theme_font_size_override("font_size", 11)
+	_body_status_label.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_GREEN)
+	body_hdr_row.add_child(_body_status_label)
 	_credits_label = Label.new()
 	_credits_label.text = "0 Cr"
 	_credits_label.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
-	hp_row.add_child(_credits_label)
+	body_hdr_row.add_child(_credits_label)
 
-	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(204, 8)
-	_hp_bar.show_percentage = false
-	var hp_bg := StyleBoxFlat.new()
-	hp_bg.bg_color = Color(0.11, 0.12, 0.16, 1.0)
-	var hp_fill := StyleBoxFlat.new()
-	hp_fill.bg_color = Color(0.24, 0.80, 0.48, 1.0)
-	_hp_bar.add_theme_stylebox_override("background", hp_bg)
-	_hp_bar.add_theme_stylebox_override("fill", hp_fill)
-	tl_box.add_child(_hp_bar)
+	_region_strip_lbl = Label.new()
+	_region_strip_lbl.text = "Vitals & Regions: Nominal"
+	_region_strip_lbl.add_theme_font_size_override("font_size", 9)
+	_region_strip_lbl.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_DIM)
+	_region_strip_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl_box.add_child(_region_strip_lbl)
+
+	_armor_strip_lbl = Label.new()
+	_armor_strip_lbl.text = "Armor: Unarmored"
+	_armor_strip_lbl.add_theme_font_size_override("font_size", 9)
+	_armor_strip_lbl.add_theme_color_override("font_color", Color(0.62, 0.78, 0.90))
+	_armor_strip_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl_box.add_child(_armor_strip_lbl)
 
 	var st_row := HBoxContainer.new()
 	tl_box.add_child(st_row)
@@ -311,7 +336,7 @@ func _build_ui() -> void:
 	_inspect_panel.offset_left = -268
 	_inspect_panel.offset_right = -8
 	_inspect_panel.offset_top = 8
-	_inspect_panel.offset_bottom = 204
+	_inspect_panel.offset_bottom = 356
 	_inspect_panel.visible = false
 	_root.add_child(_inspect_panel)
 	_hud_blocking_panels.append(_inspect_panel)
@@ -336,19 +361,32 @@ func _build_ui() -> void:
 	)
 	ins_hdr.add_child(ins_close)
 
-	_inspect_meta = Label.new()
+	_inspect_meta = RichTextLabel.new()
+	_inspect_meta.bbcode_enabled = true
+	_inspect_meta.fit_content = true
 	_inspect_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_inspect_meta.add_theme_font_size_override("font_size", 10)
-	_inspect_meta.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
+	_inspect_meta.add_theme_font_size_override("normal_font_size", 10)
+	_inspect_meta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ins_box.add_child(_inspect_meta)
 
-	_inspect_desc = Label.new()
+	var ins_scroll := ScrollContainer.new()
+	ins_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ins_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ins_scroll.custom_minimum_size = Vector2(0, 120)
+	ins_box.add_child(ins_scroll)
+	_inspect_desc = RichTextLabel.new()
+	_inspect_desc.bbcode_enabled = true
+	_inspect_desc.fit_content = false
 	_inspect_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_inspect_desc.add_theme_font_size_override("font_size", 10)
-	ins_box.add_child(_inspect_desc)
+	_inspect_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inspect_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inspect_desc.add_theme_font_size_override("normal_font_size", 10)
+	_inspect_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ins_scroll.add_child(_inspect_desc)
 
-	_inspect_regions_row = HBoxContainer.new()
-	_inspect_regions_row.add_theme_constant_override("separation", 3)
+	_inspect_regions_row = HFlowContainer.new()
+	_inspect_regions_row.add_theme_constant_override("h_separation", 3)
+	_inspect_regions_row.add_theme_constant_override("v_separation", 3)
 	_inspect_regions_row.visible = false
 	ins_box.add_child(_inspect_regions_row)
 
@@ -452,10 +490,10 @@ func _build_ui() -> void:
 	bc_vbox.add_theme_constant_override("separation", 3)
 	bc_panel.add_child(bc_vbox)
 
-	# Row 1: Equipped Weapon Arts (scrollable tray) + [F] Recover Stamina
+	# Row 1: equipped weapon + quick-select hint + [F] Recover Stamina
 	var row1 := HBoxContainer.new()
 	row1.alignment = BoxContainer.ALIGNMENT_CENTER
-	row1.add_theme_constant_override("separation", 3)
+	row1.add_theme_constant_override("separation", 6)
 	bc_vbox.add_child(row1)
 
 	_weapon_name_lbl = Label.new()
@@ -464,19 +502,12 @@ func _build_ui() -> void:
 	_weapon_name_lbl.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
 	row1.add_child(_weapon_name_lbl)
 
-	var arts_scroll := ScrollContainer.new()
-	arts_scroll.custom_minimum_size = Vector2(360, 28)
-	arts_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arts_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	arts_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	row1.add_child(arts_scroll)
-
-	_arts_row = HBoxContainer.new()
-	_arts_row.add_theme_constant_override("separation", 3)
-	arts_scroll.add_child(_arts_row)
-
-	var sep1 := VSeparator.new()
-	row1.add_child(sep1)
+	var arts_hint := Label.new()
+	arts_hint.text = "1-9 select · hover for detail"
+	arts_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arts_hint.add_theme_font_size_override("font_size", 9)
+	arts_hint.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_DIM)
+	row1.add_child(arts_hint)
 
 	_recover_btn = Button.new()
 	_recover_btn.text = "[F] Rest"
@@ -485,7 +516,25 @@ func _build_ui() -> void:
 	_recover_btn.pressed.connect(func() -> void: recover_stamina_pressed.emit())
 	row1.add_child(_recover_btn)
 
-	# Row 2: Supplies (packed only) + Utility
+	# Row 2: weapon arts, role-coded and all visible (no hidden scroll tray)
+	_arts_grid = GridContainer.new()
+	_arts_grid.columns = 5
+	_arts_grid.add_theme_constant_override("h_separation", 2)
+	_arts_grid.add_theme_constant_override("v_separation", 2)
+	bc_vbox.add_child(_arts_grid)
+
+	# Row 3: hover/selection explanation — role, when to use it, live availability
+	_art_detail_lbl = RichTextLabel.new()
+	_art_detail_lbl.bbcode_enabled = true
+	_art_detail_lbl.fit_content = true
+	_art_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_art_detail_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_art_detail_lbl.add_theme_font_size_override("normal_font_size", 9)
+	_art_detail_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art_detail_lbl.text = "[color=#8f97a3]Hover an art for its role and when to use it.[/color]"
+	bc_vbox.add_child(_art_detail_lbl)
+
+	# Row 4: combat supplies and turn actions (stable row — never mixes with menus)
 	var row2 := HBoxContainer.new()
 	row2.alignment = BoxContainer.ALIGNMENT_CENTER
 	row2.add_theme_constant_override("separation", 3)
@@ -493,24 +542,50 @@ func _build_ui() -> void:
 
 	_medkit_btn = Button.new()
 	_medkit_btn.text = "[H] Med (1)"
+	_medkit_btn.icon = AssetRegistry.resolve_texture("pickup_medkit")
+	_medkit_btn.expand_icon = true
 	_medkit_btn.focus_mode = Control.FOCUS_NONE
-	_medkit_btn.tooltip_text = "Field Medkit: Restore HP (100 time)"
+	_medkit_btn.tooltip_text = "Field Medkit [H]: Stops bleeding & treats injured regions/vitals (100 time)"
 	_medkit_btn.pressed.connect(func() -> void: medkit_button_pressed.emit())
 	row2.add_child(_medkit_btn)
 
+	_bandage_btn = Button.new()
+	_bandage_btn.text = "[K] Clot"
+	_bandage_btn.icon = AssetRegistry.resolve_texture("hemostatic_bandage")
+	_bandage_btn.expand_icon = true
+	_bandage_btn.focus_mode = Control.FOCUS_NONE
+	_bandage_btn.visible = false
+	_bandage_btn.tooltip_text = "Hemostatic Bandage [K]: Stops active bleeding (100 time)"
+	_bandage_btn.pressed.connect(func() -> void: bandage_button_pressed.emit())
+	row2.add_child(_bandage_btn)
+
+	_repair_kit_btn = Button.new()
+	_repair_kit_btn.text = "[T] Patch"
+	_repair_kit_btn.icon = AssetRegistry.resolve_texture("armor_repair_kit")
+	_repair_kit_btn.expand_icon = true
+	_repair_kit_btn.focus_mode = Control.FOCUS_NONE
+	_repair_kit_btn.visible = false
+	_repair_kit_btn.tooltip_text = "Armor Patch Kit [T]: Restores +22 durability across equipped armor"
+	_repair_kit_btn.pressed.connect(func() -> void: repair_kit_button_pressed.emit())
+	row2.add_child(_repair_kit_btn)
+
 	_smoke_btn = Button.new()
 	_smoke_btn.text = "[G] Smoke"
+	_smoke_btn.icon = AssetRegistry.resolve_texture("smoke_canister")
+	_smoke_btn.expand_icon = true
 	_smoke_btn.focus_mode = Control.FOCUS_NONE
 	_smoke_btn.visible = false
-	_smoke_btn.tooltip_text = "Smoke Canister: 3x3 sight-blocking cloud (1 turn)"
+	_smoke_btn.tooltip_text = "Smoke Canister [G]: 3x3 sight-blocking cloud (1 turn)"
 	_smoke_btn.pressed.connect(func() -> void: smoke_button_pressed.emit())
 	row2.add_child(_smoke_btn)
 
 	_suppressant_btn = Button.new()
 	_suppressant_btn.text = "[J] Supp"
+	_suppressant_btn.icon = AssetRegistry.resolve_texture("spore_suppressant")
+	_suppressant_btn.expand_icon = true
 	_suppressant_btn.focus_mode = Control.FOCUS_NONE
 	_suppressant_btn.visible = false
-	_suppressant_btn.tooltip_text = "Spore Suppressant: Clears Spored (1 turn)"
+	_suppressant_btn.tooltip_text = "Spore Suppressant [J]: Clears Spored (1 turn)"
 	_suppressant_btn.pressed.connect(func() -> void: suppressant_button_pressed.emit())
 	row2.add_child(_suppressant_btn)
 
@@ -532,36 +607,47 @@ func _build_ui() -> void:
 	row2.add_child(_interact_btn)
 
 	_wait_btn = Button.new()
-	_wait_btn.text = "Wait"
+	_wait_btn.text = "Wait +6"
 	_wait_btn.focus_mode = Control.FOCUS_NONE
-	_wait_btn.tooltip_text = "[Space] Wait 1 turn"
+	_wait_btn.tooltip_text = "[Space] Hold position: +6 Stamina, 100 ticks. No guard bonus."
 	_wait_btn.pressed.connect(func() -> void: wait_button_pressed.emit())
 	row2.add_child(_wait_btn)
+
+	# Row 5: reference panels (dimmed, separated from the combat kit)
+	var row3 := HBoxContainer.new()
+	row3.alignment = BoxContainer.ALIGNMENT_CENTER
+	row3.add_theme_constant_override("separation", 4)
+	bc_vbox.add_child(row3)
 
 	_map_btn = Button.new()
 	_map_btn.text = "[M] Map"
 	_map_btn.focus_mode = Control.FOCUS_NONE
 	_map_btn.pressed.connect(func() -> void: map_button_pressed.emit())
-	row2.add_child(_map_btn)
+	row3.add_child(_map_btn)
 
 	_inv_btn = Button.new()
 	_inv_btn.text = "[P] Pack" if FeatureFlags.is_combat_first_mode() else "[I] Pack"
 	_inv_btn.focus_mode = Control.FOCUS_NONE
 	_inv_btn.visible = not FeatureFlags.is_combat_first_mode() or FeatureFlags.show_specimen_management_ui()
 	_inv_btn.pressed.connect(toggle_inventory)
-	row2.add_child(_inv_btn)
+	row3.add_child(_inv_btn)
 
 	_body_btn = Button.new()
 	_body_btn.text = "[B] Body"
 	_body_btn.focus_mode = Control.FOCUS_NONE
 	_body_btn.pressed.connect(func() -> void: body_inspector_button_pressed.emit())
-	row2.add_child(_body_btn)
+	row3.add_child(_body_btn)
 
 	var help_btn := Button.new()
 	help_btn.text = "[C] Controls"
 	help_btn.focus_mode = Control.FOCUS_NONE
 	help_btn.pressed.connect(toggle_controls_modal)
-	row2.add_child(help_btn)
+	row3.add_child(help_btn)
+	for rb in row3.get_children():
+		var rbtn := rb as Button
+		if rbtn != null:
+			rbtn.add_theme_font_size_override("font_size", 9)
+			rbtn.add_theme_color_override("font_color", UIThemeHelper.COL_TEXT_DIM)
 
 	# 6. Bottom-Right: Context Prompt
 	var br_wrap := VBoxContainer.new()
@@ -615,17 +701,33 @@ func _build_ui() -> void:
 	)
 	th_hbox.add_child(_threat_stack_btn)
 
-	# Targeting Banner & Forecast + Zone Selector (top-center lane, auto-expands cleanly)
+	# Targeting banner + hit feedback share one top-center stack so they can never
+	# overlap when the forecast grows or the zone chips wrap.
+	_top_center_stack = VBoxContainer.new()
+	_top_center_stack.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_top_center_stack.offset_left = -312
+	_top_center_stack.offset_right = 312
+	_top_center_stack.offset_top = 66
+	_top_center_stack.offset_bottom = 66
+	_top_center_stack.add_theme_constant_override("separation", 6)
+	_top_center_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_top_center_stack)
+
+	# Targeting card is docked to the right edge, below the inspect card. It never
+	# sits over the battlefield centre, and its panel accepts clicks so body-part
+	# chips work while the pointer is off the enemy.
 	_target_banner = PanelContainer.new()
-	_target_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_target_banner.offset_left = -245
-	_target_banner.offset_right = 215
-	_target_banner.offset_top = 66
-	_target_banner.offset_bottom = 128
+	_target_banner.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_target_banner.offset_left = 0
+	_target_banner.offset_top = 0
+	_target_banner.offset_right = 0
+	_target_banner.offset_bottom = 0
+	_target_banner.custom_minimum_size = Vector2(336, 0)
 	_target_banner.visible = false
-	_target_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_banner.mouse_filter = Control.MOUSE_FILTER_STOP
 	_target_banner.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COL_BG_MID, UIThemeHelper.COL_BORDER_ACCENT, 5))
 	_root.add_child(_target_banner)
+	_hud_blocking_panels.append(_target_banner)
 	var tb_vbox := VBoxContainer.new()
 	tb_vbox.add_theme_constant_override("separation", 3)
 	tb_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -633,11 +735,13 @@ func _build_ui() -> void:
 	_target_banner_label = RichTextLabel.new()
 	_target_banner_label.bbcode_enabled = true
 	_target_banner_label.fit_content = true
+	_target_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_target_banner_label.add_theme_font_size_override("normal_font_size", 10)
 	_target_banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tb_vbox.add_child(_target_banner_label)
-	_target_zone_row = HBoxContainer.new()
-	_target_zone_row.add_theme_constant_override("separation", 4)
+	_target_zone_row = HFlowContainer.new()
+	_target_zone_row.add_theme_constant_override("h_separation", 4)
+	_target_zone_row.add_theme_constant_override("v_separation", 3)
 	_target_zone_row.visible = false
 	tb_vbox.add_child(_target_zone_row)
 
@@ -650,18 +754,15 @@ func _build_ui() -> void:
 	_root.add_child(_hit_flash_overlay)
 
 	_hit_feedback_panel = PanelContainer.new()
-	_hit_feedback_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_hit_feedback_panel.offset_left = -225
-	_hit_feedback_panel.offset_right = 195
-	_hit_feedback_panel.offset_top = 66
-	_hit_feedback_panel.offset_bottom = 106
 	_hit_feedback_panel.visible = false
 	_hit_feedback_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hit_feedback_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(Color(0.16, 0.05, 0.06, 0.94), Color(0.96, 0.34, 0.30, 0.95), 5))
-	_root.add_child(_hit_feedback_panel)
+	_top_center_stack.add_child(_hit_feedback_panel)
 	_hit_feedback_lbl = RichTextLabel.new()
 	_hit_feedback_lbl.bbcode_enabled = true
 	_hit_feedback_lbl.fit_content = true
+	_hit_feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hit_feedback_lbl.custom_minimum_size = Vector2(604, 0)
 	_hit_feedback_lbl.add_theme_font_size_override("normal_font_size", 10)
 	_hit_feedback_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hit_feedback_panel.add_child(_hit_feedback_lbl)
@@ -897,7 +998,7 @@ func _build_modals() -> void:
 	p_abort.pressed.connect(func() -> void:
 		_pause_modal.visible = false
 		_sync_modal_flag()
-		var summary := CampaignState.complete_expedition(false)
+		var summary := CampaignState.complete_expedition(false, false)
 		SceneRouter.show_expedition_summary(summary)
 	)
 	pvbox.add_child(p_abort)
@@ -938,26 +1039,26 @@ func _build_modals() -> void:
 	bhdr.add_theme_constant_override("separation", 6)
 	bvbox.add_child(bhdr)
 	var btitle := Label.new()
-	btitle.text = "BODY ANATOMY & STAT PROVENANCE"
+	btitle.text = "BODY, ARMOR & SURVIVAL STATUS"
 	btitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btitle.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_CYAN)
 	bhdr.add_child(btitle)
-	_body_diagram_btn = Button.new()
-	_body_diagram_btn.text = "Anatomy Diagram"
-	_body_diagram_btn.focus_mode = Control.FOCUS_NONE
-	_body_diagram_btn.pressed.connect(func() -> void:
-		_body_view_mode = 0
-		_refresh_body_inspector(_cached_player)
-	)
-	bhdr.add_child(_body_diagram_btn)
-	_body_stats_btn = Button.new()
-	_body_stats_btn.text = "Stat Breakdowns"
-	_body_stats_btn.focus_mode = Control.FOCUS_NONE
-	_body_stats_btn.pressed.connect(func() -> void:
-		_body_view_mode = 1
-		_refresh_body_inspector(_cached_player)
-	)
-	bhdr.add_child(_body_stats_btn)
+	_body_tab_btns.clear()
+	var body_tabs := [[0, "Overview"], [1, "Functions"], [2, "Armor"], [3, "Injuries"], [4, "Vitals"]]
+	for bt in body_tabs:
+		var tbtn := Button.new()
+		tbtn.text = String(bt[1])
+		tbtn.focus_mode = Control.FOCUS_NONE
+		tbtn.add_theme_font_size_override("font_size", 10)
+		var cap_idx: int = bt[0]
+		tbtn.pressed.connect(func() -> void:
+			_body_view_mode = cap_idx
+			_refresh_body_inspector(_cached_player)
+		)
+		bhdr.add_child(tbtn)
+		_body_tab_btns.append(tbtn)
+	_body_diagram_btn = _body_tab_btns[0]
+	_body_stats_btn = _body_tab_btns[1]
 	var bclose := Button.new()
 	bclose.text = "Close [B]"
 	bclose.focus_mode = Control.FOCUS_NONE
@@ -1068,6 +1169,69 @@ func _build_modals() -> void:
 	_diag_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_diag_panel.add_child(_diag_lbl)
 
+	# Developer-only Ecosystem Simulation Debug Modal [F8]
+	_eco_debug_modal = PanelContainer.new()
+	_eco_debug_modal.set_anchors_preset(Control.PRESET_CENTER)
+	_eco_debug_modal.offset_left = -380
+	_eco_debug_modal.offset_right = 380
+	_eco_debug_modal.offset_top = -205
+	_eco_debug_modal.offset_bottom = 205
+	_eco_debug_modal.visible = false
+	_eco_debug_modal.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(Color(0.05, 0.06, 0.09, 0.98), UIThemeHelper.COL_ACCENT_CYAN, 10))
+	_root.add_child(_eco_debug_modal)
+	var eco_vbox := VBoxContainer.new()
+	eco_vbox.add_theme_constant_override("separation", 6)
+	_eco_debug_modal.add_child(eco_vbox)
+	var eco_hdr := HBoxContainer.new()
+	eco_hdr.add_theme_constant_override("separation", 4)
+	eco_vbox.add_child(eco_hdr)
+	var eco_title := Label.new()
+	eco_title.text = "DEV ECOSYSTEM MONITOR [F8]"
+	eco_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eco_title.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
+	eco_hdr.add_child(eco_title)
+	for adv_pair in [[1, "+1d"], [7, "+7d"], [30, "+30d"]]:
+		var ab := Button.new()
+		ab.text = String(adv_pair[1])
+		ab.focus_mode = Control.FOCUS_NONE
+		var cap_d: int = adv_pair[0]
+		ab.pressed.connect(func() -> void:
+			EcosystemSimulationService.advance_world_days(cap_d, "debug_advance")
+			_refresh_eco_debug_modal()
+		)
+		eco_hdr.add_child(ab)
+	var eco_trace_btn := Button.new()
+	eco_trace_btn.text = "Attack Trace"
+	eco_trace_btn.focus_mode = Control.FOCUS_NONE
+	eco_trace_btn.pressed.connect(func() -> void:
+		if is_instance_valid(_eco_debug_lbl):
+			var tr_txt := CombatTraceLogger.export_recent_text(10)
+			_eco_debug_lbl.text = "[b]RECENT ATTACK_RESOLVED TRACES (Phase 0/8):[/b]\n\n" + (tr_txt if tr_txt != "" else "No attacks resolved yet in this session.")
+	)
+	eco_hdr.add_child(eco_trace_btn)
+	var eco_reset_btn := Button.new()
+	eco_reset_btn.text = "Reset Baseline"
+	eco_reset_btn.focus_mode = Control.FOCUS_NONE
+	eco_reset_btn.pressed.connect(func() -> void:
+		WorldPersistenceService.reset_world_to_baseline()
+		_refresh_eco_debug_modal()
+	)
+	eco_hdr.add_child(eco_reset_btn)
+	var eco_close_btn := Button.new()
+	eco_close_btn.text = "Close [F8]"
+	eco_close_btn.focus_mode = Control.FOCUS_NONE
+	eco_close_btn.pressed.connect(func() -> void:
+		_eco_debug_modal.visible = false
+		_sync_modal_flag()
+	)
+	eco_hdr.add_child(eco_close_btn)
+	_eco_debug_lbl = RichTextLabel.new()
+	_eco_debug_lbl.bbcode_enabled = true
+	_eco_debug_lbl.scroll_active = true
+	_eco_debug_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_eco_debug_lbl.add_theme_font_size_override("normal_font_size", 10)
+	eco_vbox.add_child(_eco_debug_lbl)
+
 	# Clickable Status Effect & Injury Detail Modal (v1.1 Sec 17.4)
 	_status_detail_modal = PanelContainer.new()
 	_status_detail_modal.set_anchors_preset(Control.PRESET_CENTER)
@@ -1109,9 +1273,51 @@ func refresh_all(player: Actor, turn_idx: int, room_name: String) -> void:
 	if player == null:
 		return
 
-	_hp_label.text = "HP %d/%d" % [player.current_hp, player.max_hp]
-	_hp_bar.max_value = player.max_hp
-	_hp_bar.value = player.current_hp
+	var b_stat := player.get_overall_body_status()
+	var b_tier := String(b_stat.get("tier", "operational"))
+	var b_lbl := String(b_stat.get("label", "Operational"))
+	var b_col := Color.from_string(String(b_stat.get("color_hex", "#48d888")), UIThemeHelper.COL_ACCENT_GREEN)
+	_body_status_label.text = "BODY: %s" % b_lbl.to_upper()
+	_body_status_label.add_theme_color_override("font_color", b_col)
+
+	if is_instance_valid(_region_strip_lbl):
+		var chips: Array[String] = []
+		if player.anatomy_state != null:
+			for v in player.anatomy_state.get_vital_summaries():
+				if String(v.get("state", "normal")) != "normal":
+					chips.append("%s %d/%d" % [String(v["display_name"]).split(" ")[0], int(v["integrity"]), int(v["max_integrity"])])
+			for rs in player.anatomy_state.region_states.values():
+				var st_s := String(rs.get("state", "normal"))
+				if not bool(rs.get("rolls_up_to_parent", false)) and st_s in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"]:
+					chips.append("%s:%s" % [String(rs.get("display_name", "")), st_s.replace("_", " ").capitalize()])
+					if chips.size() >= 3:
+						break
+		_region_strip_lbl.text = "Alerts: " + " | ".join(chips) if not chips.is_empty() else "Vitals & Regions: Nominal"
+		_region_strip_lbl.add_theme_color_override("font_color", b_col if not chips.is_empty() else UIThemeHelper.COL_TEXT_DIM)
+
+	if is_instance_valid(_armor_strip_lbl):
+		var slots := ProtectionResolver.get_player_armor_slots()
+		var s_parts: Array[String] = []
+		var any_broken := false
+		var any_worn := false
+		for sl_pair in [["head", "H"], ["body", "B"], ["hands", "G"], ["feet", "F"]]:
+			var sl_k: String = sl_pair[0]
+			var sl_tag: String = sl_pair[1]
+			if slots.has(sl_k):
+				var e: Dictionary = slots[sl_k]
+				var cur_d := int(e["durability"])
+				var max_d := maxi(1, int(e["max_durability"]))
+				if cur_d <= 0:
+					any_broken = true
+					s_parts.append("%s:0!" % sl_tag)
+				else:
+					if float(cur_d) / float(max_d) < 0.5:
+						any_worn = true
+					s_parts.append("%s:%d/%d" % [sl_tag, cur_d, max_d])
+			else:
+				s_parts.append("%s:-" % sl_tag)
+		_armor_strip_lbl.text = "Armor " + " ".join(s_parts) + (" [BROKEN]" if any_broken else "")
+		_armor_strip_lbl.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_RED if any_broken else (UIThemeHelper.COL_ACCENT_AMBER if any_worn else Color(0.62, 0.78, 0.90)))
 	if player.stamina != null:
 		var st_cur := player.stamina.current_stamina
 		var st_max := player.stamina.max_stamina
@@ -1130,10 +1336,14 @@ func refresh_all(player: Actor, turn_idx: int, room_name: String) -> void:
 		var imp_count := 0
 		if player.anatomy_state != null:
 			imp_count = player.anatomy_state.active_conditions.size()
+		var badge_caps := AnatomyCapabilityService.evaluate_actor_capabilities(player)
+		var b_list: Array = badge_caps.get("active_badges", [])
 		if CampaignState.unspent_attribute_points > 0:
 			_body_badge_btn.text = "[B] Level Up! (+%d)" % CampaignState.unspent_attribute_points
+		elif not b_list.is_empty():
+			_body_badge_btn.text = "[B] Body: %s" % (", ".join(b_list.slice(0, 2)))
 		elif imp_count > 0:
-			_body_badge_btn.text = "[B] Body: %d Condition%s" % [imp_count, "s" if imp_count > 1 else ""]
+			_body_badge_btn.text = "[B] Body: %s" % BodyConditionResolver.describe_condition(String(player.anatomy_state.active_conditions[0])).split(":")[0]
 		else:
 			_body_badge_btn.text = "[B] Body: Healthy"
 
@@ -1196,16 +1406,48 @@ func refresh_all(player: Actor, turn_idx: int, room_name: String) -> void:
 	if sh != null and pw != null and pw.hand_requirement == 1 and pw.offhand_compatible:
 		w_txt += " + " + sh.display_name
 	_weapon_name_lbl.text = w_txt
+	_refresh_threat_strip(player)
 	_rebuild_weapon_art_buttons(player)
 
 	var st_cur_val := player.stamina.current_stamina if player.stamina != null else 100
 	var st_max_val := player.stamina.max_stamina if player.stamina != null else 100
+	var rec_stm := int(StatResolver.resolve_stamina_recovery(player).get("final_value", 20))
+	_recover_btn.text = "[F] Rest +%d" % rec_stm
 	_recover_btn.disabled = (st_cur_val >= st_max_val and player.posture >= player.max_posture)
 
 	var med_cnt := int(CampaignState.run_consumables.get("field_medkit", 0))
+	var has_med_need := false
+	if player.anatomy_state != null:
+		has_med_need = (not player.bleed_state.is_empty()) or (not player.anatomy_state.injuries.is_empty()) or (not player.anatomy_state.active_conditions.is_empty())
+		if not has_med_need:
+			for rs in player.anatomy_state.region_states.values():
+				if int(rs.get("integrity", 0)) < int(rs.get("max_integrity", 1)):
+					has_med_need = true
+					break
 	_medkit_btn.text = "[H] Med (%d)" % med_cnt
-	_medkit_btn.disabled = (med_cnt <= 0 or player.current_hp >= player.max_hp)
-	_medkit_btn.tooltip_text = "Field Medkit: Restores HP (100 time)"
+	_medkit_btn.disabled = (med_cnt <= 0 or not has_med_need)
+	_medkit_btn.tooltip_text = "Field Medkit [H]: Stops bleeding & treats injured regions/vitals (100 time)" if has_med_need else "Field Medkit [H]: Body currently healthy"
+
+	var band_cnt := int(CampaignState.run_consumables.get("hemostatic_bandage", 0))
+	var has_bleed := (not player.bleed_state.is_empty())
+	if is_instance_valid(_bandage_btn):
+		_bandage_btn.text = "[K] Clot (%d)" % band_cnt
+		_bandage_btn.visible = (band_cnt > 0)
+		_bandage_btn.disabled = (band_cnt <= 0 or not has_bleed)
+		_bandage_btn.tooltip_text = "Hemostatic Bandage [K]: Stops active bleeding (100 time)" if has_bleed else "Hemostatic Bandage [K]: No active bleeding right now"
+
+	var rep_cnt := int(CampaignState.run_consumables.get("armor_repair_kit", 0))
+	var has_armor_dmg := false
+	for sl_e in ProtectionResolver.get_player_armor_slots().values():
+		var sl_d := sl_e as Dictionary
+		if int(sl_d.get("durability", 0)) < int(sl_d.get("max_durability", 0)):
+			has_armor_dmg = true
+			break
+	if is_instance_valid(_repair_kit_btn):
+		_repair_kit_btn.text = "[T] Patch (%d)" % rep_cnt
+		_repair_kit_btn.visible = (rep_cnt > 0)
+		_repair_kit_btn.disabled = (rep_cnt <= 0 or not has_armor_dmg)
+		_repair_kit_btn.tooltip_text = "Armor Patch Kit [T]: Restores +22 durability across equipped armor" if has_armor_dmg else "Armor Patch Kit [T]: All equipped armor at full durability"
 
 	var smk_cnt := int(CampaignState.run_consumables.get("smoke_canister", 0))
 	_smoke_btn.text = "[G] Smoke (%d)" % smk_cnt
@@ -1265,7 +1507,6 @@ func refresh_all(player: Actor, turn_idx: int, room_name: String) -> void:
 	if dc != null and dc.player_controller != null and dc.player_controller.get_input_state() != null:
 		cur_mode = dc.player_controller.get_input_state().mode
 	_context_label.text = ShortcutRegistry.get_context_hint(cur_mode, _run_mode_active, has_adj)
-	_refresh_threat_strip(player)
 
 	_refresh_selected_action_styles()
 
@@ -1282,45 +1523,197 @@ func add_log(msg: String) -> void:
 
 
 func _rebuild_weapon_art_buttons(player: Actor) -> void:
-	if not is_instance_valid(_arts_row) or player == null:
+	if not is_instance_valid(_arts_grid) or player == null:
 		return
-	for c in _arts_row.get_children():
+	for c in _arts_grid.get_children():
+		_arts_grid.remove_child(c)
 		c.queue_free()
 	_art_btns.clear()
-	var arts := WeaponArtResolver.get_combat_bar_weapon_arts(player, _show_all_arts)
-	var all_arts := WeaponArtResolver.get_active_weapon_arts(player)
+	_art_styles.clear()
+	_art_colors.clear()
+	_art_slot_ids.clear()
+
+	# Single authoritative slot order: the combat bar list the keys index into.
+	var arts := WeaponArtResolver.get_combat_bar_weapon_arts(player, false)
 	for i in range(arts.size()):
 		var art := arts[i]
-		var b := Button.new()
+		_art_slot_ids.append(art.id)
 		var cost := WeaponArtResolver.get_effective_stamina_cost(player, art)
 		var time_c := WeaponArtResolver.get_effective_time_cost(player, art)
-		var spd_tag := "Fast" if time_c < 90 else ("Slow" if time_c > 115 else "Std")
-		var s_name := art.display_name.left(11) if art.display_name.length() > 11 else art.display_name
-		var key_lbl := ("[%d] " % (i + 1)) if i < 9 else ""
-		b.text = "%s%s (%d)" % [key_lbl, s_name, cost]
-		b.icon = PixelSprites.get_sprite(art.icon_id if art.icon_id != "" else "art_sword")
+		var col := _art_category_color(art.action_category)
+		var avail := _art_availability(player, art)
+		var key_lbl := ("%d" % (i + 1)) if i < 9 else "·"
+		var star := "★ " if art.id == _recommended_art_id else ""
+		var warn := " ⚠" if not bool(avail["ok"]) else ""
+		var short_name := art.display_name.left(12)
+
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(102, 34)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
-		var can_pay := (player.stamina == null or player.stamina.can_pay(cost))
-		b.disabled = not can_pay
-		var unavail_note := "" if can_pay else ("\nUNAVAILABLE: Need %d stamina (have %d)" % [cost, player.stamina.current_stamina])
-		b.tooltip_text = "%s [%s] — %d Stamina | %s (%d Ticks) | Rng %d..%d\n%s%s" % [
-			art.display_name, art.role_label, cost, spd_tag, time_c, art.min_range, art.max_range, art.description, unavail_note
+		b.clip_text = true
+		b.text = "[%s] %s%s%s\n%s · %d Stm · %dt" % [
+			key_lbl, star, short_name, warn, _art_tag(art.action_category), cost, time_c
 		]
+		b.add_theme_font_size_override("font_size", 9)
+		b.add_theme_stylebox_override("normal", _art_button_style(col, false, false))
+		b.add_theme_stylebox_override("hover", _art_button_style(col, true, false))
+		b.add_theme_stylebox_override("pressed", _art_button_style(col, true, true))
+		b.add_theme_stylebox_override("disabled", _art_button_style(Color(0.38, 0.39, 0.43, 1.0), false, false))
+		b.tooltip_text = "%s — %s\n%d Stamina · %d Ticks · Range %s\n%s%s" % [
+			art.display_name, art.role_label, cost, time_c, _art_range_text(art),
+			art.ideal_use_case if art.ideal_use_case != "" else art.description,
+			"" if bool(avail["ok"]) else "\n⚠ " + String(avail["detail"]),
+		]
+		b.disabled = not bool(avail["affordable"])
 		var cap_id: StringName = art.id
 		b.pressed.connect(func() -> void: weapon_art_pressed.emit(cap_id))
-		_arts_row.add_child(b)
-		_art_btns[art.id] = b
-	if all_arts.size() > arts.size() or _show_all_arts and all_arts.size() > WeaponArtResolver.get_combat_bar_weapon_arts(player, false).size():
-		var tog := Button.new()
-		tog.text = "-Less" if _show_all_arts else "+%d All" % (all_arts.size() - arts.size())
-		tog.focus_mode = Control.FOCUS_NONE
-		tog.add_theme_font_size_override("font_size", 9)
-		tog.tooltip_text = "Toggle full weapon art list (includes merged legacy arts)"
-		tog.pressed.connect(func() -> void:
-			_show_all_arts = not _show_all_arts
-			_rebuild_weapon_art_buttons(_cached_player)
+		b.mouse_entered.connect(func() -> void:
+			_hovered_art_id = cap_id
+			_show_art_detail(player, art)
 		)
-		_arts_row.add_child(tog)
+		b.mouse_exited.connect(func() -> void:
+			if _hovered_art_id == cap_id:
+				_hovered_art_id = &""
+			_show_selected_or_default_detail(player)
+		)
+		_arts_grid.add_child(b)
+		_art_btns[art.id] = b
+		_art_styles[art.id] = _art_button_style(col, false, false)
+		_art_colors[art.id] = col
+
+	_show_selected_or_default_detail(player)
+
+
+## 3-letter role tag shown under every art name.
+func _art_tag(cat: StringName) -> String:
+	match cat:
+		&"attack": return "ATK"
+		&"movement": return "MOV"
+		&"control": return "CTL"
+		&"defence": return "DEF"
+	return "ACT"
+
+
+## Category colour coding: attacks amber, movement cyan, control purple, defence blue.
+func _art_category_color(cat: StringName) -> Color:
+	match cat:
+		&"attack": return Color(0.92, 0.74, 0.32, 1.0)
+		&"movement": return Color(0.32, 0.86, 0.92, 1.0)
+		&"control": return Color(0.72, 0.52, 0.95, 1.0)
+		&"defence": return Color(0.42, 0.66, 0.96, 1.0)
+	return UIThemeHelper.COL_TEXT_DIM
+
+
+func _art_range_text(art: WeaponArtData) -> String:
+	match art.targeting_shape:
+		&"self_guard": return "self (guard)"
+		&"self_lane": return "self lane"
+		&"arc": return "%d–%d arc" % [art.min_range, art.max_range]
+		&"line": return "%d–%d line" % [art.min_range, art.max_range]
+	if art.min_range == art.max_range:
+		return "%d" % art.min_range
+	return "%d–%d" % [art.min_range, art.max_range]
+
+
+## Advisory availability. Only stamina hard-disables a button; everything else is
+## reported so the player can still click through to the forecast/targeting card.
+func _art_availability(player: Actor, art: WeaponArtData) -> Dictionary:
+	var cost := WeaponArtResolver.get_effective_stamina_cost(player, art)
+	var can_pay: bool = player.stamina == null or player.stamina.can_pay(cost)
+	if not can_pay:
+		return {
+			"ok": false, "affordable": false, "short": "Need %d Stm" % cost,
+			"detail": "Not enough stamina (%d/%d). Use [F] Rest or [Space] Wait to recover." % [
+				player.stamina.current_stamina, player.stamina.max_stamina],
+		}
+	if art.targeting_shape in [&"self_guard", &"self_lane"]:
+		return {"ok": true, "affordable": true, "short": "Self", "detail": "Used in place — no target required."}
+
+	var dc := get_parent() as DungeonController
+	if dc == null or dc.grid == null:
+		return {"ok": true, "affordable": true, "short": "", "detail": "Target in range."}
+
+	var best_en: Actor = null
+	var best_d := 999
+	var any_telegraph := false
+	for en in dc.enemies:
+		if en == null or not is_instance_valid(en) or en.is_dead:
+			continue
+		if not dc.visible_cells.is_empty() and not dc.visible_cells.has(en.grid_pos):
+			continue
+		if not en.pending_telegraph.is_empty():
+			any_telegraph = true
+		var d := GridService.chebyshev(player.grid_pos, en.grid_pos)
+		if d < best_d:
+			best_d = d
+			best_en = en
+
+	if best_en == null:
+		return {"ok": false, "affordable": true, "short": "No target",
+			"detail": "No visible enemy. Move up or Wait for one to close in."}
+	if best_d > art.max_range or best_d < art.min_range:
+		return {"ok": false, "affordable": true, "short": "Out of range",
+			"detail": "Nearest enemy is %d tile%s away; this art reaches %s." % [
+				best_d, "" if best_d == 1 else "s", _art_range_text(art)]}
+	if art.requires_enemy_telegraph and not any_telegraph:
+		return {"ok": true, "affordable": true, "short": "No wind-up",
+			"detail": "No enemy is winding up — this lands as a plain strike without the counter bonus."}
+	return {"ok": true, "affordable": true, "short": "Ready", "detail": "Valid target in range."}
+
+
+## Base / hover / selected stylebox. The 3px left border is the category colour,
+## so role reads at a glance without tinting the whole button.
+func _art_button_style(col: Color, hot: bool, selected: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	var bg := Color(0.13, 0.145, 0.185, 1.0)
+	if selected:
+		bg = bg.lerp(col, 0.34)
+	elif hot:
+		bg = bg.lerp(col, 0.18)
+	sb.bg_color = bg
+	sb.border_width_left = 3
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.border_color = col if (hot or selected) else col.darkened(0.15)
+	sb.content_margin_left = 5
+	sb.content_margin_right = 3
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	sb.corner_radius_top_left = 2
+	sb.corner_radius_top_right = 2
+	sb.corner_radius_bottom_left = 2
+	sb.corner_radius_bottom_right = 2
+	return sb
+
+
+func _show_art_detail(player: Actor, art: WeaponArtData) -> void:
+	if not is_instance_valid(_art_detail_lbl) or art == null or player == null:
+		return
+	var cost := WeaponArtResolver.get_effective_stamina_cost(player, art)
+	var time_c := WeaponArtResolver.get_effective_time_cost(player, art)
+	var col := _art_category_color(art.action_category)
+	var star := " ★ recommended" if art.id == _recommended_art_id else ""
+	var avail := _art_availability(player, art)
+	var acc := "color=#48d888" if bool(avail["ok"]) else "color=#e87848"
+	var why := art.ideal_use_case if art.ideal_use_case != "" else art.description
+	_art_detail_lbl.text = "[color=#%s][b]%s[/b][/color]%s [color=#8f97a3]·[/color] %s · %d Stm · %dt · %s\n[color=#b9c0c8]%s[/color]\n[%s]%s[/%s]" % [
+		col.to_html(false), _esc_bb(art.display_name), star, _esc_bb(art.role_label),
+		cost, time_c, _art_range_text(art), _esc_bb(why), acc, _esc_bb(String(avail["detail"])), acc
+	]
+
+
+func _show_selected_or_default_detail(player: Actor) -> void:
+	if not is_instance_valid(_art_detail_lbl):
+		return
+	if _hovered_art_id != &"" and _art_btns.has(_hovered_art_id):
+		_show_art_detail(player, ContentRegistry.get_weapon_art(_hovered_art_id))
+		return
+	if _selected_action_kind == &"weapon_art" and _art_btns.has(_selected_action_id):
+		_show_art_detail(player, ContentRegistry.get_weapon_art(_selected_action_id))
+		return
+	_art_detail_lbl.text = "[color=#8f97a3]Hover an art for its role, cost and when to use it. ⚠ = no valid target right now (still clickable to preview).[/color]"
 
 
 func set_selected_action(action_kind: StringName, action_id: StringName) -> void:
@@ -1331,14 +1724,22 @@ func set_selected_action(action_kind: StringName, action_id: StringName) -> void
 
 func _refresh_selected_action_styles() -> void:
 	var sel_style := UIThemeHelper.make_panel_style(Color(0.14, 0.28, 0.34, 1.0), UIThemeHelper.COL_ACCENT_CYAN, 6)
-	var all_btns: Array[Button] = [_smoke_btn, _capture_tool_btn]
-	for ab in _art_btns.values():
-		all_btns.append(ab)
-	for b in all_btns:
+	# Restore every art button to its category-coded base style, then highlight the
+	# selected one in its own category colour (keeps role identity when selected).
+	for aid in _art_btns.keys():
+		var b := _art_btns[aid] as Button
+		if not is_instance_valid(b):
+			continue
+		var col: Color = _art_colors.get(aid, UIThemeHelper.COL_TEXT_DIM)
+		if _selected_action_kind == &"weapon_art" and aid == _selected_action_id:
+			b.add_theme_stylebox_override("normal", _art_button_style(col, false, true))
+		else:
+			b.add_theme_stylebox_override("normal", _art_button_style(col, false, false))
+	for b in [_smoke_btn, _capture_tool_btn]:
 		if is_instance_valid(b):
 			b.remove_theme_stylebox_override("normal")
 	if _selected_action_kind == &"weapon_art" and _art_btns.has(_selected_action_id):
-		(_art_btns[_selected_action_id] as Button).add_theme_stylebox_override("normal", sel_style)
+		_show_selected_or_default_detail(_cached_player)
 	elif _selected_action_kind == &"consumable" and _selected_action_id == &"smoke_canister" and is_instance_valid(_smoke_btn):
 		_smoke_btn.add_theme_stylebox_override("normal", sel_style)
 	elif _selected_action_kind == &"capture" and is_instance_valid(_capture_tool_btn):
@@ -1375,88 +1776,129 @@ func set_inspect_actions(actions: Array[Dictionary]) -> void:
 func show_inspect_actor(actor: Actor) -> void:
 	_inspect_panel.visible = true
 	_inspect_title.text = actor.data.display_name
-	var status_parts: Array[String] = []
-	for sid in actor.status_effects.keys():
-		status_parts.append("%s (%dt)" % [String(sid).capitalize(), int(actor.status_effects[sid].get("duration", 0))])
-	if actor.posture_state != "steady":
-		status_parts.append(actor.posture_state.capitalize())
-	var st_line := " | Status: " + ", ".join(status_parts) if not status_parts.is_empty() else ""
+	var ab_stat := actor.get_overall_body_status()
+	var body_hex := String(ab_stat.get("color_hex", "#48d888"))
 	var tier_str := actor.anatomy_state.discovery_tier if actor.anatomy_state != null else "uninspected"
-	var tier_label := "" if actor.is_player else (" [%s]" % tier_str.capitalize())
+	var tier_label := "" if actor.is_player else " · %s" % tier_str.capitalize()
 	var spd_cat := TickScheduler.get_speed_category(actor)
-	_inspect_meta.text = "HP %d/%d | %s%s%s" % [actor.current_hp, actor.max_hp, spd_cat, tier_label, st_line]
+	var cond_bits: Array[String] = []
+	for sid in actor.status_effects.keys():
+		cond_bits.append("%s (%dt)" % [String(sid).capitalize(), int(actor.status_effects[sid].get("duration", 0))])
+	if actor.posture_state != "steady":
+		cond_bits.append(actor.posture_state.capitalize())
+	var meta := "[color=#62d8e8][b]STATUS[/b][/color]\n"
+	meta += "[color=%s][b]%s[/b][/color] · %s%s" % [body_hex, String(ab_stat.get("label", "Operational")), spd_cat, tier_label]
+	if not actor.is_player and actor.preservation_state == "preserved":
+		meta += " · [color=#5cd68f][b][PRESERVED][/b][/color]"
+	if not cond_bits.is_empty():
+		meta += "\n[color=#e8bc52]Condition:[/color] " + ", ".join(cond_bits)
+	_inspect_meta.text = meta
 
 	var desc_parts: Array[String] = []
 	var dc := get_parent() as DungeonController
 	var g_tick := dc.turn_manager.global_tick if (dc != null and dc.turn_manager != null) else 0
 	if actor.is_player:
-		desc_parts.append(actor.data.description)
+		desc_parts.append("[color=#8f97a3]%s[/color]" % actor.data.description)
 		if actor.stamina != null:
 			var ex := StatResolver.resolve_exertion_state(actor)
-			desc_parts.append("Stamina: %d/%d (%s) | Posture: %s" % [actor.stamina.current_stamina, actor.stamina.max_stamina, String(ex.get("tier", "Fresh")), actor.posture_state.capitalize()])
+			desc_parts.append("[color=#62d8e8][b]STAMINA[/b][/color]\n%d/%d · %s · Posture %s" % [actor.stamina.current_stamina, actor.stamina.max_stamina, String(ex.get("tier", "Fresh")), actor.posture_state.capitalize()])
 		var pcaps := AnatomyCapabilityService.evaluate_actor_capabilities(actor)
-		for p in (pcaps.get("provenance", []) as Array):
-			desc_parts.append("• " + String((p as Dictionary).get("explanation", "")))
+		var pprov := (pcaps.get("provenance", []) as Array)
+		if not pprov.is_empty():
+			desc_parts.append("[color=#62d8e8][b]CONDITION[/b][/color]")
+			for i in range(mini(3, pprov.size())):
+				desc_parts.append("• " + String((pprov[i] as Dictionary).get("explanation", "")))
+		if actor.anatomy_state != null and not actor.anatomy_state.injuries.is_empty():
+			desc_parts.append("[color=#8f97a3][b]WOUNDS[/b][/color]")
+			for inj in (actor.anatomy_state.injuries as Array).slice(0, 3):
+				var ps := InjuryProse.describe_injury(inj)
+				if ps != "":
+					desc_parts.append("• " + ps)
 	else:
 		EnemyIntentService.refresh_intent_phase(actor, g_tick)
-		desc_parts.append("State: %s | Ready @ T%d (~%dt/act)" % [actor.get_combat_state_label(g_tick), actor.next_ready_tick, TickScheduler.get_typical_delay(actor)])
+		desc_parts.append("[color=#62d8e8][b]INTENT[/b][/color]")
 		if not actor.current_intent.is_empty():
 			desc_parts.append(EnemyIntentService.format_intent_summary(actor, actor.current_intent, g_tick))
 		elif actor.intent_text != "":
-			desc_parts.append("Intent: %s" % actor.intent_text)
-		var ecaps := AnatomyCapabilityService.evaluate_actor_capabilities(actor)
-		var badges: Array = ecaps.get("active_badges", [])
-		if not badges.is_empty():
-			desc_parts.append("Injuries: " + ", ".join(badges))
-		for p in (ecaps.get("provenance", []) as Array).slice(0, 2):
-			desc_parts.append("• " + String((p as Dictionary).get("explanation", "")))
+			desc_parts.append(actor.intent_text)
+		else:
+			desc_parts.append(actor.get_combat_state_label(g_tick))
+
+		var inc := CombatFeedbackFmt.incapacity_status(actor)
+		var cannot: Array = inc.get("cannot", [])
+		var weakened: Array = inc.get("weakened", [])
+		if not cannot.is_empty():
+			desc_parts.append("[color=#ff7a6a][b]✕ CANNOT[/b][/color]")
+			for i in range(mini(3, cannot.size())):
+				desc_parts.append("• " + String(cannot[i]))
+		if not weakened.is_empty():
+			desc_parts.append("[color=#e8bc52][b]▲ WEAKENED[/b][/color]")
+			for i in range(mini(2, weakened.size())):
+				desc_parts.append("• " + String(weakened[i]))
+
+		var wps := CombatFeedbackFmt.weak_points(actor, 2)
+		desc_parts.append("[color=#62d8e8][b]STRIKE HERE[/b][/color]")
+		if wps.is_empty():
+			desc_parts.append(CombatFeedbackFmt.weak_point_line(actor, 1))
+		else:
+			for w in wps:
+				var reason := String(w.get("reason", "")).split(" [guarded")[0]
+				var line := "• [b]%s[/b] — %s" % [String(w.get("name", "")), reason]
+				if actor.anatomy_state != null:
+					var cons := AnatomyCapabilityService.get_region_consequence(actor.anatomy_state.get_region(String(w.get("id", ""))))
+					if cons != "":
+						line += "\n   [color=#8f97a3]%s[/color]" % cons
+				desc_parts.append(line)
+
+		desc_parts.append("[color=#8f97a3][b]WOUNDS[/b][/color]")
+		desc_parts.append(CombatFeedbackFmt.wound_summary(actor, 4))
 		var clues := InspectionService.get_actor_clues(actor)
-		for cl in clues:
-			desc_parts.append("• " + cl)
+		if not clues.is_empty():
+			desc_parts.append("[color=#8f97a3][b]CLUES[/b][/color]")
+			for i in range(mini(2, clues.size())):
+				desc_parts.append("• " + String(clues[i]))
 		if not FeatureFlags.is_combat_first_mode() or FeatureFlags.show_specimen_management_ui():
 			if actor.data.capture_eligible:
+				desc_parts.append("[color=#e8bc52][b]CAPTURE[/b][/color]")
 				if actor.has_status("disabled"):
 					if int(CampaignState.run_capture_tools.get("containment_capsule", 0)) <= 0:
-						desc_parts.append("Capture: No compatible container")
+						desc_parts.append("No compatible container.")
 					elif not CampaignState.run_carried_cargo.is_empty():
-						desc_parts.append("Capture: Container/cargo slot occupied")
+						desc_parts.append("Container/cargo slot occupied.")
 					else:
-						desc_parts.append("Capture: Disabled — stand adjacent & [E] Contain")
+						desc_parts.append("Disabled — stand adjacent and press [E] to contain.")
 				elif int(CampaignState.run_capture_tools.get("field_stasis_net", 0)) > 0 and int(CampaignState.run_capture_tools.get("containment_capsule", 0)) > 0:
-					desc_parts.append("Capture possible (disable with Stasis Net first)")
+					desc_parts.append("Disable it with the Stasis Net first.")
 
 	_inspect_desc.text = "\n".join(desc_parts)
 
 	_inspected_enemy_ref = null if actor.is_player else actor
 	if not actor.is_player:
 		var cap_en := actor
-		set_inspect_actions([{"label": "Inspector & Diagram", "callback": func() -> void: _open_enemy_anatomy_diagram(cap_en)}])
+		var acts: Array[Dictionary] = [
+			{"label": "Inspector & Diagram", "callback": func() -> void: _open_enemy_anatomy_diagram(cap_en)}
+		]
+		if actor.individual_id != "" and (actor.data == null or actor.data.capture_eligible or not actor.has_tag(&"mechanical")):
+			var is_p := (actor.preservation_state == "preserved")
+			acts.append({
+				"label": "Unmark Preserved" if is_p else "Mark Preserved",
+				"callback": func() -> void:
+					var res := WorldPersistenceService.toggle_preservation(cap_en.individual_id)
+					if bool(res.get("ok", false)):
+						cap_en.preservation_state = String(res.get("preservation_state", "wild"))
+						add_log("%s (%s): Preservation = %s" % [cap_en.data.display_name, cap_en.individual_id, cap_en.preservation_state.capitalize()])
+						show_inspect_actor(cap_en)
+			})
+		set_inspect_actions(acts)
 	else:
 		set_inspect_actions([{"label": "Body Diagram [B]", "callback": func() -> void: body_inspector_button_pressed.emit()}])
 
-	# Target body-zone selector (available in normal combat flow for all melee arts)
+	# Body-part chips live on the targeting card so the inspect panel stays short.
 	if is_instance_valid(_inspect_regions_row):
 		for c in _inspect_regions_row.get_children():
 			c.queue_free()
-		var show_regions := false
-		if not actor.is_player and _selected_action_kind == &"weapon_art":
-			var sel_art := ContentRegistry.get_weapon_art(_selected_action_id)
-			if sel_art != null:
-				var regs := InspectionService.get_selectable_regions(actor)
-				if not regs.is_empty():
-					show_regions = true
-					for rinfo in regs:
-						var rid := String(rinfo["id"])
-						var b := Button.new()
-						b.text = String(rinfo["label"])
-						b.focus_mode = Control.FOCUS_NONE
-						var cap_rid := rid
-						b.pressed.connect(func() -> void:
-							_selected_precision_region = cap_rid
-							inspect_region_chosen.emit(cap_rid)
-						)
-						_inspect_regions_row.add_child(b)
-		_inspect_regions_row.visible = show_regions
+		_inspect_regions_row.visible = false
+	_layout_top_stack()
 
 
 func show_inspect_entity(ent: WorldEntity) -> void:
@@ -1494,28 +1936,34 @@ func show_inspect_entity(ent: WorldEntity) -> void:
 	var acts: Array[String] = []
 	for a in ent.get_available_interactions():
 		acts.append("%s (%dt)" % [a["label"], int(a["turn_cost"])])
-	_inspect_meta.text = "State: %s | Props: %s" % [ent.get_state_summary(), ", ".join(mats) if not mats.is_empty() else "Unknown"]
-	var act_line := "\nActions: " + ", ".join(acts) if not acts.is_empty() else ""
-	_inspect_desc.text = ent.data.description + act_line
+	_inspect_meta.text = "[color=#62d8e8][b]STATE[/b][/color]\n" + _esc_bb(ent.get_state_summary()) + " · " + _esc_bb(", ".join(mats) if not mats.is_empty() else "Unknown")
+	var act_line := "\n\n[color=#62d8e8][b]ACTIONS[/b][/color]\n" + _esc_bb(", ".join(acts)) if not acts.is_empty() else ""
+	_inspect_desc.text = _esc_bb(ent.data.description) + act_line
 
 
 func show_inspect_cell(title: String, desc: String, tags: Array[String]) -> void:
 	_inspect_panel.visible = true
 	set_inspect_actions([])
 	_inspect_title.text = title
-	_inspect_meta.text = "Tags: " + ", ".join(tags)
-	_inspect_desc.text = desc
+	_inspect_meta.text = "[color=#8f97a3][b]TAGS[/b][/color]\n" + _esc_bb(", ".join(tags))
+	_inspect_desc.text = _esc_bb(desc)
+
+
+func _esc_bb(text: String) -> String:
+	return text.replace("[", "[lb]")
 
 
 func clear_inspect_panel() -> void:
 	set_inspect_actions([])
 	_inspect_panel.visible = false
+	_layout_top_stack()
 
 
 func show_targeting_info(info: Dictionary) -> void:
 	_target_banner.visible = true
 	if is_instance_valid(_threat_panel):
 		_threat_panel.visible = false
+	var targ_actor: Actor = info.get("actor", null)
 	var fc: Dictionary = info.get("forecast", {})
 	var dfc: Dictionary = info.get("dash_forecast", {})
 	if not fc.is_empty():
@@ -1524,26 +1972,31 @@ func show_targeting_info(info: Dictionary) -> void:
 			var r := String(info.get("reason", ""))
 			if r != "":
 				txt += "\n[color=#e86652]%s[/color]" % r
-		_target_banner_label.text = txt
+		_target_banner_base_text = txt
+		_target_banner_label.text = _append_target_anatomy_hints(txt, targ_actor)
 	elif not dfc.is_empty():
 		var opp_d: Dictionary = dfc.get("opportunity", {})
 		var ex_d := String(dfc.get("exertion_warning", ""))
-		_target_banner_label.text = "[b]DASH[/b] (%d Stm, after: %d | %dt) — %s\n%s%s" % [
+		_target_banner_base_text = "[b]DASH[/b] (%d Stm, after: %d | %dt) — %s\n%s%s" % [
 			int(dfc.get("stamina_cost", 18)), int(dfc.get("stamina_after", 0)), int(dfc.get("time_cost", 145)),
 			String(dfc.get("threat_note", "")),
 			String(opp_d.get("summary", "")),
 			(" | [color=#e8bc52]" + ex_d + "[/color]") if ex_d != "" else ""
 		]
+		_target_banner_label.text = _target_banner_base_text
 	else:
 		var lbl_str := String(info.get("label", "Target"))
 		var eff_str := String(info.get("effect_summary", ""))
-		var actor: Actor = info.get("actor", null)
-		if bool(info.get("valid", false)) and actor != null:
-			_target_banner_label.text = "[b]%s[/b] -> %s (%d/%d HP) | Click Target | [Esc] Cancel" % [lbl_str, actor.data.display_name, actor.current_hp, actor.max_hp]
+		if bool(info.get("valid", false)) and targ_actor != null:
+			var t_stat := targ_actor.get_overall_body_status()
+			_target_banner_base_text = "[b]%s[/b] → %s · [color=#8f97a3]%s[/color]\n[color=#8f97a3]Click to strike · [Esc] cancel[/color]" % [lbl_str, targ_actor.data.display_name, String(t_stat.get("label", "Operational"))]
+			_target_banner_label.text = _append_target_anatomy_hints(_target_banner_base_text, targ_actor)
 		elif bool(info.get("valid", false)):
-			_target_banner_label.text = "[b]%s[/b] (%s) | Click Target | [Esc] Cancel" % [lbl_str, eff_str]
+			_target_banner_base_text = "[b]%s[/b] — %s\n[color=#8f97a3]Click to use · [Esc] cancel[/color]" % [lbl_str, eff_str]
+			_target_banner_label.text = _target_banner_base_text
 		else:
-			_target_banner_label.text = "[b]%s[/b] — [color=#e86652]%s[/color] | [Esc] Cancel" % [lbl_str, String(info.get("reason", "Select target"))]
+			_target_banner_base_text = "[b]%s[/b] — [color=#e86652]%s[/color]\n[color=#8f97a3][Esc] cancel[/color]" % [lbl_str, String(info.get("reason", "Select target"))]
+			_target_banner_label.text = _target_banner_base_text
 
 	# Populate Body-Zone selector chips for normal combat attacks (with intent recommendation)
 	if is_instance_valid(_target_zone_row):
@@ -1557,9 +2010,9 @@ func show_targeting_info(info: Dictionary) -> void:
 			var zlbl := Label.new()
 			var rec_id := String(rec_z.get("zone_id", ""))
 			if rec_id != "":
-				zlbl.text = "[Z] Zone (★ %s: %s):" % [String(rec_z.get("zone_name", rec_id)), String(rec_z.get("reason", ""))]
+				zlbl.text = "[Z] Aim at ★ %s" % String(rec_z.get("zone_name", rec_id))
 			else:
-				zlbl.text = "[Z] Zone:"
+				zlbl.text = "[Z] Aim at a body part:"
 			zlbl.add_theme_font_size_override("font_size", 9)
 			zlbl.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_AMBER)
 			_target_zone_row.add_child(zlbl)
@@ -1570,19 +2023,37 @@ func show_targeting_info(info: Dictionary) -> void:
 				var pdiff := int(zd.get("pdiff", 0))
 				var is_rec := bool(zd.get("recommended", false))
 				var ptag := (" (%+d%%)" % pdiff) if pdiff != 0 and zid != "" else ""
-				zbtn.text = "%s%s%s" % ["★ " if is_rec else "", String(zd.get("name", zid)), ptag]
+				var zstate := String(zd.get("state", "normal"))
+				var zmeta := CombatFeedbackFmt.state_meta(zstate)
+				var state_prefix := "" if zstate == "normal" else String(zmeta.get("icon", "")) + " "
+				zbtn.text = "%s%s%s%s" % [state_prefix, "★ " if is_rec else "", String(zd.get("name", zid)), ptag]
 				zbtn.focus_mode = Control.FOCUS_NONE
 				zbtn.add_theme_font_size_override("font_size", 9)
 				var is_ok := bool(zd.get("targetable", true))
 				zbtn.disabled = not is_ok
+				var z_int := int(zd.get("integrity", 0))
+				var z_max := maxi(1, int(zd.get("max_integrity", 1)))
+				var z_desc := String(zmeta.get("short", zstate))
+				if String(zd.get("id", "")) != "":
+					z_desc += " %d/%d integrity" % [z_int, z_max]
+				var z_cons := ""
+				if targ_actor != null and targ_actor.anatomy_state != null and zid != "":
+					z_cons = AnatomyCapabilityService.get_region_consequence(targ_actor.anatomy_state.get_region(zid))
+				var z_tip := z_desc
+				if z_cons != "":
+					z_tip += "\n" + z_cons
 				if not is_ok:
-					zbtn.tooltip_text = "Blocked: " + String(zd.get("reason", "Blocked zone"))
+					zbtn.tooltip_text = "%s\nBlocked: %s" % [z_tip, String(zd.get("reason", "Blocked zone"))]
 				elif is_rec:
-					zbtn.tooltip_text = "Recommended for current intent: " + String(zd.get("rec_reason", ""))
+					zbtn.tooltip_text = "%s\nRecommended: %s" % [z_tip, String(zd.get("rec_reason", ""))]
+				else:
+					zbtn.tooltip_text = z_tip
 				if zid == sel_reg:
 					zbtn.add_theme_stylebox_override("normal", UIThemeHelper.make_panel_style(Color(0.20, 0.24, 0.12, 1.0), UIThemeHelper.COL_ACCENT_AMBER, 4))
 				elif is_rec and is_ok:
 					zbtn.add_theme_color_override("font_color", UIThemeHelper.COL_ACCENT_CYAN)
+				elif zstate != "normal":
+					zbtn.add_theme_color_override("font_color", Color.html(String(zmeta.get("color", "#8f97a3"))))
 				var cap_z := zid
 				zbtn.pressed.connect(func() -> void:
 					_selected_precision_region = cap_z
@@ -1591,31 +2062,117 @@ func show_targeting_info(info: Dictionary) -> void:
 				_target_zone_row.add_child(zbtn)
 		else:
 			_target_zone_row.visible = false
+	_fit_target_banner()
+
+
+func _fit_target_banner() -> void:
+	if not is_instance_valid(_target_banner):
+		return
+	var view_w := _root.size.x if is_instance_valid(_root) else 960.0
+	var view_h := _root.size.y if is_instance_valid(_root) else 540.0
+	var card_w := clampf(view_w * 0.34, 296.0, 348.0)
+	var inner := card_w - 24.0
+	if is_instance_valid(_target_banner_label):
+		_target_banner_label.custom_minimum_size = Vector2(inner, 0)
+		_target_banner_label.reset_size()
+	if is_instance_valid(_target_zone_row):
+		_target_zone_row.custom_minimum_size = Vector2(inner, 0)
+	_target_banner.custom_minimum_size = Vector2(card_w, 0)
+	_target_banner.reset_size()
+	var card_h := _target_banner.size.y
+	var y := 8.0
+	if is_instance_valid(_inspect_panel) and _inspect_panel.visible:
+		y = maxf(y, _inspect_panel.position.y + _inspect_panel.size.y + 6.0)
+	var bottom_limit := view_h - 8.0
+	if y + card_h > bottom_limit:
+		card_h = maxf(70.0, bottom_limit - y)
+	_target_banner.position = Vector2(view_w - card_w - 8.0, y)
+	_target_banner.size = Vector2(card_w, card_h)
+	_layout_top_stack()
+	if not _target_fit_pending:
+		_target_fit_pending = true
+		call_deferred("_finalize_target_fit")
+
+
+func _finalize_target_fit() -> void:
+	_target_fit_pending = false
+	if not is_instance_valid(_target_banner) or not _target_banner.visible:
+		return
+	var view_w := _root.size.x if is_instance_valid(_root) else 960.0
+	var view_h := _root.size.y if is_instance_valid(_root) else 540.0
+	var card_w := _target_banner.size.x
+	var card_h := maxf(_target_banner.size.y, _target_banner.get_combined_minimum_size().y)
+	if is_instance_valid(_target_zone_row) and _target_zone_row.visible and _target_zone_row.get_child_count() > 0:
+		card_h = maxf(card_h, 322.0)
+	var y := _target_banner.position.y
+	var bottom_limit := view_h - 8.0
+	_target_banner.size = Vector2(card_w, minf(card_h, maxf(70.0, bottom_limit - y)))
+	_layout_top_stack()
+
+
+func _layout_top_stack() -> void:
+	if not is_instance_valid(_top_center_stack):
+		return
+	var view_w := _root.size.x if is_instance_valid(_root) else 960.0
+	var left_x := 6.0
+	var right_x := view_w - 6.0
+	# Keep clear of the right-hand cards when they are on screen.
+	if is_instance_valid(_target_banner) and _target_banner.visible:
+		right_x = minf(right_x, _target_banner.position.x - 6.0)
+	if is_instance_valid(_inspect_panel) and _inspect_panel.visible:
+		right_x = minf(right_x, _inspect_panel.position.x - 6.0)
+	var avail := maxf(260.0, right_x - left_x)
+	var stack_w := minf(560.0, avail)
+	var inner := maxf(200.0, stack_w - 24.0)
+	if is_instance_valid(_hit_feedback_lbl):
+		_hit_feedback_lbl.custom_minimum_size = Vector2(inner, 0)
+	_top_center_stack.custom_minimum_size = Vector2(stack_w, 0)
+	_top_center_stack.size = Vector2(stack_w, _top_center_stack.size.y)
+	_top_center_stack.position = Vector2(left_x + (avail - stack_w) * 0.5, 92.0)
+
+
+func _append_target_anatomy_hints(txt: String, actor: Actor) -> String:
+	if actor == null or actor.is_player or actor.is_dead:
+		return txt
+	var inc := CombatFeedbackFmt.incapacity_headline(actor)
+	if inc != "":
+		txt += "\n[color=#ff9a86]%s[/color]" % inc
+	return txt
 
 
 func hide_targeting_info() -> void:
 	_target_banner.visible = false
+	_target_banner_base_text = ""
 	if is_instance_valid(_target_zone_row):
 		_target_zone_row.visible = false
+	_layout_top_stack()
 	if _cached_player != null:
 		_refresh_threat_strip(_cached_player)
 
 
 func _refresh_threat_strip(player: Actor) -> void:
-	if not is_instance_valid(_threat_panel) or player == null:
-		return
-	if is_instance_valid(_target_banner) and _target_banner.visible:
-		_threat_panel.visible = false
+	if player == null:
 		return
 	var dc := get_parent() as DungeonController
 	if dc == null or dc.turn_manager == null:
-		_threat_panel.visible = false
+		_recommended_art_id = &""
+		if is_instance_valid(_threat_panel):
+			_threat_panel.visible = false
 		return
 	var g_tick := dc.turn_manager.global_tick
 	var threats := EnemyIntentService.get_prioritized_threats(dc.enemies, player, g_tick, dc.visible_cells)
 	var adv := CombatAdvisor.recommend(dc.grid, player, dc.enemies, g_tick, dc.visible_cells)
+	var has_adv := bool(adv.get("has_suggestion", false))
+	var adv_kind := StringName(adv.get("action_kind", &""))
+	var adv_id := StringName(adv.get("action_id", &""))
+	_recommended_art_id = adv_id if (has_adv and adv_kind == &"weapon_art") else &""
 
-	if threats.is_empty() and not bool(adv.get("has_suggestion", false)):
+	if not is_instance_valid(_threat_panel):
+		return
+	if is_instance_valid(_target_banner) and _target_banner.visible:
+		_threat_panel.visible = false
+		return
+	if threats.is_empty() and not has_adv:
 		_threat_panel.visible = false
 		return
 
@@ -1640,8 +2197,17 @@ func _refresh_threat_strip(player: Actor) -> void:
 	else:
 		_threat_stack_btn.visible = false
 
-	if bool(adv.get("has_suggestion", false)):
-		lines.append("[color=#62d8e8][b]%s[/b][/color] — %s" % [String(adv.get("title", "")), String(adv.get("reason", ""))])
+	if has_adv:
+		var key_hint := ""
+		if adv_kind == &"weapon_art":
+			var slot_i := _art_slot_ids.find(adv_id)
+			if slot_i >= 0 and slot_i < 9:
+				key_hint = " [%d]" % (slot_i + 1)
+		elif adv_kind == &"recover_stamina" and not String(adv.get("title", "")).contains("[F]"):
+			key_hint = " [F]"
+		elif adv_kind == &"wait":
+			key_hint = " [Space]"
+		lines.append("[color=#62d8e8][b]%s%s[/b][/color] — %s" % [String(adv.get("title", "")), key_hint, String(adv.get("reason", ""))])
 
 	_threat_lbl.text = "\n".join(lines)
 	_threat_panel.visible = not lines.is_empty()
@@ -1691,10 +2257,12 @@ func _refresh_shop_modal() -> void:
 		c.queue_free()
 
 	var offers := [
-		["field_medkit", "Field Medkit (+HP consumable)", 12, 2, "Now: %d/3" % int(CampaignState.run_consumables.get("field_medkit", 0))],
-		["smoke_canister", "Smoke Canister (3x3 sight block, 2t)", 10, 1, "Now: %d/2" % int(CampaignState.run_consumables.get("smoke_canister", 0))],
-		["spore_suppressant", "Spore Suppressant (clears Spored)", 10, 2, "Now: %d/3" % int(CampaignState.run_consumables.get("spore_suppressant", 0))],
-		["mechanical_salvage", "Mechanical Salvage (+1 Salvage)", 8, 2, "Secured: %d" % int(CampaignState.secured_resources.get("mechanical_salvage", 0))],
+		["field_medkit", "Field Medkit (Stop bleed & treat trauma)", 12, 2, "Now: %d/3" % int(CampaignState.run_consumables.get("field_medkit", 0)), "pickup_medkit"],
+		["hemostatic_bandage", "Hemostatic Bandage (Halts bleeding)", 8, 2, "Now: %d/3" % int(CampaignState.run_consumables.get("hemostatic_bandage", 0)), "hemostatic_bandage"],
+		["armor_repair_kit", "Armor Patch Kit (+22 Armor durability)", 10, 2, "Now: %d/3" % int(CampaignState.run_consumables.get("armor_repair_kit", 0)), "armor_repair_kit"],
+		["smoke_canister", "Smoke Canister (3x3 sight block, 2t)", 10, 1, "Now: %d/2" % int(CampaignState.run_consumables.get("smoke_canister", 0)), "smoke_canister"],
+		["spore_suppressant", "Spore Suppressant (clears Spored)", 10, 2, "Now: %d/3" % int(CampaignState.run_consumables.get("spore_suppressant", 0)), "spore_suppressant"],
+		["mechanical_salvage", "Mechanical Salvage (+1 Salvage)", 8, 2, "Secured: %d" % int(CampaignState.secured_resources.get("mechanical_salvage", 0)), "pickup_salvage"],
 	]
 	for off in offers:
 		var oid: String = off[0]
@@ -1703,6 +2271,10 @@ func _refresh_shop_modal() -> void:
 		var price: int = off[2]
 		var btn := Button.new()
 		btn.text = "%s — %d Run Cr [%d/%d] (%s)" % [off[1], price, bought, limit, off[4]]
+		btn.icon = AssetRegistry.resolve_texture(String(off[5]))
+		btn.expand_icon = true
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(0, 26)
 		btn.disabled = (bought >= limit or CampaignState.run_credits < price)
 		btn.pressed.connect(func() -> void:
 			var res := CampaignState.buy_field_offer(oid)
@@ -1880,25 +2452,37 @@ func _refresh_body_inspector(player: Actor) -> void:
 		_body_levelup_row.visible = false
 
 	_body_anatomy_view.visible = (_body_view_mode == 0)
-	_body_stats_lbl.visible = (_body_view_mode == 1)
-	if is_instance_valid(_body_diagram_btn) and is_instance_valid(_body_stats_btn):
-		var act_style := UIThemeHelper.make_panel_style(Color(0.14, 0.28, 0.34, 1.0), UIThemeHelper.COL_ACCENT_CYAN, 5)
-		if _body_view_mode == 0:
-			_body_diagram_btn.add_theme_stylebox_override("normal", act_style)
-			_body_stats_btn.remove_theme_stylebox_override("normal")
+	_body_stats_lbl.visible = (_body_view_mode != 0)
+	var act_style := UIThemeHelper.make_panel_style(Color(0.14, 0.28, 0.34, 1.0), UIThemeHelper.COL_ACCENT_CYAN, 5)
+	for ti in range(_body_tab_btns.size()):
+		var tb := _body_tab_btns[ti]
+		if ti == _body_view_mode:
+			tb.add_theme_stylebox_override("normal", act_style)
 		else:
-			_body_stats_btn.add_theme_stylebox_override("normal", act_style)
-			_body_diagram_btn.remove_theme_stylebox_override("normal")
+			tb.remove_theme_stylebox_override("normal")
 
 	if _body_view_mode == 0:
 		_body_anatomy_view.set_target_actor(player)
-	else:
+	elif _body_view_mode == 1:
 		var pw := CampaignState.get_primary_weapon()
+		var caps := AnatomyCapabilityService.evaluate_actor_capabilities(player) if player != null else {}
+		var walk := MovementResolver.get_walk_timing(player)
+		var walk_pct := int(walk.get("percent", 0))
+		var walk_txt := "Walk %d ticks" % int(walk.get("ticks", 100))
+		if walk_pct > 0:
+			walk_txt += " [color=#e8bc52](%d ticks clean, +%d%% from leg/nerve injury)[/color]" % [int(walk.get("clean_ticks", 100)), walk_pct]
 		var stat_blocks: Array[String] = [
-			"[b]ATTRIBUTES:[/b] Lvl %d (XP %d/%d) | STR %d | SPD %d | STM %d" % [
+			"[b]FUNCTIONAL CAPACITIES & STATS:[/b] Lvl %d (XP %d/%d) | STR %d | SPD %d | STM %d" % [
 				CampaignState.player_level, CampaignState.player_xp, CampaignState.get_xp_for_next_level(),
 				CampaignState.player_strength, CampaignState.player_speed, CampaignState.player_stamina_attr
 			],
+			"%s | Arm Force: %.0f%% | Posture Vuln: %.2fx" % [
+				walk_txt,
+				float(caps.get("melee_force_mult", 1.0)) * 100.0,
+				float(caps.get("posture_vuln_mult", 1.0)),
+			],
+			"",
+			StatResolver.format_breakdown_bbcode(StatResolver.resolve_armor_burden(player)),
 			"",
 			StatResolver.format_breakdown_bbcode(StatResolver.resolve_max_stamina(player)),
 			"",
@@ -1916,6 +2500,91 @@ func _refresh_body_inspector(player: Actor) -> void:
 			"[b]DEFENCE:[/b] %s — %s" % [String(DefenceResolver.get_shield_arc_summary(player).get("title", "")), String(DefenceResolver.get_shield_arc_summary(player).get("detail", ""))],
 		]
 		_body_stats_lbl.text = "\n".join(stat_blocks)
+	elif _body_view_mode == 2:
+		var slots := ProtectionResolver.get_player_armor_slots()
+		var alines: Array[String] = [
+			"[b]ARMOR LOADOUT & COVERAGE[/b] (Total Weight: %.1f kg | Action Delay: +%d%% | Flex Penalty: -%d)" % [
+				ProtectionResolver.get_total_armor_weight(),
+				roundi(ProtectionResolver.get_total_armor_delay_pct() * 100.0),
+				ProtectionResolver.get_total_armor_flexibility_penalty(),
+			],
+			"",
+		]
+		for sl_pair in [["head", "Head"], ["body", "Torso / Body"], ["hands", "Hands & Forearms"], ["feet", "Legs & Feet"]]:
+			var sk: String = sl_pair[0]
+			var sname: String = sl_pair[1]
+			if slots.has(sk):
+				var entry: Dictionary = slots[sk]
+				var pd: ProtectionData = entry["data"]
+				var cov_names: Array[String] = []
+				for cr in pd.coverage_regions:
+					cov_names.append(String(cr).replace("_", " ").capitalize())
+				var cur_d := int(entry["durability"])
+				var mx_d := int(entry["max_durability"])
+				var st_col := "#48d888" if cur_d > mx_d * 0.5 else ("#e8c452" if cur_d > 0 else "#e85252")
+				alines.append("[b]%s:[/b] %s [color=%s](%d/%d Dur)[/color] | %.1f kg | PenRes %d" % [
+					sname, pd.display_name, st_col, cur_d, mx_d, pd.armor_weight, pd.penetration_resistance
+				])
+				alines.append("  Protection: Cut %d · Pierce %d · Blunt %d · Heat %d · Elec %d · Corr %d" % [
+					pd.get_channel_protection(&"cut"), pd.get_channel_protection(&"pierce"), pd.get_channel_protection(&"blunt"),
+					pd.get_channel_protection(&"heat"), pd.get_channel_protection(&"electrical"), pd.get_channel_protection(&"corrosive")
+				])
+				alines.append("  Covers: %s" % ", ".join(cov_names))
+			else:
+				alines.append("[b]%s:[/b] [color=#8b93a2]Unarmored (exposed to direct injury & bleeding)[/color]" % sname)
+			alines.append("")
+		_body_stats_lbl.text = "\n".join(alines)
+	elif _body_view_mode == 3:
+		var ilines: Array[String] = ["[b]ACTIVE INJURIES & WOUNDS[/b]", ""]
+		if player != null and player.anatomy_state != null:
+			var injs := player.anatomy_state.injuries
+			var walk_live := MovementResolver.get_walk_timing(player)
+			if injs.is_empty() and player.bleed_state.is_empty():
+				ilines.append("[color=#48d888]No active wounds or bodily trauma.[/color]")
+			else:
+				for inj in injs:
+					var sev := String(inj.get("severity", "minor")).capitalize()
+					var bstr := " [color=#e85252][BLEEDING][/color]" if (bool(inj.get("bleeding", false)) and not bool(inj.get("stabilized", false))) else ""
+					ilines.append("• [b]%s[/b] (%s · %s)%s" % [String(inj.get("title", "Injury")), sev, String(inj.get("category", "recoverable")).capitalize(), bstr])
+					ilines.append("  %s" % InjuryProse.describe_injury(inj))
+					var eff_sum := String(inj.get("effect_summary", ""))
+					if eff_sum != "":
+						ilines.append("  [color=#8f97a3]%s[/color]" % eff_sum)
+				if not player.anatomy_state.active_conditions.is_empty():
+					ilines.append("")
+					ilines.append("[b]FUNCTIONAL IMPAIRMENTS:[/b]")
+					for cid in player.anatomy_state.active_conditions:
+						var ctext := BodyConditionResolver.describe_condition(String(cid))
+						var cs := String(cid)
+						if cs in ["leg_impaired", "neural_impairment"] and int(walk_live.get("percent", 0)) > 0:
+							ctext = "%s Walk %d ticks instead of %d (+%d%%)." % [
+								ctext.trim_suffix(" (recoverable at HQ).").trim_suffix("."),
+								int(walk_live.get("ticks", 0)), int(walk_live.get("clean_ticks", 0)), int(walk_live.get("percent", 0))
+							]
+						ilines.append("  - " + ctext)
+		_body_stats_lbl.text = "\n".join(ilines)
+	else:
+		var vlines: Array[String] = ["[b]FUNCTIONAL SYSTEMS & SURVIVAL RULES[/b]", "Survival fails ONLY when a core vital dependency collapses.", ""]
+		if player != null and player.anatomy_state != null:
+			for sys_e in FunctionalSystemResolver.evaluate_systems(player):
+				var sst := String(sys_e.get("status", "nominal"))
+				var scol := "#48d888" if sst == "nominal" else ("#e8c452" if sst in ["strained", "degraded"] else "#e85252")
+				var dmg_s := (" — Affected: " + ", ".join(sys_e.get("damaged_nodes", []))) if not (sys_e.get("damaged_nodes", []) as Array).is_empty() else ""
+				vlines.append("• [b]%s:[/b] [color=%s]%d%% (%s)[/color]%s" % [String(sys_e["display_name"]), scol, int(sys_e["capacity_pct"]), sst.capitalize(), dmg_s])
+			vlines.append("")
+			vlines.append("[b]VITAL SURVIVAL NODES[/b]")
+			for v in player.anatomy_state.get_vital_summaries():
+				var cur_v := int(v["integrity"])
+				var mx_v := maxi(1, int(v["max_integrity"]))
+				var vst := String(v["state"])
+				var vcol := "#48d888" if vst == "normal" else ("#e8c452" if vst in ["strained", "impaired"] else "#e85252")
+				vlines.append("★ [b]%s[/b]: [color=%s]%d/%d (%s)[/color]" % [String(v["display_name"]), vcol, cur_v, mx_v, vst.capitalize()])
+				vlines.append("  Role: %s" % String(v.get("functional_role", "")))
+			var surv := SurvivalResolver.evaluate_survival(player)
+			var ov := player.get_overall_body_status()
+			vlines.append("")
+			vlines.append("[b]OPERATIONAL STATE:[/b] [color=%s]%s (%s)[/color] — %s" % [String(ov["color_hex"]), String(surv.get("operational_state", "active")).capitalize(), String(ov["label"]), String(surv.get("cause", ""))])
+		_body_stats_lbl.text = "\n".join(vlines)
 
 
 func _open_enemy_anatomy_diagram(enemy: Actor, tab_idx: int = 1) -> void:
@@ -2002,10 +2671,28 @@ func _refresh_enemy_modal_contents() -> void:
 					lines.append("[b]Destroyed Causal Nodes:[/b] [color=#e85252]%s[/color]" % ", ".join(cnodes))
 				lines.append("Seed: %d | Trait: %s" % [int(_inspected_snapshot_ref.get("individual_seed", 0)), String(_inspected_snapshot_ref.get("behavior_trait", "Standard"))])
 			else:
-				lines.append("[b]%s[/b] — HP %d/%d | %s (%dt typical)" % [
-					en.data.display_name.to_upper(), en.current_hp, en.max_hp, TickScheduler.get_speed_category(en), TickScheduler.get_typical_delay(en)
+				var en_stat := en.get_overall_body_status()
+				var en_surv := SurvivalResolver.evaluate_survival(en)
+				lines.append("[b]%s[/b] — State: [color=%s]%s (%s)[/color] | %s (%dt typical)" % [
+					en.data.display_name.to_upper(), String(en_stat.get("color_hex", "#48d888")), String(en_surv.get("operational_state", "active")).capitalize(), String(en_stat.get("label", "Operational")), TickScheduler.get_speed_category(en), TickScheduler.get_typical_delay(en)
 				])
+				if en.individual_id != "":
+					var w_ind: Dictionary = WorldPersistenceService.get_world_state().get("individuals", {}).get(en.individual_id, {})
+					var sp_eco := ContentRegistry.get_species_ecology(en.data.id)
+					var role_txt := String(sp_eco.ecological_role).capitalize() if sp_eco != null else String(en.data.combat_role).capitalize()
+					lines.append("[color=#74d8e8]Identity: %s | Stage: %s | Role: %s | Preserved: %s[/color]" % [
+						en.individual_id, en.life_stage.capitalize(), role_txt,
+						"Yes" if en.preservation_state == "preserved" else "No"
+					])
+					var hsum := IndividualHistoryService.build_arrow_summary(w_ind)
+					if hsum != "":
+						lines.append("[color=#8f97a3]History: %s[/color]" % hsum)
 				lines.append("Combat State: [color=#e8bc52]%s[/color] | Next Ready: Tick %d" % [en.get_combat_state_label(g_tick), en.next_ready_tick])
+				lines.append("\n[b]FUNCTIONAL SYSTEMS[/b]")
+				for syse in FunctionalSystemResolver.evaluate_systems(en):
+					var sst_e := String(syse.get("status", "nominal"))
+					var scol_e := "#48d888" if sst_e == "nominal" else ("#e8c452" if sst_e in ["strained", "degraded"] else "#e85252")
+					lines.append("  • %s: [color=%s]%d%% (%s)[/color]" % [String(syse["display_name"]), scol_e, int(syse["capacity_pct"]), sst_e.capitalize()])
 				if not en.current_intent.is_empty():
 					lines.append("\n[b]CURRENT INTENT[/b]\n" + EnemyIntentService.format_intent_summary(en, en.current_intent, g_tick))
 				elif en.intent_text != "":
@@ -2015,16 +2702,31 @@ func _refresh_enemy_modal_contents() -> void:
 
 		3: # Mutations & Variations
 			lines.append("[b]SPECIES & INDIVIDUAL MUTATIONS[/b]")
+			var mut_entries: Array = MutationResolver.describe_actor_mutations(en) if en != null else []
 			var tr_ids := anat_state.applied_traits if anat_state != null else []
-			if tr_ids.is_empty():
+			if mut_entries.is_empty() and tr_ids.is_empty():
 				lines.append("No atypical individual mutations present on this specimen.")
 			else:
+				for me in mut_entries:
+					lines.append("✦ [b]%s[/b] [%s]" % [String(me.get("display_name", "")), String(me.get("discovery_state", "Observed"))])
+					for ob in (me.get("observed", []) as Array):
+						lines.append("  • [color=#62d8e8]Effect:[/color] " + String(ob))
+					for un in (me.get("unknown", []) as Array):
+						lines.append("  • [color=#9ba3b0]Unknown:[/color] " + String(un))
 				for tid in tr_ids:
+					var already := false
+					for me2 in mut_entries:
+						var mo := ContentRegistry.get_eco_mutation(StringName(String(me2.get("id", ""))))
+						if mo != null and String(mo.variation_trait_id) == tid:
+							already = true
+							break
+					if already:
+						continue
 					var tr := ContentRegistry.get_variation_trait(StringName(tid))
 					if tr != null:
 						var known := is_dbg or is_snap or tier != "uninspected"
 						if known:
-							lines.append("✦ [b]%s[/b] (Individual Variation -> Node: %s)\n  %s" % [tr.display_name, String(tr.target_region_id), tr.clue_text])
+							lines.append("✦ [b]%s[/b] (Observed — Node: %s)\n  • [color=#62d8e8]Effect:[/color] %s" % [tr.display_name, String(tr.target_region_id), tr.clue_text])
 						else:
 							lines.append("? [color=#9ba3b0]Unidentified Structural Trait (Inspect target closer)[/color]")
 
@@ -2154,39 +2856,107 @@ func _show_status_detail_popup(inst: Dictionary) -> void:
 func show_player_hit_feedback(ev: PresentationEvent) -> void:
 	if ev == null or not is_instance_valid(_hit_feedback_panel) or not is_instance_valid(_hit_feedback_lbl):
 		return
-	var rname := String(ev.extra.get("region_name", ev.cause_name))
-	var l_dmg := int(ev.extra.get("local_dmg", 0))
-	var hp_dmg := int(ev.extra.get("hp_dmg", ev.amount))
-	var integ := int(ev.extra.get("integrity", 0))
-	var max_i := maxi(1, int(ev.extra.get("max_integrity", 1)))
-	var new_st := String(ev.extra.get("new_state", "normal")).replace("_", " ").capitalize()
-	var eff := String(ev.extra.get("effect_summary", ""))
-	var impact_line := eff if eff != "" else ("Condition: %s (No stat penalty yet)" % new_st)
-	_hit_feedback_lbl.text = "[b][color=#ff6454]HIT: %s[/color][/b] (-%d HP · %d/%d Dur [-%d]) -> [color=#e8bc52]%s[/color]\n%s" % [
-		rname, hp_dmg, integ, max_i, l_dmg, new_st, impact_line
-	]
-	_hit_feedback_panel.visible = true
-	_hit_feedback_panel.move_to_front()
+	if int(ev.extra.get("local_dmg", 0)) <= 0 and String(ev.extra.get("injury_title", "")) == "":
+		return
+	var txt := CombatFeedbackFmt.format_incoming(ev)
+	if txt == "":
+		return
+	_set_feedback_slot("incoming", txt, true)
+
+
+func show_enemy_hit_feedback(ev: PresentationEvent, target: Actor = null) -> void:
+	if ev == null:
+		return
+	var txt := CombatFeedbackFmt.format_outgoing(ev, target)
+	if txt == "":
+		return
+	_set_feedback_slot("outgoing", txt, false)
+	# A fresh wound changes the target readout, so refresh it immediately instead of
+	# waiting for the cursor to move.
+	if target != null and is_instance_valid(target):
+		if _target_banner.visible and _target_banner_base_text != "":
+			_target_banner_label.text = _append_target_anatomy_hints(_target_banner_base_text, target)
+			_fit_target_banner()
+		if _inspected_enemy_ref == target and _inspect_panel.visible:
+			show_inspect_actor(target)
+
+
+func show_defence_feedback(ev: PresentationEvent) -> void:
+	if ev == null:
+		return
+	var txt := ""
+	if ev.event_type == &"attack_missed_or_blocked":
+		txt = CombatFeedbackFmt.format_missed(ev)
+	elif ev.event_type == &"armour_deflected":
+		txt = CombatFeedbackFmt.format_deflected(ev)
+	if txt == "":
+		return
+	_set_feedback_slot("defence", txt, false)
+
+
+func _set_feedback_slot(slot: String, text: String, flash: bool) -> void:
+	if text == "":
+		return
 	_hit_feedback_seq += 1
-	var my_seq := _hit_feedback_seq
+	var token := _hit_feedback_seq
+	_feedback_slots[slot] = {"text": text, "token": token}
+	_refresh_feedback_panel()
+	if flash:
+		_pulse_hit_flash()
 	if DisplayServer.get_name() != "headless":
-		if is_instance_valid(_hit_flash_overlay):
-			_hit_flash_overlay.visible = true
-			_hit_flash_overlay.color = Color(0.92, 0.14, 0.14, 0.24)
-			var tw_f := create_tween()
-			tw_f.tween_property(_hit_flash_overlay, "color:a", 0.0, 0.26)
-			tw_f.tween_callback(func() -> void:
-				if is_instance_valid(_hit_flash_overlay):
-					_hit_flash_overlay.visible = false
-			)
-		get_tree().create_timer(3.6).timeout.connect(func() -> void:
-			if is_instance_valid(_hit_feedback_panel) and _hit_feedback_seq == my_seq:
-				_hit_feedback_panel.visible = false
+		get_tree().create_timer(7.0).timeout.connect(func() -> void:
+			if is_instance_valid(_hit_feedback_panel) and int((_feedback_slots.get(slot, {}) as Dictionary).get("token", -1)) == token:
+				_feedback_slots.erase(slot)
+				_refresh_feedback_panel()
+		)
+
+
+func _refresh_feedback_panel() -> void:
+	if not is_instance_valid(_hit_feedback_panel) or not is_instance_valid(_hit_feedback_lbl):
+		return
+	var order := ["incoming", "defence", "outgoing"]
+	var lines: Array[String] = []
+	var primary := "outgoing"
+	for slot in order:
+		if _feedback_slots.has(slot):
+			lines.append(String((_feedback_slots[slot] as Dictionary).get("text", "")))
+			if slot == "incoming":
+				primary = "incoming"
+			elif slot == "defence" and primary == "outgoing":
+				primary = "defence"
+	if lines.is_empty():
+		_hit_feedback_panel.visible = false
+		return
+	_hit_feedback_lbl.text = "\n\n".join(lines)
+	var bg := Color(0.16, 0.05, 0.06, 0.94) if primary == "incoming" else Color(0.05, 0.11, 0.13, 0.94)
+	var border := Color(0.36, 0.68, 0.96, 0.95)
+	if primary == "incoming":
+		border = Color(0.96, 0.34, 0.30, 0.95)
+	elif primary == "outgoing":
+		border = Color(0.24, 0.82, 0.68, 0.95)
+	_hit_feedback_panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(bg, border, 5))
+	_hit_feedback_panel.visible = true
+	_layout_top_stack()
+	if is_instance_valid(_hit_feedback_lbl):
+		_hit_feedback_lbl.reset_size()
+
+
+func _pulse_hit_flash() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if is_instance_valid(_hit_flash_overlay):
+		_hit_flash_overlay.visible = true
+		_hit_flash_overlay.color = Color(0.92, 0.14, 0.14, 0.24)
+		var tw_f := create_tween()
+		tw_f.tween_property(_hit_flash_overlay, "color:a", 0.0, 0.26)
+		tw_f.tween_callback(func() -> void:
+			if is_instance_valid(_hit_flash_overlay):
+				_hit_flash_overlay.visible = false
 		)
 
 
 func toggle_pause_menu() -> void:
-	for modal in [_interact_modal, _readable_modal, _inventory_modal, _log_history_panel, _shop_modal, _map_modal, _controls_modal, _body_modal, _enemy_anatomy_modal, _status_detail_modal]:
+	for modal in [_interact_modal, _readable_modal, _inventory_modal, _log_history_panel, _shop_modal, _map_modal, _controls_modal, _body_modal, _enemy_anatomy_modal, _status_detail_modal, _eco_debug_modal]:
 		if is_instance_valid(modal) and modal.visible:
 			modal.visible = false
 			_sync_modal_flag()
@@ -2201,7 +2971,7 @@ func _toggle_log_history() -> void:
 
 
 func _sync_modal_flag() -> void:
-	var any_open := _interact_modal.visible or _readable_modal.visible or _inventory_modal.visible or _pause_modal.visible or _log_history_panel.visible or _shop_modal.visible or _map_modal.visible or _controls_modal.visible or (is_instance_valid(_body_modal) and _body_modal.visible) or (is_instance_valid(_enemy_anatomy_modal) and _enemy_anatomy_modal.visible) or (is_instance_valid(_status_detail_modal) and _status_detail_modal.visible)
+	var any_open := _interact_modal.visible or _readable_modal.visible or _inventory_modal.visible or _pause_modal.visible or _log_history_panel.visible or _shop_modal.visible or _map_modal.visible or _controls_modal.visible or (is_instance_valid(_body_modal) and _body_modal.visible) or (is_instance_valid(_enemy_anatomy_modal) and _enemy_anatomy_modal.visible) or (is_instance_valid(_status_detail_modal) and _status_detail_modal.visible) or (is_instance_valid(_eco_debug_modal) and _eco_debug_modal.visible)
 	modal_visibility_changed.emit(any_open)
 	modal_visibility_changed.emit(any_open)
 
@@ -2260,6 +3030,8 @@ func _refresh_inventory_tab() -> void:
 			lines.append("[b]Banked HQ Credits:[/b] %d Credits" % CampaignState.campaign_credits)
 			lines.append("[b]Field Consumables:[/b]")
 			lines.append("  - Field Medkits: %d / 3" % int(CampaignState.run_consumables.get("field_medkit", 0)))
+			lines.append("  - Hemostatic Bandages: %d / 3" % int(CampaignState.run_consumables.get("hemostatic_bandage", 0)))
+			lines.append("  - Armor Patch Kits: %d / 3" % int(CampaignState.run_consumables.get("armor_repair_kit", 0)))
 			lines.append("  - Smoke Canisters: %d / 2" % int(CampaignState.run_consumables.get("smoke_canister", 0)))
 			lines.append("  - Spore Suppressants: %d / 3" % int(CampaignState.run_consumables.get("spore_suppressant", 0)))
 			lines.append("[b]Secured Mechanical Salvage:[/b] %d" % int(CampaignState.secured_resources.get("mechanical_salvage", 0)))
@@ -2272,3 +3044,62 @@ func _refresh_inventory_tab() -> void:
 					var note := ContentRegistry.get_knowledge(nid)
 					lines.append("  [b]%s:[/b] %s" % [note.get("title", nid), note.get("body", "")])
 	_inv_tab_content.text = "\n".join(lines)
+
+
+func toggle_ecosystem_debug() -> void:
+	if not OS.is_debug_build() or not is_instance_valid(_eco_debug_modal):
+		return
+	_eco_debug_modal.visible = not _eco_debug_modal.visible
+	if _eco_debug_modal.visible:
+		_eco_debug_modal.move_to_front()
+		_refresh_eco_debug_modal()
+	_sync_modal_flag()
+
+
+func _refresh_eco_debug_modal() -> void:
+	if not is_instance_valid(_eco_debug_lbl):
+		return
+	var world := WorldPersistenceService.get_world_state()
+	var d := int(world.get("world_day", 1))
+	var seed_v := int(world.get("world_seed", 0))
+	var lines: Array[String] = [
+		"[b]World Day:[/b] %d | [b]Seed:[/b] %d | [b]Active Rooms:[/b] %s" % [d, seed_v, ", ".join(world.get("active_room_ids", []))],
+		"[b]Regional Populations:[/b] Crawlers %d/%d | Needlebacks %d/%d | Leeches %d/%d | Drones %d/%d" % [
+			WorldPersistenceService.get_total_species_count(world, "spore_crawler"), 30,
+			WorldPersistenceService.get_total_species_count(world, "needleback"), 10,
+			WorldPersistenceService.get_total_species_count(world, "gloam_leech"), 16,
+			WorldPersistenceService.get_total_species_count(world, "security_drone"), 4,
+		],
+		"",
+	]
+	var rooms: Dictionary = world.get("rooms", {})
+	for rid in WorldPersistenceService.PERSISTENT_ANNEX_ROOM_ORDER:
+		if not rooms.has(rid):
+			continue
+		var r: Dictionary = rooms[rid]
+		var counts := WorldPersistenceService.get_room_species_counts(world, rid)
+		var c_str := []
+		for sk in counts.keys():
+			c_str.append("%s:%d" % [String(sk), int(counts[sk])])
+		var corpses := WorldPersistenceService.get_corpses_in_room(world, rid, true)
+		lines.append("[b]%s[/b] (%s) — Fungal %.1f | Organic %.1f | Dist %.2f | Day %d" % [
+			String(r.get("display_name", rid)), rid,
+			float(r.get("fungal_food", 0.0)), float(r.get("organic_matter", 0.0)),
+			float(r.get("disturbance", 0.0)), int(r.get("last_simulated_day", 1))
+		])
+		lines.append("  Living: %s | Corpses: %d" % [(", ".join(c_str) if not c_str.is_empty() else "None"), corpses.size()])
+	RobotRetrievalService.ensure_retrieval_state(world)
+	var rreqs: Dictionary = world.get("recovery_requests", {})
+	var facs: Dictionary = world.get("facilities", {})
+	lines.append("")
+	lines.append("[b]Retrieval Queue:[/b] %d request(s) | [b]Storage:[/b] Bio %d/%d · Gen %d/%d · Contain %d/%d" % [
+		rreqs.size(),
+		int(facs.get("bio_holding", {}).get("used", 0)), int(facs.get("bio_holding", {}).get("capacity", 5)),
+		int(facs.get("general_storage", {}).get("used", 0)), int(facs.get("general_storage", {}).get("capacity", 10)),
+		int(facs.get("containment_bay", {}).get("used", 0)), int(facs.get("containment_bay", {}).get("capacity", 3)),
+	])
+	var last_adv: Dictionary = world.get("last_advance_summary", {})
+	if not last_adv.is_empty():
+		lines.append("")
+		lines.append("[b]Last World Advance Summary:[/b]\n" + String(last_adv.get("text", "")))
+	_eco_debug_lbl.text = "\n".join(lines)

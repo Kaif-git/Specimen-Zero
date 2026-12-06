@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="AnatomyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/BodyRegionDefinition.gd" id="1_nb_r"]
+[ext_resource type="Script" path="res://scripts/data/OrganDefinition.gd" id="2_nb_o"]
+[ext_resource type="Script" path="res://scripts/data/AnatomyDefinition.gd" id="3_nb_a"]
+
+[sub_resource type="Resource" id="Resource_nb_head"]
+script = ExtResource("1_nb_r")
+id = &"head"
+display_name = "Barbed Crest"
+functional_role = "Predatory tracking & quill strike"
+diagram_pos = Vector2(165, 18)
+diagram_size = Vector2(130, 44)
+hit_weight_front = 0.9
+hit_weight_overhead = 1.3
+base_integrity = 20
+tissue_tags = Array[StringName]([&"vulnerable"])
+linked_capabilities = Array[StringName]([&"vision"])
+impairment_condition_id = &"sensory_impaired"
+is_vulnerable = true
+size_class = &"small"
+precision_difficulty = -12
+structural_group = &"sensory"
+target_anchor_offset = Vector2(0, -5)
+capability_weights = {
+"arm_force": 0.5,
+"vision": 1.0
+}
+durability_label = "Crest Durability"
+
+[sub_resource type="Resource" id="Resource_nb_torso"]
+script = ExtResource("1_nb_r")
+id = &"torso"
+display_name = "Quill Mantle"
+node_type = &"segment"
+functional_role = "Barbed carapace & secretion reservoir"
+diagram_pos = Vector2(160, 96)
+diagram_size = Vector2(140, 58)
+hit_weight_front = 1.8
+hit_weight_flank = 1.4
+hit_weight_overhead = 1.2
+base_integrity = 24
+cut_armor = 1
+pierce_armor = 1
+linked_capabilities = Array[StringName]([&"posture"])
+precision_difficulty = 6
+capability_weights = {
+"core": 1.0,
+"posture": 0.7
+}
+durability_label = "Quill Mantle Durability"
+
+[sub_resource type="Resource" id="Resource_nb_legs"]
+script = ExtResource("1_nb_r")
+id = &"hind_limbs"
+display_name = "Bounding Limbs"
+parent_region_id = &"torso"
+node_type = &"limb"
+functional_role = "Pursuit & flanking leap"
+diagram_pos = Vector2(150, 188)
+diagram_size = Vector2(160, 52)
+hit_weight_front = 0.7
+hit_weight_flank = 1.8
+hit_weight_overhead = 0.5
+base_integrity = 18
+linked_capabilities = Array[StringName]([&"locomotion"])
+impairment_condition_id = &"leg_impaired"
+precision_difficulty = -4
+structural_group = &"locomotion"
+target_anchor_offset = Vector2(0, 5)
+capability_weights = {
+"locomotion": 1.0
+}
+durability_label = "Hind Limb Durability"
+
+[sub_resource type="Resource" id="Resource_nb_sac"]
+script = ExtResource("2_nb_o")
+id = &"secretion_sac"
+display_name = "Secretion Sac"
+region_id = &"torso"
+functional_role = "Quill toxin & metabolic reserve"
+known_traits = Array[String](["Source of Needleback secretion yield"])
+diagram_pos = Vector2(170, 114)
+base_integrity = 18
+impairment_effect_id = &"respiratory_impairment"
+inspection_description = "Volatile secretion sac anchored behind dorsal quills."
+clue_text = "Damaging torso sac weakens predator vigor."
+
+[sub_resource type="Resource" id="Resource_nb_core"]
+script = ExtResource("2_nb_o")
+id = &"predator_heart"
+display_name = "Vascular Core"
+region_id = &"torso"
+functional_role = "Sustains high-tempo ambush vitality"
+known_traits = Array[String](["Vital circulatory hub"])
+diagram_pos = Vector2(170, 152)
+base_integrity = 20
+impairment_effect_id = &"circulatory_impairment"
+is_vital = true
+inspection_description = "Dense muscular heart powering predatory lunges."
+clue_text = "Collapsing vascular core kills the Needleback."
+
+[resource]
+script = ExtResource("3_nb_a")
+id = &"anatomy_needleback"
+display_name = "Needleback Anatomy"
+formation_label = "Barbed Stalking Predator"
+formation_summary = "Quill-armored torso housing secretion sac and vital vascular core, propelled by bounding hind limbs."
+diagram_size = Vector2(460, 290)
+body_regions = Array[ExtResource("1_nb_r")]([SubResource("Resource_nb_head"), SubResource("Resource_nb_torso"), SubResource("Resource_nb_legs")])
+organ_definitions = Array[ExtResource("2_nb_o")]([SubResource("Resource_nb_sac"), SubResource("Resource_nb_core")])
+capabilities = Array[StringName]([&"vision", &"posture", &"locomotion"])
+vital_node_ids = Array[StringName]([&"head", &"torso", &"predator_heart"])
+defeat_cause_template = "Needleback vital failure (%s)"
+integrity_unit_label = "Tissue & Quill Durability"

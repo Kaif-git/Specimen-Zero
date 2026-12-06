@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EcosystemMutationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EcosystemMutationData.gd" id="1_em"]
+
+[resource]
+script = ExtResource("1_em")
+id = &"mut_reinforced_plates"
+display_name = "Reinforced Plates"
+description = "Thickened dorsal chitin that yields extra structural plates while lowering migration tendency."
+species_ids = Array[StringName]([&"spore_crawler"])
+variation_trait_id = &"trait_thickened_dorsal_plates"
+material_yield_mult = 1.5
+migration_preference_mult = 0.75
+resilience_bonus = 0.15
+affected_structures = Array[StringName]([&"carapace"])
+integrity_bonus = 6
+armor_bonus = 1
+capability_mods = {
+"movement_delay_mult": 0.06
+}
+survival_or_behavior_note = "Thickened dorsal armor reduces grazing & cut trauma; slightly raises turning delay."
+unknown_aspects = Array[String](["Chemical resistance has not been tested."])

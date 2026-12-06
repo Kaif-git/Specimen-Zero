@@ -16,6 +16,10 @@ static var medical_items: Dictionary = {}
 static var entities: Dictionary = {}
 static var remains_profiles: Dictionary = {}
 static var capture_profiles: Dictionary = {}
+static var species_ecology: Dictionary = {}
+static var habitat_profiles: Dictionary = {}
+static var eco_mutations: Dictionary = {}
+static var corpse_profiles: Dictionary = {}
 static var statuses: Dictionary = {}
 static var hazards: Dictionary = {}
 static var recipes: Dictionary = {}
@@ -66,6 +70,10 @@ static func ensure_loaded() -> void:
 	_load_dir("res://data/hazards", hazards)
 	_load_dir("res://data/remains_profiles", remains_profiles)
 	_load_dir("res://data/capture_profiles", capture_profiles)
+	_load_dir("res://data/species_ecology", species_ecology)
+	_load_dir("res://data/habitat_profiles", habitat_profiles)
+	_load_dir("res://data/eco_mutations", eco_mutations)
+	_load_dir("res://data/corpse_profiles", corpse_profiles)
 	_load_dir("res://data/recipes", recipes)
 	_load_dir("res://data/lab_equipment", lab_equipment)
 	_load_dir("res://data/protocols", protocols)
@@ -104,8 +112,18 @@ static func _load_dir(dir_path: String, target_dict: Dictionary) -> void:
 	while fname != "":
 		if not da.current_is_dir() and fname.ends_with(".tres"):
 			var res := load(dir_path + "/" + fname)
-			if res != null and "id" in res and res.id != &"":
-				target_dict[res.id] = res
+			if res != null:
+				var key_val: StringName = &""
+				if "id" in res and res.id != &"":
+					key_val = res.id
+				elif "species_id" in res and res.species_id != &"":
+					key_val = res.species_id
+				elif "room_id" in res and res.room_id != &"":
+					key_val = res.room_id
+				if key_val != &"":
+					target_dict[key_val] = res
+				else:
+					validation_errors.append("Invalid or missing id in resource: %s/%s" % [dir_path, fname])
 			else:
 				validation_errors.append("Invalid or missing id in resource: %s/%s" % [dir_path, fname])
 		fname = da.get_next()
@@ -234,6 +252,52 @@ static func get_remains_profile(id: StringName) -> RemainsProfileData:
 static func get_capture_profile(id: StringName) -> CaptureProfileData:
 	ensure_loaded()
 	return capture_profiles.get(id, null)
+
+
+static func get_species_ecology(id: StringName) -> SpeciesEcologyData:
+	ensure_loaded()
+	return species_ecology.get(id, null)
+
+
+static func get_all_species_ecology() -> Array[SpeciesEcologyData]:
+	ensure_loaded()
+	var list: Array[SpeciesEcologyData] = []
+	for s in species_ecology.values():
+		list.append(s)
+	list.sort_custom(func(a: SpeciesEcologyData, b: SpeciesEcologyData) -> bool: return String(a.species_id) < String(b.species_id))
+	return list
+
+
+static func get_habitat_profile(id: StringName) -> HabitatProfileData:
+	ensure_loaded()
+	return habitat_profiles.get(id, null)
+
+
+static func get_all_habitat_profiles() -> Array[HabitatProfileData]:
+	ensure_loaded()
+	var list: Array[HabitatProfileData] = []
+	for h in habitat_profiles.values():
+		list.append(h)
+	list.sort_custom(func(a: HabitatProfileData, b: HabitatProfileData) -> bool: return String(a.room_id) < String(b.room_id))
+	return list
+
+
+static func get_eco_mutation(id: StringName) -> EcosystemMutationData:
+	ensure_loaded()
+	return eco_mutations.get(id, null)
+
+
+static func get_corpse_profile(id: StringName) -> CorpseProfileData:
+	ensure_loaded()
+	return corpse_profiles.get(id, null)
+
+
+static func get_corpse_profile_for_species(sp_id: StringName) -> CorpseProfileData:
+	ensure_loaded()
+	for cp: CorpseProfileData in corpse_profiles.values():
+		if cp.species_id == sp_id:
+			return cp
+	return null
 
 
 static func get_status(id: StringName) -> StatusData:

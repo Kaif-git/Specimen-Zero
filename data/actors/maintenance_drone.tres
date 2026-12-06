@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ActorData.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+id = &"maintenance_drone"
+display_name = "Maintenance Drone"
+description = "Utility repair unit servicing Annex conduits. Non-hostile unless attacked or obstructing active maintenance."
+sprite_id = "security_drone"
+max_hp = 26
+base_strength = 3
+base_speed = 5
+base_action_delay = 96
+base_posture = 22
+mass_class = &"light"
+anatomy_id = &"anatomy_security_drone"
+base_melee_damage = 4
+ranged_damage = 0
+ranged_range = 1
+material_tags = Array[StringName]([&"metal"])
+property_tags = Array[StringName]([&"mechanical", &"conductive"])
+behaviour_id = &"melee_chaser"
+entity_category = &"mechanical"
+behavior_profile_id = &"maintenance_directive"
+faction_id = &"annex_maintenance"
+drop_table = Array[Dictionary]([{
+"chance": 1.0,
+"item_id": "mechanical_salvage",
+"qty": 2
+}])
+threat_cost = 1
+combat_role = &"utility"
+remains_profile_id = &"remains_security_drone"

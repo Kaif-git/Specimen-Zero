@@ -19,7 +19,10 @@ const SHORTCUTS := [
 	{"action": "cancel", "key": "Esc / RMB", "label": "Cancel Targeting / Close", "context": "any"},
 	{"action": "ability_1", "key": "1 - 6", "label": "Weapon Art Quick Slots", "context": "world"},
 	{"action": "use_medkit", "key": "H", "label": "Use Field Medkit", "context": "world"},
+	{"action": "use_bandage", "key": "K", "label": "Apply Hemostatic Bandage (Stop Bleed)", "context": "world"},
+	{"action": "use_repair_kit", "key": "T", "label": "Use Armor Patch Kit (+22 Durability)", "context": "world"},
 	{"action": "use_smoke", "key": "G", "label": "Throw Smoke Canister", "context": "world"},
+	{"action": "use_suppressant", "key": "J", "label": "Use Spore Suppressant", "context": "world"},
 	{"action": "open_map", "key": "M", "label": "Sector Map", "context": "world"},
 	{"action": "target_diag", "key": "F3", "label": "Target Coordinate Diagnostics (Debug)", "context": "debug"},
 ]

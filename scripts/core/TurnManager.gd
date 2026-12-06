@@ -309,8 +309,8 @@ func _finish_death() -> void:
 func _validate_and_resolve_player_action(kind: String, action: Dictionary) -> Dictionary:
 	var reduced := bool(CampaignState.settings.get("reduced_animation", false))
 	var vis_cells: Dictionary = get_visible_cells_cb.call() if get_visible_cells_cb.is_valid() else {}
-	var spd_factor := player.attributes.get_action_delay_factor() if player.attributes != null else 1.0
-	var move_delay := roundi(100.0 * spd_factor * BodyConditionResolver.get_movement_delay_factor(player.anatomy_state))
+	var spd_factor := float(MovementResolver.get_walk_timing(player).get("attr_factor", 1.0))
+	var move_delay := MovementResolver.get_walk_time_cost(player)
 
 	match kind:
 		"move":
@@ -469,13 +469,35 @@ func _validate_and_resolve_player_action(kind: String, action: Dictionary) -> Di
 				return {"valid": false, "reason": "Unknown item."}
 			var target_cells: Array[Vector2i] = []
 			if med.target_mode == &"self":
-				var heals_only := true
+				var is_armor_repair := false
+				var is_medical := false
 				for eff in med.effects:
-					if eff != null and eff.effect_type != &"heal_actor":
-						heals_only = false
-						break
-				if heals_only and player.current_hp >= player.max_hp:
-					return {"valid": false, "reason": "Already at full HP."}
+					if eff != null and eff.effect_type == &"repair_armor":
+						is_armor_repair = true
+					elif eff != null and eff.effect_type in [&"heal_actor", &"treat_injury", &"stabilize_bleed"]:
+						is_medical = true
+				if is_armor_repair and not is_medical:
+					var any_worn := false
+					for sl_e in ProtectionResolver.get_player_armor_slots().values():
+						if int(sl_e.get("durability", 0)) < int(sl_e.get("max_durability", 1)):
+							any_worn = true
+							break
+					if not any_worn:
+						return {"valid": false, "reason": "All equipped armor is at full durability."}
+				elif is_medical and player.anatomy_state != null:
+					var has_trauma := (not player.bleed_state.is_empty()) or (not player.anatomy_state.injuries.is_empty()) or (not player.anatomy_state.active_conditions.is_empty())
+					if not has_trauma:
+						for rs in player.anatomy_state.region_states.values():
+							if int(rs.get("integrity", 0)) < int(rs.get("max_integrity", 1)):
+								has_trauma = true
+								break
+					if not has_trauma:
+						for org in player.anatomy_state.organ_states.values():
+							if int(org.get("integrity", 0)) < int(org.get("max_integrity", 1)):
+								has_trauma = true
+								break
+					if not has_trauma:
+						return {"valid": false, "reason": "All body systems and regions are healthy."}
 				target_cells = [player.grid_pos]
 			else:
 				var target_pos: Vector2i = action.get("target_pos", player.grid_pos)

@@ -1,6 +1,8 @@
 canonical_id,display_name,asset_source,atlas_region,anim_frames,directions,scale,pivot,z_layer,status,notes
 player,Field Scientist,res://assets/tilesets/mvp/sprites/player.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 player sprite
 spore_crawler,Spore Crawler,res://assets/tilesets/mvp/sprites/spore_crawler.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 chitinous biological sprite
+needleback,Needleback,res://assets/tilesets/mvp/sprites/needleback.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 barbed predator sprite
+gloam_leech,Gloam Leech,res://assets/tilesets/mvp/sprites/gloam_leech.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 damp-zone scavenger sprite
 spore_stalker,Spore Stalker,res://assets/tilesets/mvp/sprites/spore_stalker.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 flanker sprite
 spore_lobber,Spore Lobber,res://assets/tilesets/mvp/sprites/spore_lobber.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 area-denial sprite
 security_drone,Security Drone,res://assets/tilesets/mvp/sprites/security_drone.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 ranged mechanical sprite
@@ -8,9 +10,9 @@ security_sentry,Security Sentry,res://assets/tilesets/mvp/sprites/security_sentr
 grafted_sentinel,Grafted Sentinel,res://assets/tilesets/mvp/sprites/grafted_sentinel.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 hybrid sprite
 containment_brute,Containment Brute,res://assets/tilesets/mvp/sprites/containment_brute.png,,1,1,1.0,top_left,5,mapped,Unique 16x16 heavy charger sprite
 rooted_custodian,Rooted Custodian,res://assets/tilesets/mvp/sprites/rooted_custodian.png,,1,1,1.0,top_left,5,mapped,Unique boss sprite
-remains_bio,Biological Remains,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Inert collapsed fungal remains
-remains_mech,Mechanical Wreckage,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Inert powered-down chassis
-remains_hybrid,Hybrid Remains,procedural://PixelSprites,,1,1,1.0,top_left,3,procedural_fallback,Inert hybrid husk
+remains_bio,Biological Remains,res://assets/tilesets/mvp/sprites/remains_bio.png,,1,1,1.0,top_left,3,mapped,Inert collapsed fungal remains
+remains_mech,Mechanical Wreckage,res://assets/tilesets/mvp/sprites/remains_mech.png,,1,1,1.0,top_left,3,mapped,Inert powered-down chassis
+remains_hybrid,Hybrid Remains,res://assets/tilesets/mvp/sprites/remains_hybrid.png,,1,1,1.0,top_left,3,mapped,Inert hybrid husk
 capture_capsule,Containment Capsule,procedural://PixelSprites,,1,1,1.0,top_left,4,procedural_fallback,Sealed live containment unit
 field_stasis_net,Field Stasis Net,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Non-lethal immobilizer tool
 specimen_container,Sealed Specimen Container,procedural://PixelSprites,,1,1,1.0,top_left,6,procedural_fallback,Protected sample canister
@@ -70,3 +72,14 @@ greatsword,Greatsword,res://assets/tilesets/mvp/sprites/greatsword.png,,1,1,1.0,
 buckler_shield,Buckler Shield,res://assets/tilesets/mvp/sprites/buckler_shield.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel shield icon
 riot_shield,Riot Shield,res://assets/tilesets/mvp/sprites/riot_shield.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel shield icon
 unarmed,Armored Gauntlet (Unarmed),res://assets/tilesets/mvp/sprites/unarmed.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel weapon icon
+basic_respirator,Basic Respirator,res://assets/tilesets/mvp/sprites/basic_respirator.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+ballistic_helmet,Ballistic Helmet,res://assets/tilesets/mvp/sprites/ballistic_helmet.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+light_recon_vest,Light Recon Vest,res://assets/tilesets/mvp/sprites/light_recon_vest.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+heavy_assault_cuirass,Heavy Assault Cuirass,res://assets/tilesets/mvp/sprites/heavy_assault_cuirass.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+sealed_field_suit,Sealed Field Suit,res://assets/tilesets/mvp/sprites/sealed_field_suit.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+insulated_gloves,Insulated Gloves,res://assets/tilesets/mvp/sprites/insulated_gloves.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+reinforced_boots,Reinforced Boots,res://assets/tilesets/mvp/sprites/reinforced_boots.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel armor icon
+hemostatic_bandage,Hemostatic Bandage,res://assets/tilesets/mvp/sprites/hemostatic_bandage.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel item icon
+armor_repair_kit,Armor Patch Kit,res://assets/tilesets/mvp/sprites/armor_repair_kit.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel item icon
+smoke_canister,Smoke Canister,res://assets/tilesets/mvp/sprites/smoke_canister.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel item icon
+spore_suppressant,Spore Suppressant,res://assets/tilesets/mvp/sprites/spore_suppressant.png,,1,1,1.0,center,6,mapped,ChatGPT Edge generated pixel item icon

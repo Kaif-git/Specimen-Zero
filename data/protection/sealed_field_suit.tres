@@ -6,11 +6,28 @@
 script = ExtResource("1_uroni")
 id = &"sealed_field_suit"
 display_name = "Sealed Field Suit"
-description = "Layered torso and sleeve barrier reducing contact irritation and cutting blows."
+description = "Medium hazmat-lined torso & sleeve barrier reducing cuts, puncture trauma, and corrosive splashes."
 icon_id = "sealed_field_suit"
-coverage_regions = Array[StringName]([&"torso", &"skin_barrier", &"left_arm", &"right_arm"])
+equip_slot = &"body"
+coverage_regions = Array[StringName]([&"torso", &"chest", &"abdomen", &"skin_barrier", &"left_arm", &"right_arm"])
 protection_tags = Array[StringName]([&"contact_barrier", &"fluid_barrier"])
-flat_mitigation = 2
-region_integrity_protection = 0.35
+flat_mitigation = 4
+region_integrity_protection = 0.45
+delay_penalty_pct = 0.04
+weight_class = &"medium"
+armor_weight = 4.2
+flexibility_penalty = 1
+protection_by_channel = {
+"blunt": 3,
+"corrosive": 5,
+"cut": 5,
+"electrical": 1,
+"heat": 2,
+"pierce": 4
+}
+penetration_resistance = 3
+max_durability = 52
 credit_price = 32
 craft_salvage_cost = 2
+repair_credit_cost = 8
+repair_salvage_cost = 1

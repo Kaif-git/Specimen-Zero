@@ -47,6 +47,7 @@ var _inspected_actor: Actor = null
 var _inspected_entity: WorldEntity = null
 var _fullbright: bool = false
 var _has_seen_remains: bool = false
+var _last_entered_room_id: String = ""
 var _rng := RandomNumberGenerator.new()
 var event_bus: PresentationEventBus
 var presentation_layer: PresentationLayer
@@ -71,6 +72,7 @@ func _ready() -> void:
 
 	_build_mycelium_annex()
 	_wire_systems()
+	_populate_persistent_room_contents()
 	refresh_visibility()
 	refresh_telegraphs()
 	_center_camera(false)
@@ -231,6 +233,8 @@ func _wire_systems() -> void:
 			player_controller.input_router._trigger_interact()
 	)
 	hud.medkit_button_pressed.connect(func() -> void: player_controller.use_consumable(&"field_medkit"))
+	hud.bandage_button_pressed.connect(func() -> void: player_controller.use_consumable(&"hemostatic_bandage"))
+	hud.repair_kit_button_pressed.connect(func() -> void: player_controller.use_consumable(&"armor_repair_kit"))
 	hud.smoke_button_pressed.connect(func() -> void: player_controller.use_consumable(&"smoke_canister"))
 	hud.suppressant_button_pressed.connect(func() -> void: player_controller.use_consumable(&"spore_suppressant"))
 	hud.capture_tool_pressed.connect(player_controller.enter_capture_tool)
@@ -240,6 +244,10 @@ func _wire_systems() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kev := event as InputEventKey
+		if kev.keycode == KEY_F8 and OS.is_debug_build():
+			if hud != null:
+				hud.toggle_ecosystem_debug()
+			return
 		if kev.keycode == KEY_F9:
 			_fullbright = not _fullbright
 			refresh_visibility()
@@ -265,6 +273,51 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _select_expedition_rooms() -> Array[RoomData]:
+	if CampaignState.persistent_world_enabled:
+		var world := WorldPersistenceService.ensure_initialized()
+		var chosen_p: Array[RoomData] = []
+		var by_id_p: Dictionary = {}
+		for rid in WorldPersistenceService.PERSISTENT_ANNEX_ROOM_ORDER:
+			var src := ContentRegistry.get_room(StringName(rid))
+			if src == null:
+				continue
+			var inst := src.duplicate(true) as RoomData
+			inst.connectors.clear()
+			var hp := ContentRegistry.get_habitat_profile(StringName(rid))
+			if hp != null and hp.display_name != "":
+				inst.display_name = hp.display_name
+			chosen_p.append(inst)
+			by_id_p[rid] = inst
+		if not chosen_p.is_empty():
+			_assign_non_overlapping_room_origins(chosen_p)
+			var rooms_state: Dictionary = world.get("rooms", {})
+			var seen_pairs: Dictionary = {}
+			for rid in by_id_p.keys():
+				var r_a: RoomData = by_id_p[rid]
+				var r_s: Dictionary = rooms_state.get(rid, {})
+				var conns: Array = r_s.get("connected_room_ids", [])
+				for cid_v in conns:
+					var cid := String(cid_v)
+					if not by_id_p.has(cid):
+						continue
+					var r_b: RoomData = by_id_p[cid]
+					var pkey: String = (rid + "|" + cid) if rid < cid else (cid + "|" + rid)
+					var lp_a := _pick_perimeter_connector(r_a, r_b)
+					var lp_b := _pick_perimeter_connector(r_b, r_a)
+					r_a.connectors.append({
+						"local_pos": lp_a,
+						"dir": Vector2i(signi((r_b.grid_origin.x + r_b.room_size.x / 2) - (r_a.grid_origin.x + r_a.room_size.x / 2)), signi((r_b.grid_origin.y + r_b.room_size.y / 2) - (r_a.grid_origin.y + r_a.room_size.y / 2))),
+						"target_room": r_b.id,
+						"target_role": String(r_b.role),
+						"has_door": not seen_pairs.has(pkey),
+						"branch": "",
+						"target_local": lp_b,
+					})
+					seen_pairs[pkey] = true
+			var p_seed := int(world.get("world_seed", CampaignState.expedition_index * 1009 + 7))
+			RoomGeometryGenerator.apply_geometry_to_rooms(chosen_p, p_seed)
+			return chosen_p
+
 	var manifest := CampaignState.run_manifest
 	if manifest.is_empty():
 		manifest = RunGenerationService.generate_manifest(CampaignState.campaign_id, CampaignState.expedition_index, CampaignState.recent_manifest_signatures, CampaignState.fixed_debug_seed)
@@ -323,20 +376,22 @@ func _select_expedition_rooms() -> Array[RoomData]:
 			"branch": String(ed.get("branch", "")),
 		})
 
+	var EcoRng_seed := int(CampaignState.run_manifest.get("run_seed", CampaignState.expedition_index * 1009 + 7))
+	RoomGeometryGenerator.apply_geometry_to_rooms(chosen, EcoRng_seed)
 	return chosen
 
 
 func _assign_non_overlapping_room_origins(chosen: Array[RoomData]) -> void:
 	var band_order := {
 		# Spine band (y=26)
-		&"entry": [1, 0], &"decon": [1, 1], &"storage": [1, 2], &"research": [1, 3],
-		&"generator": [1, 4], &"shop": [1, 5], &"transit": [1, 6], &"checkpoint": [1, 7],
+		&"entry": [1, 0], &"decon": [1, 1], &"transit": [1, 2], &"incubation": [1, 3],
+		&"research": [1, 4], &"generator": [1, 5], &"shop": [1, 6], &"checkpoint": [1, 7],
 		&"containment": [1, 8], &"central": [1, 9],
 		# Top bio/discovery band (y=3)
-		&"incubation": [0, 0], &"greenhouse": [0, 1], &"observation_theatre": [0, 2],
-		&"abandoned_infirmary": [0, 3], &"vault": [0, 4], &"quarantine_annex": [0, 5],
+		&"greenhouse": [0, 0], &"observation_theatre": [0, 1],
+		&"abandoned_infirmary": [0, 2], &"vault": [0, 3], &"quarantine_annex": [0, 4],
 		# Bottom mech/utility band (y=50)
-		&"maintenance": [2, 0], &"armory": [2, 1], &"flooded_utility": [2, 2], &"salvage_cache": [2, 3],
+		&"storage": [2, 0], &"maintenance": [2, 1], &"armory": [2, 2], &"flooded_utility": [2, 3], &"salvage_cache": [2, 4],
 	}
 	var bands: Array[Array] = [[], [], []]
 	for r in chosen:
@@ -456,18 +511,31 @@ func _build_mycelium_annex() -> void:
 			if bool(conn.get("has_door", false)):
 				connector_doors.append(cp)
 
-	# 2. Carve corridors from dynamic manifest topology edges (fallbacks if empty)
-	var edges: Array = CampaignState.run_manifest.get("edges", [])
-	for ed in edges:
-		var ra: RoomData = rooms_by_role.get(StringName(ed.get("from_role", "")), null)
-		var rb: RoomData = rooms_by_role.get(StringName(ed.get("to_role", "")), null)
-		if ra == null or rb == null:
-			continue
-		var pa_local: Vector2i = _pick_perimeter_connector(ra, rb)
-		var pb_local: Vector2i = _pick_perimeter_connector(rb, ra)
-		var pa := ra.grid_origin + pa_local
-		var pb := rb.grid_origin + pb_local
-		_carve_corridor(pa, pb, ra.floor_theme, ra.wall_style, floor_map)
+	# 2. Carve corridors from connectors / dynamic manifest topology edges
+	if CampaignState.persistent_world_enabled and not active_rooms.is_empty() and WorldPersistenceService.PERSISTENT_ANNEX_ROOM_ORDER.has(String(active_rooms[0].id)):
+		var r_map: Dictionary = {}
+		for rm in active_rooms:
+			r_map[String(rm.id)] = rm
+		for rm in active_rooms:
+			for conn in rm.connectors:
+				var tid := String(conn.get("target_room", ""))
+				if r_map.has(tid) and String(rm.id) < tid:
+					var rb_p: RoomData = r_map[tid]
+					var pa_p := rm.grid_origin + _pick_perimeter_connector(rm, rb_p)
+					var pb_p := rb_p.grid_origin + _pick_perimeter_connector(rb_p, rm)
+					_carve_corridor(pa_p, pb_p, rm.floor_theme, rm.wall_style, floor_map)
+	else:
+		var edges: Array = CampaignState.run_manifest.get("edges", [])
+		for ed in edges:
+			var ra: RoomData = rooms_by_role.get(StringName(ed.get("from_role", "")), null)
+			var rb: RoomData = rooms_by_role.get(StringName(ed.get("to_role", "")), null)
+			if ra == null or rb == null:
+				continue
+			var pa_local: Vector2i = _pick_perimeter_connector(ra, rb)
+			var pb_local: Vector2i = _pick_perimeter_connector(rb, ra)
+			var pa := ra.grid_origin + pa_local
+			var pb := rb.grid_origin + pb_local
+			_carve_corridor(pa, pb, ra.floor_theme, ra.wall_style, floor_map)
 
 	# 3. Paint diverse room floors & clean 1-tile walls from MVP TileSet
 	for wp in floor_map.keys():
@@ -524,20 +592,22 @@ func _build_mycelium_annex() -> void:
 			if ent.data.id == &"extraction_door":
 				extraction_door = ent
 
-		# Fixed boss/special spawns
-		for esp in room.enemy_spawns:
-			var wp := room.grid_origin + (esp["local_pos"] as Vector2i)
-			_spawn_enemy(esp["actor_id"], wp)
+		var use_persistent_room := CampaignState.persistent_world_enabled and WorldPersistenceService.PERSISTENT_ANNEX_ROOM_ORDER.has(String(room.id))
+		if not use_persistent_room:
+			# Fixed boss/special spawns
+			for esp in room.enemy_spawns:
+				var wp := room.grid_origin + (esp["local_pos"] as Vector2i)
+				_spawn_enemy(esp["actor_id"], wp)
 
-		# Encounter Director assignments from RunGenerationService manifest
-		if not room.is_safe_room and enc_assigns.has(rstr) and not room.spawn_markers.is_empty():
-			var erec: Dictionary = enc_assigns[rstr]
-			var e_list: Array = erec.get("enemies", [])
-			var count := mini(e_list.size(), room.spawn_markers.size())
-			for i in range(count):
-				var wp := room.grid_origin + room.spawn_markers[i]
-				if grid.is_walkable(wp):
-					_spawn_enemy(StringName(e_list[i]), wp)
+			# Encounter Director assignments from RunGenerationService manifest
+			if not room.is_safe_room and enc_assigns.has(rstr) and not room.spawn_markers.is_empty():
+				var erec: Dictionary = enc_assigns[rstr]
+				var e_list: Array = erec.get("enemies", [])
+				var count := mini(e_list.size(), room.spawn_markers.size())
+				for i in range(count):
+					var wp := room.grid_origin + room.spawn_markers[i]
+					if grid.is_walkable(wp):
+						_spawn_enemy(StringName(e_list[i]), wp)
 
 	# 7. Spawn player in Entry Vestibule
 	var entry_room: RoomData = rooms_by_role[&"entry"]
@@ -604,6 +674,81 @@ func _spawn_enemy(actor_id: StringName, pos: Vector2i) -> Actor:
 	grid.register_actor(en)
 	enemies.append(en)
 	return en
+
+
+func _populate_persistent_room_contents() -> void:
+	if not CampaignState.persistent_world_enabled:
+		return
+	var world := WorldPersistenceService.ensure_initialized()
+	var used_cells: Dictionary = {}
+	if player != null:
+		used_cells[player.grid_pos] = true
+	for room in active_rooms:
+		var rid := String(room.id)
+		if not WorldPersistenceService.PERSISTENT_ANNEX_ROOM_ORDER.has(rid):
+			continue
+		var inds := WorldPersistenceService.get_living_individuals_in_room(world, rid)
+		for idx in range(inds.size()):
+			var ind: Dictionary = inds[idx]
+			var wp := _pick_persistent_cell_in_room(room, ind.get("grid_pos", [-1, -1]), used_cells, true)
+			if wp != Vector2i(-1, -1):
+				used_cells[wp] = true
+				_spawn_persistent_individual(ind, wp, rid)
+		if remains_service != null:
+			var corpses := WorldPersistenceService.get_corpses_in_room(world, rid, false)
+			for cp in corpses:
+				var cpos := _pick_persistent_cell_in_room(room, cp.get("grid_pos", [-1, -1]), used_cells, false)
+				if cpos != Vector2i(-1, -1):
+					used_cells[cpos] = true
+					remains_service.spawn_persisted_corpse(cp, cpos)
+	WorldPersistenceService.set_room_active("annex_entry", true)
+	_last_entered_room_id = "annex_entry"
+
+
+func _pick_persistent_cell_in_room(room: RoomData, saved_arr: Variant, used_cells: Dictionary, require_actor_free: bool) -> Vector2i:
+	if saved_arr is Array and (saved_arr as Array).size() >= 2:
+		var sx := int((saved_arr as Array)[0])
+		var sy := int((saved_arr as Array)[1])
+		if sx >= 0 and sy >= 0:
+			var sp := Vector2i(sx, sy)
+			if grid.get_room_at(sp) == room and grid.is_terrain_and_props_walkable(sp) and not used_cells.has(sp):
+				if not require_actor_free or grid.get_actor_at(sp) == null:
+					return sp
+	for m in room.spawn_markers:
+		var mp := room.grid_origin + m
+		if grid.is_terrain_and_props_walkable(mp) and not used_cells.has(mp) and (not require_actor_free or grid.get_actor_at(mp) == null):
+			return mp
+	for ly in range(2, room.room_size.y - 2):
+		for lx in range(2, room.room_size.x - 2):
+			var wp := room.grid_origin + Vector2i(lx, ly)
+			if grid.is_terrain_and_props_walkable(wp) and not used_cells.has(wp) and (not require_actor_free or grid.get_actor_at(wp) == null):
+				return wp
+	return Vector2i(-1, -1)
+
+
+func _spawn_persistent_individual(ind: Dictionary, pos: Vector2i, room_id: String) -> Actor:
+	var sp_id := String(ind.get("species_id", "spore_crawler"))
+	var data := ContentRegistry.get_actor(StringName(sp_id))
+	if data == null:
+		data = ContentRegistry.get_actor(&"spore_crawler")
+	var en := _spawn_enemy(data.id, pos)
+	en.individual_id = String(ind.get("individual_id", ""))
+	en.assigned_room_id = room_id
+	WorldPersistenceService.apply_individual_to_actor(en, ind)
+	if bool(ind.get("observed_by_player", false)) and en.anatomy_state != null and en.anatomy_state.discovery_tier == "uninspected":
+		en.anatomy_state.discovery_tier = "observed"
+	WorldPersistenceService.sync_actor_to_individual(en, room_id)
+	return en
+
+
+func sync_persistent_world_state() -> void:
+	if not CampaignState.persistent_world_enabled:
+		return
+	for en in enemies:
+		if is_instance_valid(en) and not en.is_dead and en.individual_id != "":
+			var rm := grid.get_room_at(en.grid_pos)
+			var rid := String(rm.id) if rm != null else en.assigned_room_id
+			WorldPersistenceService.sync_actor_to_individual(en, rid)
 
 
 func _spawn_drops(pos: Vector2i, drops: Array[Dictionary]) -> void:
@@ -836,6 +981,8 @@ func _on_targeting_mode_changed(mode: PlayerController.Mode, target_info: Dictio
 							"id": rid,
 							"name": String(rinfo["name"]),
 							"state": String(rinfo["state"]),
+							"integrity": int(rinfo.get("integrity", 0)),
+							"max_integrity": int(rinfo.get("max_integrity", 1)),
 							"targetable": bool(teval.get("targetable", false)),
 							"reason": String(teval.get("reason", "")),
 							"pdiff": int(teval.get("precision_difficulty", 0)) + (0 if art.precision_capable else -5),
@@ -903,6 +1050,15 @@ func _on_inspect_requested(cell: Vector2i) -> void:
 		else:
 			hud.set_inspect_actions([])
 			hud.show_inspect_entity(ent)
+			if ent.data != null and ent.data.entity_type == &"door":
+				var adjacent_rm := _find_adjacent_room_for_door(ent.state.origin_cell)
+				if adjacent_rm != null:
+					var assess_d := ZoneThreatService.assess_zone_for_player(adjacent_rm, player, CampaignState.run_rooms_visited)
+					var miss_s := "Missing: " + "; ".join(assess_d["missing"]) if not (assess_d["missing"] as Array).is_empty() else "Prep covered"
+					hud._inspect_desc.text += "\n\n[color=#e8bc52][b]BEYOND DOOR: %s (%s Threat · %s)[/b][/color]\nEnv: %s | %s" % [
+						String(assess_d["zone_name"]), String(assess_d["threat_class"]), String(assess_d["confidence"]),
+						(", ".join(assess_d["hazards"]) if not (assess_d["hazards"] as Array).is_empty() else "Nominal"), miss_s
+					]
 		_update_onboarding_prompt()
 		return
 
@@ -910,7 +1066,11 @@ func _on_inspect_requested(cell: Vector2i) -> void:
 	if haz != &"":
 		var hdata := ContentRegistry.get_hazard(haz)
 		if hdata != null:
-			hud.show_inspect_cell(hdata.display_name, hdata.description, ["hazard", String(hdata.damage_type)])
+			var eval_h := EnvironmentExposureService.evaluate_tile_threat_for_player(grid, hazard_system.env if hazard_system != null else null, cell, player)
+			var hdesc := hdata.description
+			for th in (eval_h.get("threats", []) as Array):
+				hdesc += "\n%s [%s]: %s" % [String(th["label"]), String(th["severity"]), String(th["missing_note"])]
+			hud.show_inspect_cell(hdata.display_name, hdesc, ["hazard", String(hdata.damage_type)])
 			return
 
 	if hazard_system.env != null:
@@ -935,6 +1095,9 @@ func _on_inspect_requested(cell: Vector2i) -> void:
 				ftags.append("%s (%dt)" % [String(cf.surface_state).capitalize(), cf.surface_turns_remaining])
 			if cf.electric_charge_turns > 0:
 				ftags.append("Electrified")
+			var eval_c := EnvironmentExposureService.evaluate_tile_threat_for_player(grid, hazard_system.env, cell, player)
+			for th_c in (eval_c.get("threats", []) as Array):
+				fdesc.append("%s [%s]: %s" % [String(th_c["label"]), String(th_c["severity"]), String(th_c["missing_note"])])
 			hud.show_inspect_cell("Active Cell Field", "\n".join(fdesc) if not fdesc.is_empty() else "Environmental field state.", ftags)
 			return
 
@@ -947,8 +1110,13 @@ func _on_presentation_event(ev: PresentationEvent) -> void:
 	var line := EventLogPresenter.format_event(ev)
 	if line != "":
 		hud.add_log(line)
-	if ev.event_type == &"body_region_hit" and ev.target_id == "player":
-		hud.show_player_hit_feedback(ev)
+	if ev.event_type == &"body_region_hit":
+		if ev.target_id == "player":
+			hud.show_player_hit_feedback(ev)
+		elif ev.source_id == "player":
+			hud.show_enemy_hit_feedback(ev, _get_actor_by_id(ev.target_id))
+	elif ev.event_type in [&"armour_deflected", &"attack_missed_or_blocked"]:
+		hud.show_defence_feedback(ev)
 	match ev.event_type:
 		&"remains_created":
 			_has_seen_remains = true
@@ -963,6 +1131,15 @@ func _on_presentation_event(ev: PresentationEvent) -> void:
 			if ev.source_id == "player":
 				CampaignState.complete_tutorial_step("tut_melee_target")
 				_update_onboarding_prompt()
+
+
+func _get_actor_by_id(actor_id: String) -> Actor:
+	if player != null and player.entity_id == actor_id:
+		return player
+	for e in enemies:
+		if is_instance_valid(e) and e.entity_id == actor_id:
+			return e
+	return null
 
 
 func _update_onboarding_prompt() -> void:
@@ -1001,6 +1178,15 @@ func _show_remains_inspect_card(rem: RemainsEntity, info: Dictionary) -> void:
 		extra_lines.append("Preserved organs: %s" % ", ".join(preserved.slice(0, 3)))
 	if not trait_names.is_empty():
 		extra_lines.append("Individual traits: %s" % ", ".join(trait_names))
+	var world_r := WorldPersistenceService.get_world_state()
+	var req_key := rem.corpse_id if rem.corpse_id != "" else rem.remains_id
+	var active_req := RobotRetrievalService.get_active_request_for_remains(world_r, req_key)
+	if not active_req.is_empty():
+		extra_lines.append("[color=#74d8e8][b]Recovery Tag (%s):[/b] %s — %s[/color]" % [
+			String(active_req.get("request_id", "")),
+			String(active_req.get("status", "queued")).to_upper(),
+			String(active_req.get("last_status_reason", "Queued"))
+		])
 	if obs != "" or not extra_lines.is_empty():
 		hud._inspect_desc.text = (obs + "\n" + "\n".join(extra_lines)).strip_edges()
 	var is_adj := GridService.manhattan(player.grid_pos, rem.state.origin_cell) <= 1
@@ -1015,13 +1201,26 @@ func _show_remains_inspect_card(rem: RemainsEntity, info: Dictionary) -> void:
 				"callback": func() -> void:
 					turn_manager.request_action({"type": "interact", "entity": cap_rem, "verb": &"recover_sample", "option_id": String(cap_opt_id)})
 			})
-		if bool(info.get("whole_recoverable", false)):
-			var cap_rem2 := rem
-			var is_lg := (rem.size_class == &"large")
+	if rem.integrity_state != &"unrecoverable" and not rem.whole_recovered:
+		var cap_rem_tag := rem
+		if active_req.is_empty():
 			btns.append({
-				"label": "Drag" if is_lg else "Carry",
+				"label": "Tag for Recovery",
 				"callback": func() -> void:
-					turn_manager.request_action({"type": "interact", "entity": cap_rem2, "verb": &"drag_cargo" if is_lg else &"carry_cargo"})
+					var w_ref := WorldPersistenceService.get_world_state()
+					var tres := RobotRetrievalService.tag_remains_for_recovery(cap_rem_tag, w_ref)
+					hud.add_log("[Retrieval] %s: %s" % [cap_rem_tag.get_display_name(), String(tres.get("reason", ""))])
+					_show_remains_inspect_card(cap_rem_tag, remains_service.inspect_remains(cap_rem_tag))
+			})
+		else:
+			var cap_req_id := String(active_req.get("request_id", ""))
+			btns.append({
+				"label": "Cancel Recovery Tag",
+				"callback": func() -> void:
+					var w_ref := WorldPersistenceService.get_world_state()
+					RobotRetrievalService.cancel_request(w_ref, cap_req_id)
+					hud.add_log("[Retrieval] Cancelled %s." % cap_req_id)
+					_show_remains_inspect_card(cap_rem_tag, remains_service.inspect_remains(cap_rem_tag))
 			})
 	var snap := DefeatSnapshotService.get_snapshot_for_species_fallback(rem.species_name)
 	if not snap.is_empty():
@@ -1182,6 +1381,17 @@ func _on_turn_completed(t_idx: int) -> void:
 	if player != null:
 		var rm := grid.get_room_at(player.grid_pos)
 		if rm != null:
+			var rstr_id := String(rm.id)
+			if CampaignState.persistent_world_enabled and WorldPersistenceService.PERSISTENT_ANNEX_ROOM_ORDER.has(rstr_id) and rstr_id != _last_entered_room_id:
+				if _last_entered_room_id != "":
+					WorldPersistenceService.set_room_active(_last_entered_room_id, false)
+				_last_entered_room_id = rstr_id
+				WorldPersistenceService.set_room_active(rstr_id, true)
+				var assess_r := ZoneThreatService.assess_zone_for_player(rm, player, CampaignState.run_rooms_visited)
+				hud.add_log(ZoneThreatService.format_assessment_log(assess_r))
+				var cues := WorldPersistenceService.mark_room_visited(rstr_id)
+				for cq in cues:
+					hud.add_log("[Ecosystem] %s: %s" % [rm.display_name, cq])
 			var rrole := String(rm.role)
 			if rm.is_optional_room and not CampaignState.run_optional_rooms_entered.has(rrole):
 				CampaignState.run_optional_rooms_entered.append(rrole)
@@ -1201,6 +1411,7 @@ func _on_turn_completed(t_idx: int) -> void:
 					hud.add_log(inc.room_event_notice)
 	if is_instance_valid(_inspected_actor) and not _inspected_actor.is_dead:
 		hud.show_inspect_actor(_inspected_actor)
+	sync_persistent_world_state()
 	refresh_telegraphs()
 	hud.refresh_all(player, t_idx, _current_room_name())
 	_update_onboarding_prompt()
@@ -1226,9 +1437,13 @@ func _on_action_resolved(result: Dictionary) -> void:
 func _on_run_ended(outcome: String) -> void:
 	if player_controller != null:
 		player_controller.notify_run_ended()
+	sync_persistent_world_state()
+	if CampaignState.persistent_world_enabled:
+		var w := WorldPersistenceService.get_world_state()
+		w["active_room_ids"] = []
 	if player != null and player.anatomy_state != null:
 		CampaignState.player_anatomy_dict = player.anatomy_state.to_dict()
-	var summary := CampaignState.complete_expedition(outcome == "extracted")
+	var summary := CampaignState.complete_expedition(outcome == "extracted", outcome == "died")
 	SceneRouter.show_expedition_summary(summary)
 
 
@@ -1256,6 +1471,15 @@ func _current_room_id() -> String:
 		return ""
 	var room := grid.get_room_at(player.grid_pos)
 	return String(room.id) if room != null else ""
+
+
+func _find_adjacent_room_for_door(door_cell: Vector2i) -> RoomData:
+	var cur_rm := grid.get_room_at(player.grid_pos) if player != null else null
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var nrm := grid.get_room_at(door_cell + d)
+		if nrm != null and nrm != cur_rm:
+			return nrm
+	return cur_rm
 
 
 func _pick_floor_tile(floor_theme: StringName, wp: Vector2i) -> Vector2i:

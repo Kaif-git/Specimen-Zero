@@ -10,7 +10,7 @@ extends RefCounted
 const VALID_CAPABILITIES := [
 	"grip", "weapon_stability", "arm_force", "locomotion", "vision",
 	"sensory_cluster", "breathing", "posture", "neural", "core",
-	"spore_sac", "contact_barrier", "circulation",
+	"spore_sac", "contact_barrier", "circulation", "special_attack", "protection",
 ]
 
 

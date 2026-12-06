@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpeciesVariationProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/SpeciesVariationProfileData.gd" id="1_vp"]
+
+[resource]
+script = ExtResource("1_vp")
+id = &"profile_gloam_leech"
+species_id = &"gloam_leech"
+trait_pool = Array[StringName]([&"trait_reinforced_outer_tissue", &"trait_damaged_optic_array"])

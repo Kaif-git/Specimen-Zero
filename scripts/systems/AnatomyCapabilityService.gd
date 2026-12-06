@@ -20,6 +20,9 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 		"stamina_recovery_mult": 1.0,
 		"stamina_cost_delta": 0,
 		"can_charge_or_lunge": true,
+		"can_move": true,
+		"can_track": true,
+		"blind": false,
 		"special_attack_disabled": false,
 		"special_disabled_reason": "",
 		"active_badges": [] as Array[String],
@@ -34,6 +37,11 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 	var base_delay := float(actor.data.base_action_delay if actor.data != null else 100)
 	var base_melee := float(actor.data.base_melee_damage if actor.data != null else 10)
 	var base_sight := int(actor.data.sight_range if actor.data != null else 8)
+	# Per-region loss of the two capabilities that can be destroyed outright.
+	# Tracked per region so a single part declaring several related capability
+	# keys is not counted more than once.
+	var loco_loss: Dictionary = {}
+	var sens_loss: Dictionary = {}
 
 	for rid in anat.region_states.keys():
 		var rs: Dictionary = anat.region_states[rid]
@@ -55,9 +63,11 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 					var m_pen := eff_pen * 0.72
 					var cur_m := float(result["movement_delay_mult"])
 					result["movement_delay_mult"] = cur_m + m_pen
-					if st in ["severely_impaired", "disabled"] and w >= 0.75:
+					if st in ["severely_impaired", "critical", "disabled", "destroyed"] and w >= 0.75:
 						result["can_charge_or_lunge"] = false
-					if not badges.has("Limping"):
+					if st in ["disabled", "destroyed"]:
+						loco_loss[rid] = maxf(float(loco_loss.get(rid, 0.0)), w)
+					if st in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"] and not badges.has("Limping"):
 						badges.append("Limping")
 					var bef_t := roundi(base_delay * cur_m)
 					var aft_t := roundi(base_delay * (cur_m + m_pen))
@@ -73,7 +83,9 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 					var new_sight := maxi(2, cur_sight - s_pen)
 					result["sight_range_delta"] = new_sight - base_sight
 					result["accuracy_mod"] = int(result["accuracy_mod"]) + acc_pen
-					if not badges.has("Sensory Impaired"):
+					if st in ["disabled", "destroyed"]:
+						sens_loss[rid] = maxf(float(sens_loss.get(rid, 0.0)), w)
+					if st in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"] and not badges.has("Sensory Impaired"):
 						badges.append("Sensory Impaired")
 					prov.append(_entry(rid, rname, st, "Perception & Accuracy", "add", float(new_sight - cur_sight),
 						cur_sight, new_sight, "cells", ["Target Acquisition", "Precision Strikes"],
@@ -87,7 +99,7 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 					result["melee_force_mult"] = new_fm
 					var a_acc := -maxi(2, roundi(eff_pen * 14.0))
 					result["accuracy_mod"] = int(result["accuracy_mod"]) + a_acc
-					if not badges.has("Weakened Attack"):
+					if st in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"] and not badges.has("Weakened Attack"):
 						badges.append("Weakened Attack")
 					var bef_f := roundi(base_melee * cur_fm)
 					var aft_f := maxi(1, roundi(base_melee * new_fm))
@@ -105,11 +117,12 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 					result["accuracy_mod"] = int(result["accuracy_mod"]) + g_acc
 					if cap_k == "weapon_stability":
 						result["weapon_stability"] = maxf(0.50, float(result["weapon_stability"]) - g_pen)
-					if actor.is_player and st in ["impaired", "severely_impaired", "disabled"]:
-						var stm_add := 2 if w < 0.7 else 3
-						result["stamina_cost_delta"] = int(result["stamina_cost_delta"]) + stm_add
-					if not badges.has("Grip Strained"):
-						badges.append("Grip Strained")
+					if st in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"]:
+						if actor.is_player:
+							var stm_add := 2 if w < 0.7 else 3
+							result["stamina_cost_delta"] = int(result["stamina_cost_delta"]) + stm_add
+						if not badges.has("Grip Strained"):
+							badges.append("Grip Strained")
 					prov.append(_entry(rid, rname, st, "Grip & Aim Control", "mul", new_g,
 						roundi(prev_g * 100.0), roundi(new_g * 100.0), "%", ["Weapon Arts", "Parry", "Block"],
 						"HQ Medical Bay" if actor.is_player else "Encounter injury",
@@ -130,7 +143,7 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 					var prev_ad := float(result["action_delay_mult"])
 					var new_ad := prev_ad + n_pen
 					result["action_delay_mult"] = new_ad
-					if not badges.has("Disoriented"):
+					if st in ["impaired", "severely_impaired", "critical", "disabled", "destroyed"] and not badges.has("Disoriented"):
 						badges.append("Disoriented")
 					var bef_n := roundi(base_delay * prev_ad)
 					var aft_n := roundi(base_delay * new_ad)
@@ -150,7 +163,7 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 						"%s (%s): Stamina recovery %d%% -> %d%%" % [rname, _fmt_st(st), roundi(prev_rec * 100.0), roundi(new_rec * 100.0)]))
 
 				"spore_sac":
-					if st in ["severely_impaired", "disabled"]:
+					if st in ["severely_impaired", "critical", "disabled", "destroyed"]:
 						result["special_attack_disabled"] = true
 						result["special_disabled_reason"] = "%s %s — spore attack disabled" % [rname, _fmt_st(st)]
 						if not badges.has("Disabled Special"):
@@ -177,34 +190,83 @@ static func evaluate_actor_capabilities(actor: Actor) -> Dictionary:
 			"Self-seals in %dt pulses" % int(actor.status_effects.get("fluid_leak", {}).get("duration", 2)),
 			"Hydraulic Fluid Leak: Action delay %d -> %d ticks (+%d)" % [b_val, a_val, a_val - b_val]))
 
-	# Organ-level special disables
+	# Organ-level & functional-system special disables (data-driven across all anatomies)
 	for oid in anat.organ_states.keys():
 		var org: Dictionary = anat.organ_states[oid]
 		var ost := String(org.get("state", "normal"))
-		if ost in ["impaired", "severely_impaired", "disabled"] or int(org.get("integrity", 1)) <= 0:
+		if ost in ["severely_impaired", "critical", "disabled", "destroyed"] or int(org.get("integrity", 1)) <= 0:
 			var oname := String(org.get("display_name", oid))
-			if oid in ["lobber_sac_organ", "crawler_spore_sac", "drone_power_cell", "sentry_power_core", "stalker_gas_sac"]:
-				if ost in ["severely_impaired", "disabled"] or int(org.get("integrity", 1)) <= 0:
-					result["special_attack_disabled"] = true
-					result["special_disabled_reason"] = "%s disabled" % oname
-					if not badges.has("Disabled Special"):
-						badges.append("Disabled Special")
-					prov.append(_entry(oid, oname, ost, "Special Ability", "disable", 0.0,
-						1, 0, "state", ["Spore Lob", "Sentry Beam", "Drone Pulse"],
-						"Destroyed", "%s %s: Special attacks disabled" % [oname, _fmt_st(ost)]))
+			var eff_id := String(org.get("effect_id", ""))
+			var traits_txt := " ".join(org.get("known_traits", []))
+			var is_special_dep: bool = oid.contains("sac") or oid.contains("power") or oid.contains("weapon") or traits_txt.contains("Beam") or traits_txt.contains("Pulse")
+			if is_special_dep:
+				result["special_attack_disabled"] = true
+				result["special_disabled_reason"] = "%s disabled" % oname
+				if not badges.has("Disabled Special"):
+					badges.append("Disabled Special")
+				prov.append(_entry(oid, oname, ost, "Special Ability", "disable", 0.0,
+					1, 0, "state", ["Special Attacks"],
+					"Destroyed", "%s %s: Special attacks disabled" % [oname, _fmt_st(ost)]))
+			elif eff_id == "sensory_impairment":
+				result["accuracy_mod"] = int(result["accuracy_mod"]) - 12
+				result["sight_range_delta"] = int(result["sight_range_delta"]) - 2
 
-	result["movement_delay_mult"] = minf(1.95, float(result["movement_delay_mult"]))
+	# A creature whose motive or sensory tissue is fully destroyed really does
+	# stop moving/tracking. The UI reports this, so the simulation must honour it.
+	var loco_total := 0.0
+	for v in loco_loss.values():
+		loco_total += float(v)
+	if loco_total >= 0.75:
+		result["can_move"] = false
+		result["can_charge_or_lunge"] = false
+	var sens_total := 0.0
+	for v in sens_loss.values():
+		sens_total += float(v)
+	if sens_total >= 0.75:
+		result["blind"] = true
+		result["can_track"] = false
+
+	var mut_mods := MutationResolver.get_capability_modifiers(actor)
+	result["sight_range_delta"] = int(result["sight_range_delta"]) + int(mut_mods.get("sight_range_delta", 0))
+	result["melee_force_mult"] = maxf(0.25, float(result["melee_force_mult"]) + float(mut_mods.get("melee_force_delta", 0.0)))
+	result["movement_delay_mult"] = clampf(float(result["movement_delay_mult"]) + float(mut_mods.get("movement_delay_delta", 0.0)), 0.70, 1.95)
+	_rewrite_player_locomotion(prov, actor)
 	result["active_badges"] = badges
 	result["provenance"] = prov
 	return result
 
 
+## Player walking is gated by BodyConditionResolver, so its provenance must quote
+## that real tick cost instead of the independent capability-weight estimate.
+## Otherwise the same injury shows "+33% delay" here and "+25%" in the condition
+## text while the scheduler charges a third number.
+static func _rewrite_player_locomotion(prov: Array[Dictionary], actor: Actor) -> void:
+	if actor == null or not actor.is_player:
+		return
+	var timing := MovementResolver.get_walk_timing(actor)
+	var clean_t := int(timing.get("clean_ticks", 100))
+	var cur_t := int(timing.get("ticks", 100))
+	if cur_t <= clean_t:
+		return
+	var pct := int(timing.get("percent", 0))
+	for p in prov:
+		if String(p.get("capability", "")) != "Movement Delay":
+			continue
+		p["before_val"] = clean_t
+		p["after_val"] = cur_t
+		p["value"] = float(cur_t - clean_t)
+		p["explanation"] = "%s (%s): walking takes %d ticks instead of %d (+%d%%)." % [
+			String(p.get("source_node", "")), _fmt_st(String(p.get("injury_state", "impaired"))), cur_t, clean_t, pct
+		]
+
+
 static func _severity_fraction(st: String) -> float:
 	match st:
-		"strained": return 0.28
-		"impaired": return 0.55
-		"severely_impaired": return 0.80
-		"disabled": return 1.0
+		"strained": return 0.16
+		"impaired": return 0.45
+		"severely_impaired": return 0.76
+		"critical": return 0.92
+		"disabled", "destroyed": return 1.0
 	return 0.0
 
 
@@ -235,6 +297,42 @@ static func _entry(node_id: String, node_name: String, state_str: String, cap: S
 		"recovery_rule": rec,
 		"explanation": exp,
 	}
+
+
+## Plain-language consequence of wrecking this region, for targeting cards/tooltips.
+static func get_region_consequence(rs: Dictionary) -> String:
+	if rs.is_empty():
+		return "Damaging it will impair the creature."
+	var weights: Dictionary = rs.get("capability_weights", {})
+	var best := ""
+	var best_w := 0.0
+	for k in weights.keys():
+		var w := float(weights[k])
+		if w > best_w:
+			best_w = w
+			best = String(k)
+	if best == "":
+		best = String(rs.get("structural_group", ""))
+	match best:
+		"locomotion":
+			return "Crippling it stops the creature from moving and charging."
+		"vision", "sensory_cluster":
+			return "Destroying it blinds the creature and ruins its aim."
+		"arm_force", "attack":
+			return "Damaging it weakens the creature's bite and strikes."
+		"grip", "weapon_stability":
+			return "Damaging it breaks the creature's grip and makes its attacks unstable."
+		"spore_sac":
+			return "Destroying it disables the creature's spore attack."
+		"core":
+			return "Destroying it collapses the creature."
+		"neural":
+			return "Damaging it disorients the creature and slows its reactions."
+		"breathing", "respiratory":
+			return "Damaging it leaves the creature unable to recover its stamina."
+		"posture", "protection", "stabilizer":
+			return "Breaking it exposes the body and makes the creature easier to stagger."
+	return "Damaging it will impair the creature."
 
 
 static func get_region_role_preview(rs: Dictionary) -> String:

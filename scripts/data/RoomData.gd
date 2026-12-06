@@ -30,3 +30,4 @@ extends Resource
 @export var prop_variants: Array = [] # Array of Arrays of prop spawn dicts
 @export var compatible_incidents: Array[StringName] = []
 @export var preset_liquids: Array[Vector2i] = []
+@export var environment_channels: Dictionary = {} # v1.5: spores, contamination, water, electrical, ventilation -> float 0..1

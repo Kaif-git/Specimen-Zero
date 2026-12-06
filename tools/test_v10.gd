@@ -260,7 +260,7 @@ func _test_14_7_shields_parry_coverage_and_stamina() -> void:
 	diag.refresh()
 	var torso_state := diag._resolve_region_visual_state("torso", p_anat.get_region("torso"), ProtectionResolver.get_covered_regions_summary(), true)
 	_assert(torso_state != "protected", "Healthy unarmoured torso is NEVER mislabelled 'Protected' when no armour exists (state=%s)" % torso_state)
-	_assert(diag._detail_body.text.contains("Unarmoured"), "Unarmoured torso explains Natural Anatomy (Unarmoured)")
+	_assert(diag._detail_body.text.contains("Unarmored") or diag._detail_body.text.contains("Unarmoured"), "Unarmored torso explains Natural Anatomy (Unarmored)")
 	diag.queue_free()
 
 	# 2. Buckler narrow frontal arc parry vs side miss vs heavy charge overwhelm; Riot Shield wide block

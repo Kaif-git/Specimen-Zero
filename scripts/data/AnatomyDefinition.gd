@@ -18,3 +18,8 @@ extends Resource
 @export var distributed_collapse_threshold: float = 0.35
 @export var defeat_cause_template: String = "Vital core destroyed"
 @export var integrity_unit_label: String = "Tissue Durability"
+
+# v1.5 Universal Systems & Survival Rules
+@export var functional_systems: Array[Dictionary] = [] # optional explicit specs: {"system_id", "display_name", "required_nodes", "optional_nodes", "capabilities", "min_ratio"}
+@export var survival_rules: Array[Dictionary] = [] # optional explicit rules: {"rule_id", "label", "rule_type", "node_ids", "threshold", "failure_explanation"}
+@export var default_environmental_tolerances: Dictionary = {} # e.g. {"spores": 1.0, "contamination": 0.5, "electrical": -0.5, "water": 1.0, "heat": 0.0}

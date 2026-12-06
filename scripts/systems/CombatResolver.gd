@@ -16,6 +16,7 @@ var remains_service: RemainsService
 var get_tick_cb: Callable
 var _last_hit_label: String = "combat"
 var _last_overkill: int = 0
+var _attack_seq: int = 0
 
 
 func setup(p_grid: GridService, p_effects: EffectResolver, p_drop_spawner: Callable, p_event_bus: PresentationEventBus = null, p_refresh_telegraphs: Callable = Callable(), p_remains: RemainsService = null, p_get_tick_cb: Callable = Callable()) -> void:
@@ -111,7 +112,8 @@ func resolve_melee(attacker: Actor, defender: Actor) -> Dictionary:
 		combat_log.emit("%s strikes %s for %d damage." % [attacker.data.display_name, defender.data.display_name, dmg])
 
 	var explicit_z := String(attacker.current_intent.get("target_body_zone", "")) if not attacker.current_intent.is_empty() else ""
-	var region_id := BodyConditionResolver.pick_struck_region(defender.anatomy_state, attacker.grid_pos, defender.grid_pos, defender.facing, null, explicit_z)
+	_attack_seq += 1
+	var region_id := BodyConditionResolver.pick_struck_region(defender.anatomy_state, attacker.grid_pos, defender.grid_pos, defender.facing, null, explicit_z, now_t + _attack_seq)
 	if event_bus != null:
 		_emit_event(PresentationEvent.make(
 			&"melee_performed", attacker.entity_id, attacker.data.display_name,
@@ -119,10 +121,12 @@ func resolve_melee(attacker: Actor, defender: Actor) -> Dictionary:
 			attacker.grid_pos, defender.grid_pos, &"enemy_melee", attacker.data.display_name, dmg, attacker.data.damage_channel, &"quick_strike", {}, [defender.grid_pos]
 		))
 
-	var res := apply_damage(defender, dmg, attacker.data.display_name, attacker.entity_id, attacker.data.display_name, attacker.data.damage_channel, attacker.grid_pos, region_id, 0.35)
-	if not defender.is_dead and outcome == "unblocked":
-		InjuryStatusService.try_apply_hit_bleed(defender, region_id, attacker.data.damage_channel, dmg, null, now_t, event_bus)
-	if attacker.has_tag(&"applies_charged_on_melee") and not defender.is_dead:
+	var prof := AttackProfile.from_enemy_intent(attacker, attacker.current_intent, dmg, attacker.data.damage_channel)
+	prof.target_zone_id = region_id
+	var res := apply_attack_profile(defender, prof, attacker.grid_pos, 0.90)
+	if not defender.is_dead and outcome == "unblocked" and not bool(res.get("injury_prevented", false)):
+		InjuryStatusService.try_apply_hit_bleed(defender, region_id, prof.damage_type, int(res.get("residual_damage", dmg)), null, now_t, event_bus)
+	if attacker.has_tag(&"applies_charged_on_melee") and not defender.is_dead and not bool(res.get("injury_prevented", false)):
 		var dur := compute_status_duration(defender, "charged", 2)
 		if dur > 0:
 			defender.apply_status("charged", dur)
@@ -253,7 +257,8 @@ func resolve_weapon_art(attacker: Actor, art: WeaponArtData, target_pos: Vector2
 			_emit_event(PresentationEvent.make(
 				&"attack_missed_or_blocked", attacker.entity_id, attacker.data.display_name,
 				defender.entity_id, defender.data.display_name,
-				attacker.grid_pos, defender.grid_pos, art.id, "MISSED", 0, art.damage_channel, &"miss"
+				attacker.grid_pos, defender.grid_pos, art.id, "MISSED", 0, art.damage_channel, &"miss",
+				{"action_name": art.display_name, "outcome": roll_out, "reason": String(hit_roll.get("reason", "Missed target zone."))}
 			))
 			continue
 
@@ -271,17 +276,13 @@ func resolve_weapon_art(attacker: Actor, art: WeaponArtData, target_pos: Vector2
 		for h in range(hits):
 			if defender.is_dead:
 				break
-			if armor >= 2:
-				_emit_event(PresentationEvent.make(
-					&"armour_deflected", attacker.entity_id, attacker.data.display_name,
-					defender.entity_id, defender.data.display_name,
-					attacker.grid_pos, defender.grid_pos, art.id, art.display_name, armor, art.damage_channel, &"armour_deflect"
-				))
-			last_res = apply_damage(defender, final_dmg, art.display_name, attacker.entity_id, attacker.data.display_name, art.damage_channel, attacker.grid_pos, region_id, reg_share)
+			var raw_pre := maxi(1, int(dmg_prof.get("raw_pre_armor_per_hit", final_dmg)))
+			var prof := AttackProfile.from_weapon_art(attacker, w, art, raw_pre, region_id)
+			last_res = apply_attack_profile(defender, prof, attacker.grid_pos, reg_share)
 			if hits == 1 and event_bus == null:
 				var reg_name := _get_region_name(defender, region_id)
 				var reg_part := (" (%s)" % reg_name) if reg_name != "" else ""
-				combat_log.emit("%s hits %s%s for %d %s damage." % [art.display_name, defender.data.display_name, reg_part, final_dmg, String(art.damage_channel)])
+				combat_log.emit("%s hits %s%s for %d %s damage." % [art.display_name, defender.data.display_name, reg_part, int(last_res.get("damage", final_dmg)), String(prof.damage_type)])
 
 		if hits > 1:
 			combat_log.emit("%s strikes %s %d times!" % [art.display_name, defender.data.display_name, hits])
@@ -402,122 +403,326 @@ func resolve_weapon_art(attacker: Actor, art: WeaponArtData, target_pos: Vector2
 
 
 func resolve_ranged(attacker: Actor, defender: Actor, base_damage: int, weapon_name: String, proj_key: StringName = &"drone_bolt") -> Dictionary:
-	attacker.set_facing_from_delta(defender.grid_pos - attacker.grid_pos)
+	var prof := AttackProfile.make_projectile_profile(
+		attacker.entity_id if attacker != null else "",
+		attacker.data.display_name if (attacker != null and attacker.data != null) else "Shooter",
+		weapon_name,
+		base_damage,
+		2 if proj_key == &"sentry_beam" else 1,
+		&"pierce"
+	)
+	return resolve_ranged_profile(attacker, defender, prof, proj_key)
+
+
+func resolve_ranged_profile(attacker: Actor, defender: Actor, profile: AttackProfile, proj_key: StringName = &"drone_bolt") -> Dictionary:
+	if attacker != null:
+		attacker.set_facing_from_delta(defender.grid_pos - attacker.grid_pos)
 	var now_t := _now_tick()
+	var base_damage := profile.base_damage
 	var def_res := DefenceResolver.resolve_incoming_defence(attacker, defender, base_damage, base_damage, now_t, false)
 	var dmg := maxi(1, int(def_res.get("damage", base_damage)))
 	var outcome := String(def_res.get("outcome", "unblocked"))
 	if outcome == "parried":
 		dmg = maxi(1, roundi(float(base_damage) * 0.25))
-		combat_log.emit("Your guard/parry deflects %s's %s! (%d dmg)" % [attacker.data.display_name, weapon_name, dmg])
+		combat_log.emit("Your guard/parry deflects %s's %s! (%d dmg)" % [profile.source_name, profile.action_name, dmg])
 	elif outcome in ["blocked", "overwhelmed"]:
 		combat_log.emit("%s (%d dmg)" % [String(def_res.get("reason", "Blocked")), dmg])
 	else:
 		if outcome == "bypassed_arc":
 			combat_log.emit(String(def_res.get("reason", "")))
-		combat_log.emit("%s fires %s for %d damage!" % [attacker.data.display_name, weapon_name, dmg])
-	_emit_event(PresentationEvent.make(
-		&"projectile_fired", attacker.entity_id, attacker.data.display_name,
-		defender.entity_id, defender.data.display_name,
-		attacker.grid_pos, defender.grid_pos, StringName(weapon_name.to_lower().replace(" ", "_")), weapon_name, dmg, &"pierce", proj_key
-	))
-	var explicit_z := String(attacker.current_intent.get("target_body_zone", "")) if not attacker.current_intent.is_empty() else ""
-	var region_id := BodyConditionResolver.pick_struck_region(defender.anatomy_state, attacker.grid_pos, defender.grid_pos, defender.facing, null, explicit_z)
-	return apply_damage(defender, dmg, weapon_name, attacker.entity_id, attacker.data.display_name, &"pierce", attacker.grid_pos, region_id, 0.35)
+	if attacker != null:
+		_emit_event(PresentationEvent.make(
+			&"projectile_fired", attacker.entity_id, profile.source_name,
+			defender.entity_id, defender.data.display_name,
+			attacker.grid_pos, defender.grid_pos, profile.action_id, profile.action_name, dmg, profile.damage_type, proj_key
+		))
+	var explicit_z := profile.target_zone_id
+	if explicit_z == "" and attacker != null and not attacker.current_intent.is_empty():
+		explicit_z = String(attacker.current_intent.get("target_body_zone", ""))
+	var atk_pos := attacker.grid_pos if attacker != null else defender.grid_pos + Vector2i(0, -1)
+	_attack_seq += 1
+	var region_id := BodyConditionResolver.pick_struck_region(defender.anatomy_state, atk_pos, defender.grid_pos, defender.facing, null, explicit_z, now_t + _attack_seq)
+	profile.base_damage = dmg
+	profile.target_zone_id = region_id
+	return apply_attack_profile(defender, profile, atk_pos, 0.90)
 
 
-func apply_damage(target: Actor, amount: int, source_label: String, killer_id: String = "", source_name: String = "", damage_type: StringName = &"physical", source_cell: Vector2i = Vector2i.ZERO, region_id: String = "", region_share: float = 0.35) -> Dictionary:
-	if target.is_dead:
-		return {"damage": 0, "defeated": true}
-
-	var eff_dmg := amount
-	var haz_mit := ProtectionResolver.get_hazard_mitigation(damage_type)
+func apply_attack_profile(target: Actor, profile: AttackProfile, source_cell: Vector2i = Vector2i.ZERO, region_share: float = 0.65) -> Dictionary:
+	if target == null or target.is_dead:
+		return {"damage": 0, "residual_damage": 0, "defeated": true, "injury_prevented": true}
+	var dmg_type := profile.damage_type
+	var raw_amt := maxi(1, profile.base_damage)
+	var haz_mit := ProtectionResolver.get_hazard_mitigation(dmg_type)
 	if target.is_player and float(haz_mit.get("reduction_ratio", 0.0)) > 0.0:
-		eff_dmg = maxi(1, roundi(float(eff_dmg) * (1.0 - float(haz_mit["reduction_ratio"]))))
+		raw_amt = maxi(1, roundi(float(raw_amt) * (1.0 - float(haz_mit["reduction_ratio"]))))
 
-	if target.is_player and region_id != "":
-		var reg_mit := ProtectionResolver.get_region_mitigation(region_id)
-		eff_dmg = maxi(1, eff_dmg - int(reg_mit.get("flat", 0)))
+	_attack_seq += 1
+	var use_reg := profile.target_zone_id
+	if target.anatomy_state != null and (use_reg == "" or not target.anatomy_state.region_states.has(use_reg)):
+		use_reg = BodyConditionResolver.pick_struck_region(target.anatomy_state, source_cell, target.grid_pos, target.facing, null, "", _now_tick() + _attack_seq)
+
+	var armor_res := ProtectionResolver.resolve_armor_hit(target, use_reg, profile, raw_amt)
+	var residual := int(armor_res.get("residual_damage", raw_amt))
+	var absorbed := int(armor_res.get("absorbed_damage", 0))
+	var armor_broken := (String(armor_res.get("outcome", "")) == "broken")
+	var penetrated := bool(armor_res.get("penetrated", false))
+	var injury_prevented := bool(armor_res.get("injury_prevented", false)) or residual <= 0
+	var rname := _get_region_name(target, use_reg)
+
+	if target.is_player and bool(armor_res.get("is_armored", false)) and (absorbed > 0 or int(armor_res.get("durability_loss", 0)) > 0):
+		_emit_event(PresentationEvent.make(
+			&"armour_deflected", profile.source_id, profile.source_name,
+			target.entity_id, target.data.display_name,
+			source_cell, target.grid_pos, profile.action_id, String(armor_res.get("armor_name", "Armor")), absorbed, dmg_type, &"armour_deflect",
+			{"region_id": use_reg, "region_name": rname, "absorbed": absorbed, "durability": int(armor_res.get("durability_after", 0)), "max_durability": int(armor_res.get("max_durability", 1))}
+		))
 
 	var old_hp := target.current_hp
-	target.current_hp = maxi(0, target.current_hp - eff_dmg)
-	_last_hit_label = source_label
-	_last_overkill = maxi(0, eff_dmg - old_hp)
-	if killer_id == "player":
-		CampaignState.run_telemetry["damage_dealt"] = int(CampaignState.run_telemetry.get("damage_dealt", 0)) + eff_dmg
+	if not target.is_player and profile.source_id == "player":
+		RelationshipResolver.dynamic_overrides["%s->player" % target.entity_id] = &"hostile"
+		target.alerted = true
+	var pre_caps: Dictionary = AnatomyCapabilityService.evaluate_actor_capabilities(target) if target.anatomy_state != null else {}
+	var pre_armor_res_val := int(armor_res.get("structure_resistance", 0))
+	if not target.is_player and target.anatomy_state == null:
+		target.current_hp = maxi(0, target.current_hp - residual)
+	_last_hit_label = profile.action_name
+	_last_overkill = 0
+	if profile.source_id == "player":
+		CampaignState.run_telemetry["damage_dealt"] = int(CampaignState.run_telemetry.get("damage_dealt", 0)) + maxi(0, residual)
 	elif target.is_player:
-		CampaignState.run_telemetry["damage_taken"] = int(CampaignState.run_telemetry.get("damage_taken", 0)) + eff_dmg
+		CampaignState.run_telemetry["damage_taken"] = int(CampaignState.run_telemetry.get("damage_taken", 0)) + maxi(0, residual)
 
-	# Apply local anatomical integrity impact on hit (even on lethal strikes so causal damage is recorded)
-	var use_reg := region_id
-	var reg_hit_meta: Dictionary = {}
-	if target.anatomy_state != null and eff_dmg > 0:
-		if use_reg == "":
-			use_reg = BodyConditionResolver.pick_struck_region(target.anatomy_state, source_cell, target.grid_pos, target.facing, null)
-		var local_dmg := maxi(1, roundi(float(eff_dmg) * region_share))
-		if target.is_player and use_reg != "":
-			var r_mit := ProtectionResolver.get_region_mitigation(use_reg)
-			local_dmg = maxi(0, roundi(float(local_dmg) * float(r_mit.get("integrity_mult", 1.0))))
-		var anat_res := target.anatomy_state.damage_region(use_reg, local_dmg)
-		var rname := String(anat_res.get("region_name", _get_region_name(target, use_reg)))
+	var reg_hit_meta: Dictionary = {
+		"armor": armor_res,
+		"region_id": use_reg,
+		"region_name": rname,
+		"action_id": String(profile.action_id),
+		"action_name": profile.action_name,
+		"source_id": profile.source_id,
+		"source_name": profile.source_name,
+		"delivery_kind": String(profile.delivery_kind),
+		"damage_type": String(dmg_type),
+		"raw_amount": raw_amt,
+		"residual_damage": residual,
+		"absorbed_damage": absorbed,
+		"penetration": profile.penetration,
+		"penetrated": penetrated,
+		"armor_broken": armor_broken,
+		"injury_prevented": injury_prevented,
+	}
+	var local_dmg := 0
+	var inj_added := {}
+
+	if target.anatomy_state != null and residual > 0:
+		var eff_share := clampf(region_share, 0.70, 1.50)
+		local_dmg = maxi(1, roundi(float(residual) * eff_share))
+		var td := ContentRegistry.get_anatomy(target.anatomy_state.definition_id)
+		var bleed_cap := td.bleed_capable if td != null else true
+		var is_mech := (td != null and td.tissue_type == &"mechanical")
+		var spill_dmg := 0
+		if target.anatomy_state.region_states.has(use_reg):
+			var pre_rs: Dictionary = target.anatomy_state.region_states[use_reg]
+			var pre_int := int(pre_rs.get("integrity", 1))
+			if pre_int <= 0:
+				var p_id := String(pre_rs.get("parent_region_id", ""))
+				if p_id != "" and target.anatomy_state.region_states.has(p_id) and int(target.anatomy_state.region_states[p_id].get("integrity", 0)) > 0:
+					use_reg = p_id
+					rname = _get_region_name(target, use_reg)
+				elif not is_mech:
+					# Repeated blows into an already destroyed biological limb/skin transfer shock into the trunk torso (and vitals)
+					if target.anatomy_state.region_states.has("torso") and int(target.anatomy_state.region_states["torso"].get("integrity", 0)) > 0:
+						use_reg = "torso"
+						rname = _get_region_name(target, use_reg)
+					elif target.anatomy_state.region_states.has("chest") and int(target.anatomy_state.region_states["chest"].get("integrity", 0)) > 0:
+						use_reg = "chest"
+						rname = _get_region_name(target, use_reg)
+					elif td != null:
+						for vn in td.vital_node_ids:
+							var vns := String(vn)
+							if target.anatomy_state.region_states.has(vns) and int(target.anatomy_state.region_states[vns].get("integrity", 0)) > 0:
+								use_reg = vns
+								rname = _get_region_name(target, use_reg)
+								break
+			elif local_dmg > pre_int:
+				spill_dmg = maxi(1, local_dmg - pre_int)
+		var anat_res := target.anatomy_state.damage_region(use_reg, local_dmg, dmg_type, penetrated, bleed_cap and not injury_prevented)
+		# Overkill shock on a severed biological region/chassis core cascades into connected core organs/vitals
+		if spill_dmg > 0 and td != null:
+			var allow_vital_spill := (not is_mech) or (use_reg in ["chassis_shell", "processor_bay"])
+			if allow_vital_spill:
+				var shocked := false
+				for oid in target.anatomy_state.organ_states.keys():
+					var org: Dictionary = target.anatomy_state.organ_states[oid]
+					if bool(org.get("is_vital", false)) and int(org.get("integrity", 0)) > 0 and (String(org.get("region_id", "")) == use_reg or not is_mech):
+						var o_cur := int(org.get("integrity", 0))
+						var o_mx := maxi(1, int(org.get("max_integrity", 20)))
+						var o_nx := maxi(0, o_cur - spill_dmg)
+						org["integrity"] = o_nx
+						org["state"] = AnatomyState.classify_organ_state(float(o_nx) / float(o_mx))
+						shocked = true
+						break
+				if not shocked and not is_mech:
+					for vn in td.vital_node_ids:
+						var vns := String(vn)
+						if vns != use_reg and target.anatomy_state.region_states.has(vns) and int(target.anatomy_state.region_states[vns].get("integrity", 0)) > 0:
+							target.anatomy_state.damage_region(vns, spill_dmg, dmg_type, true, false)
+							break
+		inj_added = anat_res.get("injury_added", {})
+		var cur_rs := target.anatomy_state.get_region(use_reg)
 		var old_st := String(anat_res.get("old_state", "normal"))
 		var new_st := String(anat_res.get("new_state", "normal"))
-		var cur_rs := target.anatomy_state.get_region(use_reg)
 		var eff_note := ""
-		if target.is_player and target.current_hp > 0:
+		if target.is_player:
 			var p_caps := AnatomyCapabilityService.evaluate_actor_capabilities(target)
 			for p in (p_caps.get("provenance", []) as Array):
 				var pd: Dictionary = p
 				if String(pd.get("region_id", "")) == use_reg:
 					eff_note = String(pd.get("explanation", ""))
 					break
-			if eff_note != "":
-				combat_log.emit("HIT %s (-%d HP, -%d dur -> %s): %s" % [rname, eff_dmg, local_dmg, new_st.replace("_", " ").capitalize(), eff_note])
-			else:
-				combat_log.emit("HIT %s (-%d HP, %d/%d dur)" % [rname, eff_dmg, int(cur_rs.get("integrity", 0)), int(cur_rs.get("max_integrity", 1))])
-		elif bool(anat_res.get("changed", false)) and target.current_hp > 0:
-			combat_log.emit("%s's %s is %s!" % [target.data.display_name, rname, new_st.replace("_", " ")])
-		reg_hit_meta = {
+		reg_hit_meta.merge({
 			"region_id": use_reg,
 			"region_name": rname,
 			"local_dmg": local_dmg,
-			"hp_dmg": eff_dmg,
+			"hp_dmg": residual,
 			"old_state": old_st,
 			"new_state": new_st,
 			"integrity": int(cur_rs.get("integrity", 0)),
 			"max_integrity": int(cur_rs.get("max_integrity", 1)),
-			"effect_summary": eff_note,
-		}
+			"effect_summary": eff_note if eff_note != "" else String(inj_added.get("effect_summary", "")),
+			"injury_title": String(inj_added.get("title", "")),
+			"injury_severity": String(inj_added.get("severity", "")),
+			"injury_category": String(inj_added.get("category", "")),
+			"injury_bleeding": bool(inj_added.get("bleeding", false)),
+			"bleed_rate": int(inj_added.get("bleed_rate", 0)),
+			"injury_effect": String(inj_added.get("effect_summary", "")),
+			"vital_impacted": anat_res.get("vital_impacted", []),
+			"organs_affected": anat_res.get("organs_affected", []),
+			"condition_triggered": String(anat_res.get("condition_triggered", "")),
+		}, true)
+		if not target.is_player:
+			var sum_int := 0
+			for rs_v in target.anatomy_state.region_states.values():
+				sum_int += int(rs_v.get("integrity", 0))
+			target.current_hp = maxi(1 if sum_int > 0 else 0, target.current_hp - residual)
+	elif target.is_player and residual <= 0:
+		injury_prevented = true
 
-	var causal := _evaluate_and_apply_causal_survival(target, use_reg, source_label, eff_dmg)
-	if bool(causal.get("forced_defeat", false)) and target.current_hp > 0:
-		target.current_hp = 0
+	# Concise causal combat log entry (Sec 8.5): Attack -> Hit Part -> Armor Result -> Residual Body Effect -> Injury
+	var arm_summary := "Unarmored"
+	if bool(armor_res.get("is_armored", false)):
+		arm_summary = "%s %s (%d/%d)" % [
+			String(armor_res.get("armor_name", "Armor")),
+			String(armor_res.get("outcome", "absorbed")).to_upper(),
+			int(armor_res.get("durability_after", 0)),
+			int(armor_res.get("max_durability", 1)),
+		]
+	var inj_str := ""
+	if not inj_added.is_empty():
+		inj_str = " -> " + String(inj_added.get("title", "Injury"))
+		if bool(inj_added.get("bleeding", false)):
+			inj_str += " [BLEEDING]"
+	elif injury_prevented:
+		inj_str = " -> No injury"
+	combat_log.emit("%s -> %s (%s) -> %s%s" % [
+		profile.action_name,
+		rname if rname != "" else target.data.display_name,
+		arm_summary,
+		("%d body dmg" % local_dmg) if local_dmg > 0 else "0 dmg",
+		inj_str,
+	])
+	if armor_broken:
+		combat_log.emit("[ALERT] %s's %s is BROKEN (0 durability)!" % [target.data.display_name, String(armor_res.get("armor_name", "Armor"))])
 
-	target.flash_hit(Color(1.6, 0.35, 0.35))
+	# Causal survival check (Player: Vital Systems ONLY; Enemy: Species Causal Collapse!)
+	var defeated := false
+	if target.is_player:
+		if target.anatomy_state != null:
+			var p_def := ContentRegistry.get_anatomy(target.anatomy_state.definition_id)
+			var vf := target.anatomy_state.check_vital_failure(p_def)
+			if bool(vf.get("failed", false)):
+				defeated = true
+				target.anatomy_state.defeat_cause = String(vf.get("cause", "Vital failure"))
+				target.anatomy_state.causal_defeat_nodes = (vf.get("failed_nodes", []) as Array).duplicate()
+				combat_log.emit("CRITICAL VITAL FAILURE: %s" % target.anatomy_state.defeat_cause)
+				_handle_defeat(target, profile.source_id)
+	else:
+		var causal := _evaluate_and_apply_causal_survival(target, use_reg, profile.action_name, residual)
+		if bool(causal.get("forced_defeat", false)) or (target.anatomy_state == null and target.current_hp <= 0):
+			defeated = true
+			target.current_hp = 0
+			if target.anatomy_state != null and target.anatomy_state.defeat_cause != "":
+				combat_log.emit(target.anatomy_state.defeat_cause)
+			_handle_defeat(target, profile.source_id)
+
+	target.flash_hit(Color(0.65, 0.85, 1.35) if residual <= 0 else Color(1.6, 0.35, 0.35))
 	target.refresh_badges()
 	actor_health_changed.emit(target.entity_id, old_hp, target.current_hp)
 
+	if target.anatomy_state != null:
+		reg_hit_meta["target_body_status"] = target.get_overall_body_status()
+	reg_hit_meta["target_defeated"] = defeated
+
+	var post_caps: Dictionary = AnatomyCapabilityService.evaluate_actor_capabilities(target) if target.anatomy_state != null else {}
+	var cap_deltas: Array[String] = _diff_capability_changes(pre_caps, post_caps)
+	var inj_label := "none"
+	if not inj_added.is_empty():
+		inj_label = "%s (%s)" % [String(inj_added.get("severity", "minor")), String(inj_added.get("title", "injury"))]
+	CombatTraceLogger.record_attack({
+		"tick": _now_tick(),
+		"attacker": profile.source_id if profile.source_id != "" else profile.source_name,
+		"attack": String(profile.action_id if profile.action_id != &"" else profile.action_name),
+		"threat_class": String(profile.get_threat_class() if profile.has_method("get_threat_class") else "moderate"),
+		"target": target.entity_id if target.entity_id != "" else target.data.display_name,
+		"hit_structure": use_reg if use_reg != "" else "body",
+		"raw_force": raw_amt,
+		"armor_absorbed": absorbed,
+		"penetration_after_armor": residual,
+		"structure_resistance": pre_armor_res_val,
+		"final_integrity_loss": local_dmg,
+		"injury": inj_label,
+		"capability_changes": cap_deltas,
+		"survival_check": ("FAILED: %s" % target.anatomy_state.defeat_cause) if (defeated and target.anatomy_state != null and target.anatomy_state.defeat_cause != "") else ("failed" if defeated else "passed"),
+	})
+
 	if event_bus != null:
 		_emit_event(PresentationEvent.make(
-			&"damage_applied", killer_id, source_name if source_name != "" else source_label,
+			&"damage_applied", profile.source_id, profile.source_name if profile.source_name != "" else profile.action_name,
 			target.entity_id, target.data.display_name,
-			source_cell, target.grid_pos, StringName(source_label.to_lower().replace(" ", "_")), source_label, eff_dmg, damage_type
+			source_cell, target.grid_pos, profile.action_id, profile.action_name, residual, dmg_type
 		))
-		if use_reg != "" and eff_dmg > 0:
+		if use_reg != "":
 			_emit_event(PresentationEvent.make(
-				&"body_region_hit", killer_id, source_name if source_name != "" else source_label,
+				&"body_region_hit", profile.source_id, profile.source_name if profile.source_name != "" else profile.action_name,
 				target.entity_id, target.data.display_name,
-				source_cell, target.grid_pos, StringName(use_reg), String(reg_hit_meta.get("region_name", use_reg)), eff_dmg, damage_type, &"region_hit",
+				source_cell, target.grid_pos, StringName(use_reg), String(reg_hit_meta.get("region_name", use_reg)), residual, dmg_type, &"region_hit",
 				reg_hit_meta
 			))
 
-	var defeated := false
-	if target.current_hp <= 0:
-		defeated = true
-		if target.anatomy_state != null and target.anatomy_state.defeat_cause != "":
-			combat_log.emit(target.anatomy_state.defeat_cause)
-		_handle_defeat(target, killer_id)
-	return {"damage": eff_dmg, "defeated": defeated, "old_hp": old_hp, "new_hp": target.current_hp}
+	return {
+		"damage": residual,
+		"residual_damage": residual,
+		"absorbed_damage": absorbed,
+		"armor": armor_res,
+		"injury_prevented": injury_prevented,
+		"defeated": defeated,
+		"region_id": use_reg,
+		"old_hp": old_hp,
+		"new_hp": target.current_hp,
+	}
+
+
+func apply_damage(target: Actor, amount: int, source_label: String, killer_id: String = "", source_name: String = "", damage_type: StringName = &"physical", source_cell: Vector2i = Vector2i.ZERO, region_id: String = "", region_share: float = 0.35) -> Dictionary:
+	var prof := AttackProfile.new()
+	prof.source_id = killer_id
+	prof.source_name = source_name if source_name != "" else source_label
+	prof.action_id = StringName(source_label.to_lower().replace(" ", "_"))
+	prof.action_name = source_label
+	prof.delivery_kind = &"hazard" if damage_type in [&"electrical", &"corrosive", &"heat", &"biological", &"spored"] else &"melee"
+	prof.damage_type = &"blunt" if damage_type == &"physical" else damage_type
+	prof.base_damage = maxi(1, amount)
+	prof.target_zone_id = region_id
+	prof.penetration = 2 if prof.damage_type in [&"electrical", &"corrosive", &"heat"] else 0
+	return apply_attack_profile(target, prof, source_cell, maxf(0.45, region_share))
 
 
 func _evaluate_and_apply_causal_survival(target: Actor, hit_region: String, source_label: String, eff_dmg: int) -> Dictionary:
@@ -525,96 +730,26 @@ func _evaluate_and_apply_causal_survival(target: Actor, hit_region: String, sour
 		return {"forced_defeat": false}
 	var anat := target.anatomy_state
 	var anat_def := ContentRegistry.get_anatomy(anat.definition_id)
-	if anat_def == null:
+	var surv := SurvivalResolver.evaluate_survival(target)
+	if not bool(surv.get("defeated", false)):
 		return {"forced_defeat": false}
 
-	var mode := anat_def.survival_mode
-	var vital_ids: Array[String] = []
-	for vn in anat_def.vital_node_ids:
-		var vns := String(vn)
-		if anat.region_states.has(vns) or anat.organ_states.has(vns):
-			vital_ids.append(vns)
-
-	# 1) Check if destroyed vital nodes (region OR organ) trigger species-specific systemic collapse
-	var collapsed_vitals: Array[String] = []
-	for vid in vital_ids:
-		var node_dict: Dictionary = anat.region_states[vid] if anat.region_states.has(vid) else anat.organ_states.get(vid, {})
-		if int(node_dict.get("integrity", 1)) <= 0 or String(node_dict.get("state", "normal")) == "disabled":
-			collapsed_vitals.append(vid)
-
-	var threshold := clampf(anat_def.distributed_collapse_threshold, 0.25, 0.95)
-	var forced_defeat := false
-	if mode == &"chassis_power_core":
-		if not collapsed_vitals.is_empty():
-			forced_defeat = true
-	elif mode == &"distributed_network":
-		if not vital_ids.is_empty() and float(collapsed_vitals.size()) / float(vital_ids.size()) >= threshold:
-			forced_defeat = true
-	elif mode == &"vital_organ_or_pool":
-		if not collapsed_vitals.is_empty():
-			forced_defeat = true
-
-	if target.current_hp <= 0 or forced_defeat:
-		# Dead creatures must NEVER display all vital organs or structural cores as intact.
-		if collapsed_vitals.is_empty():
-			var fallback_vid := ""
-			if hit_region != "" and vital_ids.has(hit_region):
-				fallback_vid = hit_region
-			elif not vital_ids.is_empty():
-				var best_ratio := 999.0
-				for vid in vital_ids:
-					var rs: Dictionary = anat.region_states[vid] if anat.region_states.has(vid) else anat.organ_states.get(vid, {})
-					var rat := float(rs.get("integrity", 1)) / float(maxi(1, int(rs.get("max_integrity", 1))))
-					if rat < best_ratio:
-						best_ratio = rat
-						fallback_vid = vid
-			if fallback_vid != "":
-				if anat.region_states.has(fallback_vid):
-					var cur_i := int(anat.region_states[fallback_vid].get("integrity", 1))
-					if cur_i > 0:
-						anat.damage_region(fallback_vid, cur_i)
-				elif anat.organ_states.has(fallback_vid):
-					anat.organ_states[fallback_vid]["integrity"] = 0
-					anat.organ_states[fallback_vid]["state"] = "disabled"
-				collapsed_vitals.append(fallback_vid)
-		if mode == &"distributed_network" and not vital_ids.is_empty():
-			var req_cnt := maxi(1, ceili(float(vital_ids.size()) * threshold))
-			for vid in vital_ids:
-				if collapsed_vitals.size() >= req_cnt:
-					break
-				if not collapsed_vitals.has(vid):
-					if anat.region_states.has(vid):
-						var cur_n := int(anat.region_states[vid].get("integrity", 1))
-						if cur_n > 0:
-							anat.damage_region(vid, cur_n)
-					elif anat.organ_states.has(vid):
-						anat.organ_states[vid]["integrity"] = 0
-						anat.organ_states[vid]["state"] = "disabled"
-					collapsed_vitals.append(vid)
-
-		anat.causal_defeat_nodes = collapsed_vitals.duplicate()
-		var node_names: Array[String] = []
-		for cid in collapsed_vitals:
-			var crs: Dictionary = anat.region_states[cid] if anat.region_states.has(cid) else anat.organ_states.get(cid, {})
-			node_names.append(String(crs.get("display_name", cid)))
-			for oid in anat.organ_states.keys():
-				var ors: Dictionary = anat.organ_states[oid]
-				if String(ors.get("region_id", "")) == cid and bool(ors.get("vital", false)):
-					ors["integrity"] = 0
-					ors["state"] = "disabled"
-		if node_names.is_empty() and hit_region != "":
-			node_names.append(_get_region_name(target, hit_region))
-		var reason_detail := ", ".join(node_names)
-		if source_label != "" and eff_dmg > 0:
-			reason_detail = "%s via %s (%d dmg)" % [reason_detail if reason_detail != "" else "Critical trauma", source_label, eff_dmg]
-		if anat_def.defeat_cause_template != "" and anat_def.defeat_cause_template.contains("%s"):
-			anat.defeat_cause = anat_def.defeat_cause_template % reason_detail
-		elif anat_def.defeat_cause_template != "":
-			anat.defeat_cause = "%s (%s)" % [anat_def.defeat_cause_template, reason_detail]
-		else:
-			anat.defeat_cause = "Defeated: %s" % reason_detail
-		return {"forced_defeat": forced_defeat, "causal_nodes": collapsed_vitals}
-	return {"forced_defeat": false}
+	var failed_nodes: Array = surv.get("failed_nodes", [])
+	anat.causal_defeat_nodes = []
+	for fn in failed_nodes:
+		anat.causal_defeat_nodes.append(String(fn))
+	var reason_detail := ", ".join(anat.causal_defeat_nodes)
+	if reason_detail == "" and hit_region != "":
+		reason_detail = _get_region_name(target, hit_region)
+	if source_label != "" and eff_dmg > 0:
+		reason_detail = "%s via %s (%d dmg)" % [reason_detail if reason_detail != "" else String(surv.get("cause", "Vital failure")), source_label, eff_dmg]
+	if anat_def != null and anat_def.defeat_cause_template != "" and anat_def.defeat_cause_template.contains("%s"):
+		anat.defeat_cause = anat_def.defeat_cause_template % reason_detail
+	elif anat_def != null and anat_def.defeat_cause_template != "":
+		anat.defeat_cause = "%s (%s)" % [anat_def.defeat_cause_template, reason_detail]
+	else:
+		anat.defeat_cause = String(surv.get("cause", "Defeated: %s" % reason_detail))
+	return {"forced_defeat": true, "causal_nodes": anat.causal_defeat_nodes}
 
 
 func _check_active_guard_redirection(attacker: Actor, defender: Actor) -> Dictionary:
@@ -638,6 +773,34 @@ func _get_region_name(actor: Actor, reg_id: String) -> String:
 		return ""
 	var rs := actor.anatomy_state.get_region(reg_id)
 	return String(rs.get("display_name", ""))
+
+
+func _diff_capability_changes(before_c: Dictionary, after_c: Dictionary) -> Array[String]:
+	var diffs: Array[String] = []
+	if before_c.is_empty() or after_c.is_empty():
+		return diffs
+	var checks := [
+		["movement_delay_mult", "move_delay", true],
+		["melee_force_mult", "melee_force", false],
+		["grip_effectiveness", "grip", false],
+		["stamina_recovery_mult", "stamina_rec", false],
+		["accuracy_mod", "accuracy", false],
+		["sight_range_delta", "sight", false],
+	]
+	for item in checks:
+		var k: String = item[0]
+		var lbl: String = item[1]
+		var bv := float(before_c.get(k, 0.0))
+		var av := float(after_c.get(k, 0.0))
+		if absf(av - bv) >= 0.01:
+			if k in ["accuracy_mod", "sight_range_delta"]:
+				diffs.append("%s %+d" % [lbl, roundi(av - bv)])
+			else:
+				diffs.append("%s %+d%%" % [lbl, roundi((av - bv) * 100.0)])
+	for bk in ["can_move", "can_track", "can_charge_or_lunge", "special_attack_disabled"]:
+		if bool(before_c.get(bk, true)) != bool(after_c.get(bk, true)):
+			diffs.append("%s=%s" % [bk, str(after_c.get(bk, false))])
+	return diffs
 
 
 func _dir_name(d: Vector2i) -> String:

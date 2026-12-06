@@ -6,10 +6,27 @@
 script = ExtResource("1_jnbcl")
 id = &"basic_respirator"
 display_name = "Basic Respirator"
-description = "Head mask filtering airborne spores and particulate clouds."
+description = "Head mask filtering airborne spores and shielding the face from light lacerations."
 icon_id = "basic_respirator"
 equip_slot = &"head"
-coverage_regions = Array[StringName]([&"head"])
+coverage_regions = Array[StringName]([&"head", &"face"])
 protection_tags = Array[StringName]([&"airborne_filter", &"spore_resistance"])
-region_integrity_protection = 0.3
+flat_mitigation = 2
+region_integrity_protection = 0.35
+delay_penalty_pct = 0.0
+weight_class = &"light"
+armor_weight = 0.8
+flexibility_penalty = 0
+protection_by_channel = {
+"blunt": 1,
+"corrosive": 3,
+"cut": 2,
+"electrical": 0,
+"heat": 1,
+"pierce": 2
+}
+penetration_resistance = 1
+max_durability = 28
 credit_price = 18
+repair_credit_cost = 4
+repair_salvage_cost = 1

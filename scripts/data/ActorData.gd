@@ -40,3 +40,21 @@ extends Resource
 @export var remains_profile_id: StringName = &""
 @export var capture_profile_id: StringName = &""
 @export var capture_eligible: bool = false
+
+# v1.5 Entity Category, Motives, Faction & Environmental Tolerances
+@export var entity_category: StringName = &"" # biological | mechanical | fungal | hybrid
+@export var behavior_profile_id: StringName = &""
+@export var faction_id: StringName = &""
+@export var environmental_tolerances: Dictionary = {} # spores | contamination | water | electrical | heat | cold | ventilation -> float
+
+
+func get_resolved_category() -> StringName:
+	if entity_category != &"":
+		return entity_category
+	if property_tags.has(&"mechanical") or material_tags.has(&"metal"):
+		if property_tags.has(&"organic") or property_tags.has(&"fungal"):
+			return &"hybrid"
+		return &"mechanical"
+	if property_tags.has(&"fungal"):
+		return &"fungal"
+	return &"biological"

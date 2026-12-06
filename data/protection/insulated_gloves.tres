@@ -6,10 +6,28 @@
 script = ExtResource("1_oedyr")
 id = &"insulated_gloves"
 display_name = "Insulated Gloves"
-description = "Dielectric gloves insulating arms and grip against surge conduits."
+description = "Dielectric gauntlets insulating hands and forearms against electrical conduits and light slashes."
 icon_id = "insulated_gloves"
 equip_slot = &"hands"
-coverage_regions = Array[StringName]([&"left_arm", &"right_arm"])
+coverage_regions = Array[StringName]([&"left_arm", &"left_hand", &"left_forearm", &"right_arm", &"right_hand", &"right_forearm"])
 protection_tags = Array[StringName]([&"electrical_insulation", &"contact_barrier"])
+flat_mitigation = 2
+region_integrity_protection = 0.35
+delay_penalty_pct = 0.0
+weight_class = &"light"
+armor_weight = 0.9
+flexibility_penalty = 0
+protection_by_channel = {
+"blunt": 2,
+"corrosive": 2,
+"cut": 3,
+"electrical": 6,
+"heat": 2,
+"pierce": 2
+}
+penetration_resistance = 2
+max_durability = 34
 credit_price = 20
 craft_salvage_cost = 1
+repair_credit_cost = 5
+repair_salvage_cost = 1

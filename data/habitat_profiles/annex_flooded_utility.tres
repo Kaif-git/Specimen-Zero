@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_flooded_utility"
+display_name = "Drainage Chamber"
+role = &"flooded_utility"
+description = "Damp sump basin with organic deposits and sheltered grates suited to Gloam Leeches."
+fungal_cover = 0.40
+organic_resource_capacity = 26.0
+fungal_resource_capacity = 14.0
+shelter = 0.78
+moisture_suitability = 0.94
+temperature_suitability = 0.66
+base_disturbance = 0.10
+connectivity_weight = 0.65
+fungal_regen_per_day = 0.8
+initial_fungal_food = 7.0
+initial_organic_matter = 12.0
+connected_room_ids = Array[StringName]([&"annex_transit", &"annex_research"])

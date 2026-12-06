@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_research"
+display_name = "Broken Laboratory"
+role = &"research"
+description = "Mixed shelter chamber with ruptured containment tanks, organic residue and frequent multi-species crossings."
+fungal_cover = 0.52
+organic_resource_capacity = 22.0
+fungal_resource_capacity = 16.0
+shelter = 0.68
+moisture_suitability = 0.64
+temperature_suitability = 0.68
+base_disturbance = 0.20
+connectivity_weight = 0.85
+fungal_regen_per_day = 1.1
+initial_fungal_food = 10.0
+initial_organic_matter = 7.0
+connected_room_ids = Array[StringName]([&"annex_greenhouse_a", &"annex_flooded_utility", &"annex_storage_a", &"annex_central"])

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EcosystemMutationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EcosystemMutationData.gd" id="1_em"]
+
+[resource]
+script = ExtResource("1_em")
+id = &"mut_expanded_sensory"
+display_name = "Expanded Sensory Cluster"
+description = "Heightened chemoreceptors that detect prey in adjacent rooms and guide predator migration."
+species_ids = Array[StringName]([&"needleback"])
+variation_trait_id = &"trait_enlarged_sensory_cluster"
+prey_attraction_bonus = 0.35
+migration_preference_mult = 1.35
+affected_structures = Array[StringName]([&"sensory_cluster", &"head"])
+integrity_bonus = 3
+capability_mods = {
+"sight_range_delta": 2
+}
+survival_or_behavior_note = "Extends patrol & prey detection range by +2 tiles."
+unknown_aspects = Array[String](["Vulnerability to bright flash/electrical interference untested."])

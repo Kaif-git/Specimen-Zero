@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_incubation_a"
+display_name = "Webbed Passage"
+role = &"incubation"
+description = "Sheltered ambush territory with high prey traffic and moderate fungal cover favored by Needlebacks."
+fungal_cover = 0.56
+organic_resource_capacity = 20.0
+fungal_resource_capacity = 18.0
+shelter = 0.85
+moisture_suitability = 0.62
+temperature_suitability = 0.72
+base_disturbance = 0.12
+connectivity_weight = 0.75
+fungal_regen_per_day = 1.2
+initial_fungal_food = 11.0
+initial_organic_matter = 5.0
+connected_room_ids = Array[StringName]([&"annex_transit", &"annex_greenhouse_a", &"annex_central"])

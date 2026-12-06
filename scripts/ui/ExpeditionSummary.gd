@@ -84,12 +84,12 @@ func _build_ui() -> void:
 			fo_line = "%s — Incomplete" % fo_name
 
 	var lines: Array[String] = []
-	lines.append("[b]EXPEDITION:[/b] Route: %s | Branch: %s | Boss Arena: %s" % [
+	lines.append("[color=#62d8e8][b]EXPEDITION OVERVIEW[/b][/color]  Route: %s · Branch: %s · Boss Arena: %s" % [
 		String(summary_data.get("topology_name", "Split Branch")),
 		String(summary_data.get("selected_branch", "Standard")),
 		String(summary_data.get("boss_arena_variant_id", "arena_conduit_floor")).replace("arena_", "").replace("_", " ").capitalize(),
 	])
-	lines.append("[b]INCIDENT & ORDER:[/b] Incident: %s | Field Order: %s" % [
+	lines.append("[color=#62d8e8][b]INCIDENT & ORDER[/b][/color]     %s · %s" % [
 		String(summary_data.get("incident_name", "Routine")),
 		fo_line,
 	])
@@ -132,6 +132,12 @@ func _build_ui() -> void:
 		lines.append("[color=#e6574c][b]ECONOMY:[/b] Unbanked Run Credits Lost: %d (Secured Samples Retained Safe at HQ)[/color]" % int(summary_data.get("credits_lost", 0)))
 	if not highlights.is_empty():
 		lines.append("[b]HIGHLIGHTS:[/b] " + " • ".join(highlights))
+
+	var wadv: Dictionary = summary_data.get("world_advance_summary", {})
+	if not wadv.is_empty() and String(wadv.get("text", "")) != "":
+		lines.append("")
+		lines.append("[color=#74d8e8][b]PERSISTENT ECOSYSTEM PROGRESSION[/b][/color]")
+		lines.append(String(wadv.get("text", "")))
 
 	body.text = "\n".join(lines)
 	vbox.add_child(body)

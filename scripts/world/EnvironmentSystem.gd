@@ -737,13 +737,16 @@ func _pass_field_effects(actors: Array[Actor]) -> bool:
 					applied_guards[gk] = true
 					actor.apply_status("chilled", 1)
 
-		# Gases -> status at density threshold
+		# Gases & Spores -> symmetric channel mitigation + status
 		if enable_gases and cf != null:
 			for gid in cf.gases.keys():
 				var gdata := ContentRegistry.get_gas(gid)
 				if gdata == null or gdata.applies_status_id == &"":
 					continue
 				if int(cf.gases[gid].get("density", 0)) < gdata.status_density_threshold:
+					continue
+				var gas_mit := EnvironmentExposureService.get_channel_mitigation(actor, &"spores" if String(gid).contains("spore") else &"ventilation")
+				if bool(gas_mit.get("immune", false)):
 					continue
 				var matches_tag := gdata.affected_actor_tags.is_empty()
 				for req_t in gdata.affected_actor_tags:
@@ -754,9 +757,19 @@ func _pass_field_effects(actors: Array[Actor]) -> bool:
 					var gk := "gas_%s|%s|%s" % [String(gid), actor.entity_id, String(gdata.applies_status_id)]
 					if not applied_guards.has(gk):
 						applied_guards[gk] = true
-						var dur := combat.compute_status_duration(actor, String(gdata.applies_status_id), gdata.status_duration)
+						var base_d := gdata.status_duration
+						if float(gas_mit.get("reduction", 0.0)) >= 0.45:
+							base_d = maxi(0, base_d - 2)
+						var dur := combat.compute_status_duration(actor, String(gdata.applies_status_id), base_d)
 						if dur > 0:
 							actor.apply_status(String(gdata.applies_status_id), dur)
+
+		# Surface contamination / coolant pool -> contact exposure (blocked by boots/suit, NOT by respirator!)
+		if enable_liquids and cf != null and cf.liquid_id != &"" and cf.liquid_id != &"water":
+			var gk_cont := "contam|%s|%s" % [String(cf.liquid_id), actor.entity_id]
+			if not applied_guards.has(gk_cont):
+				applied_guards[gk_cont] = true
+				EnvironmentExposureService.resolve_actor_exposure(actor, &"contamination", 4, combat, "Contaminated Surface (%s)" % String(cf.liquid_id).capitalize(), p)
 
 		# Fire damage once per actor per phase
 		if enable_fire_thermal and cf != null and cf.fire_intensity > 0:
@@ -781,10 +794,11 @@ func _pass_field_effects(actors: Array[Actor]) -> bool:
 					if actor.is_player and actor.is_dead:
 						return true
 
-		# Electricity pulse once per actor per phase (max MAX_ELEC_TARGETS per pulse)
+		# Electricity pulse once per actor per phase (shared EnvironmentExposureService mitigation)
 		if enable_electricity and cf != null and cf.electric_charge_turns > 0:
 			var gk := "elec|%s|shock" % actor.entity_id
-			if not applied_guards.has(gk) and not tags.has(&"insulating"):
+			var elec_mit := EnvironmentExposureService.get_channel_mitigation(actor, &"electrical")
+			if not applied_guards.has(gk) and not tags.has(&"insulating") and not bool(elec_mit.get("immune", false)):
 				applied_guards[gk] = true
 				var dmg := 3
 				if tags.has(&"conductive") or tags.has(&"wet"):
@@ -793,11 +807,11 @@ func _pass_field_effects(actors: Array[Actor]) -> bool:
 					dmg -= 1
 				if actor.max_hp >= 40:
 					dmg *= 4
+				var mit_red := float(elec_mit.get("reduction", 0.0))
+				if mit_red != 0.0:
+					dmg = maxi(1, roundi(float(dmg) * (1.0 - mit_red)))
 				if actor.is_player:
 					dmg = maxi(1, dmg + CampaignState.get_electrical_damage_taken_mod())
-					var mit_e := float(ProtectionResolver.get_hazard_mitigation(&"electrical").get("reduction_ratio", 0.0))
-					if mit_e > 0.0:
-						dmg = maxi(1, roundi(float(dmg) * (1.0 - mit_e)))
 				else:
 					dmg = maxi(1, dmg)
 				if combat.event_bus == null:

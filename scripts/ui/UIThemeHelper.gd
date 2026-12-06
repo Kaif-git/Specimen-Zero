@@ -115,7 +115,7 @@ static func build_controls_help_modal(parent: Control, on_close: Callable, on_re
 		lines.append("[b]Movement & Time:[/b] WASD / Arrows move 1 orthogonal tile (cancels targeting/inspect). [Space] / [.]: Wait 1t.")
 		lines.append("[b]Inspection & Anatomy:[/b] Left-Click enemy/remains/tile to inspect progressively. Press [B] for Body Inspector.")
 		lines.append("[b]Weapon Arts & Stamina:[/b] Bump adjacent enemy for Quick Strike, or press [1-6] for Weapon Arts. [F] Catch Breath, [R] Run, [Shift+Dir] Dash.")
-		lines.append("[b]Shields, Regions & Tools:[/b] Directional Shield/Guard arts deflect attacks from a chosen side. [H] Medkit | [G] Smoke.")
+		lines.append("[b]Shields, Regions & Tools:[/b] Directional Shield/Guard arts deflect attacks from a chosen side. [H] Med | [K] Clot | [T] Patch | [G] Smoke | [J] Supp.")
 	body.text = "\n".join(lines)
 	vbox.add_child(body)
 	return panel

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ProtectionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ProtectionData.gd" id="1_light"]
+
+[resource]
+script = ExtResource("1_light")
+id = &"light_recon_vest"
+display_name = "Light Recon Harness"
+description = "Flexible woven vest protecting chest and abdomen with negligible speed penalty."
+icon_id = "light_recon_vest"
+equip_slot = &"body"
+coverage_regions = Array[StringName]([&"torso", &"chest", &"abdomen"])
+protection_tags = Array[StringName]([&"contact_barrier"])
+flat_mitigation = 2
+region_integrity_protection = 0.30
+delay_penalty_pct = 0.0
+weight_class = &"light"
+armor_weight = 1.8
+flexibility_penalty = 0
+protection_by_channel = {
+"blunt": 2,
+"corrosive": 1,
+"cut": 3,
+"electrical": 0,
+"heat": 1,
+"pierce": 3
+}
+penetration_resistance = 2
+max_durability = 32
+credit_price = 18
+craft_salvage_cost = 1
+repair_credit_cost = 4
+repair_salvage_cost = 1

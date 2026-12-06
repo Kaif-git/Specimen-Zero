@@ -14,6 +14,8 @@ var inspection_complete: bool = false
 var is_contained_capsule: bool = false
 var live_capture_data: Dictionary = {}
 var remains_metadata: Dictionary = {}
+var corpse_id: String = ""
+var persistent_corpse_dict: Dictionary = {}
 
 
 func setup_remains(p_data: WorldEntityData, p_state: WorldEntityState, p_profile: RemainsProfileData, p_species_name: String, p_integrity: StringName, p_cause: String) -> void:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HabitatProfileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/HabitatProfileData.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
+room_id = &"annex_central"
+display_name = "Root Chamber"
+role = &"central"
+description = "Deep fungal nexus with very dense fungal growth, rich shelter and peak late-slice ecosystem activity."
+fungal_cover = 0.94
+organic_resource_capacity = 30.0
+fungal_resource_capacity = 36.0
+shelter = 0.82
+moisture_suitability = 0.84
+temperature_suitability = 0.78
+base_disturbance = 0.05
+connectivity_weight = 0.50
+fungal_regen_per_day = 2.8
+initial_fungal_food = 26.0
+initial_organic_matter = 6.0
+connected_room_ids = Array[StringName]([&"annex_incubation_a", &"annex_research"])

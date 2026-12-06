@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EcosystemMutationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/EcosystemMutationData.gd" id="1_em"]
+
+[resource]
+script = ExtResource("1_em")
+id = &"mut_resistant_outer_tissue"
+display_name = "Resistant Outer Tissue"
+description = "Mucous cuticle buffering harsh dry or disturbed habitats without rapid dehydration."
+species_ids = Array[StringName]([&"gloam_leech"])
+variation_trait_id = &"trait_reinforced_outer_tissue"
+habitat_tolerance_bonus = 0.22
+resilience_bonus = 0.20
+affected_structures = Array[StringName]([&"torso", &"carapace"])
+integrity_bonus = 4
+exposure_resistance_mods = {
+"contamination": 0.35,
+"corrosive": 0.25,
+"spores": 0.30
+}
+survival_or_behavior_note = "Resists drying & caustic floor exposure in degraded zones."
+unknown_aspects = Array[String](["Thermal tolerance ceiling has not been observed."])

@@ -118,29 +118,51 @@ func apply_effects(effects: Array[EffectData], source: Actor, target_cells: Arra
 						victim.remove_status(String(eff.status_id))
 						any_effect = true
 
-			&"heal_actor":
+			&"stabilize_bleed":
 				for cell in target_cells:
 					var target := grid.get_actor_at(cell)
 					if target == null or target.is_dead:
 						continue
-					var old_hp := target.current_hp
-					var heal_amt := eff.amount
+					var msg := InjuryStatusService.reduce_or_stop_bleed(target, maxi(1, eff.amount))
+					target.flash_hit(Color(0.45, 1.35, 0.75))
+					target.refresh_badges()
+					combat.actor_health_changed.emit(target.entity_id, 1, 1)
+					log_message.emit("%s: %s" % [action_label, msg if msg != "" else "Bleeding stabilized."])
+					any_effect = true
+
+			&"treat_injury", &"heal_actor":
+				for cell in target_cells:
+					var target := grid.get_actor_at(cell)
+					if target == null or target.is_dead:
+						continue
+					var amt := maxi(8, eff.amount)
 					if target.is_player and action_label == "Field Medkit":
-						heal_amt += CampaignState.get_medkit_heal_bonus()
-					target.current_hp = mini(target.max_hp, target.current_hp + heal_amt)
-					var healed := target.current_hp - old_hp
+						amt += CampaignState.get_medkit_heal_bonus()
+					if target.anatomy_state != null:
+						var tr_res := target.anatomy_state.treat_injuries_and_restore(amt, true)
+						var regs: Array = tr_res.get("regions", [])
+						log_message.emit("%s treats trauma (+%d integrity%s)." % [
+							action_label, amt, (": " + ", ".join(regs)) if not regs.is_empty() else ""
+						])
 					target.flash_hit(Color(0.4, 1.4, 0.7))
 					target.refresh_badges()
-					combat.actor_health_changed.emit(target.entity_id, old_hp, target.current_hp)
+					combat.actor_health_changed.emit(target.entity_id, 1, 1)
 					if combat.event_bus != null:
 						combat.event_bus.emit_event(PresentationEvent.make(
 							&"actor_healed", source.entity_id if source != null else "", source.data.display_name if source != null else "",
 							target.entity_id, target.data.display_name,
-							target.grid_pos, target.grid_pos, &"heal", action_label, healed, &"healing"
+							target.grid_pos, target.grid_pos, &"heal", action_label, amt, &"healing"
 						))
-					else:
-						log_message.emit("%s restores %d HP (%d/%d)." % [action_label, healed, target.current_hp, target.max_hp])
 					any_effect = true
+
+			&"repair_armor":
+				var rep := ProtectionResolver.repair_armor_in_field(maxi(12, eff.amount))
+				if not rep.is_empty():
+					log_message.emit("%s repairs armor: %s." % [action_label, ", ".join(rep)])
+					combat.actor_health_changed.emit(source.entity_id if source != null else "player", 1, 1)
+					any_effect = true
+				else:
+					log_message.emit("%s: No damaged armor to patch." % action_label)
 
 			&"create_temporary_field":
 				var field_cells: Array[Vector2i] = []
